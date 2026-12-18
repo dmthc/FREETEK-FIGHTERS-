@@ -5,7 +5,8 @@
 | `FREETEK-FIGHTERS-3D_Stand-3D-25.html` | 3D-25 | 1794854469-6780 (16.11.2026) | gesichert, bevor das Artefakt mit Stand 3D-26 überschrieben wurde |
 | `FREETEK-FIGHTERS-3D_Stand-3D-26.html` | 3D-26 | 1797377464-013b (15.12.2026, 23:31 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-27 im Artefakt |
 | `FREETEK-FIGHTERS-3D_Stand-3D-27.html` | 3D-27 | 1797440782-ea80 (16.12.2026, 17:06 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-28 im Artefakt: neuer Rig-Sturm-Kampf, Loot-Show |
-| `FREETEK-FIGHTERS-3D_Stand-3D-28.html` | 3D-28 | 1797562284-0041 (18.12.2026, 02:51 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-28“: Hexenküche (Drogenlabor mit Dauer-Boni und Rausch), Schrott-Schrauber (6 Eigenbau-Waffen, Waffenwechsel) |
+| `FREETEK-FIGHTERS-3D_Stand-3D-28.html` | 3D-28 | 1797562284-0041 (18.12.2026, 02:51 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-29 im Artefakt: Hexenküche (Drogenlabor mit Dauer-Boni und Rausch), Schrott-Schrauber (6 Eigenbau-Waffen, Waffenwechsel) |
+| `FREETEK-FIGHTERS-3D_Stand-3D-29.html` | 3D-29 | 1797563737-f7e3 (18.12.2026, 03:15 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-29“: getrennte Vorräte für Story und Arcade (Hexenküche, Schrott-Schrauber), im Daily keine Drops |
 
 Jede Datei ist vollständig und läuft direkt im Browser (einfach öffnen).
 Spielstände und Highscores liegen im Browser (localStorage) bzw. in der
@@ -16,3 +17,4 @@ SHA-256:
 - 3D-26: a269eea5565c934b1a79691c5e3526adccdbace77f9c1a46ef3b22038ca9b618
 - 3D-27: 15e5b193f7d209661a7cfa5395e6344ae592766beb4b07f64ec6002f46725d30
 - 3D-28: 6c729d35f8c55c3f7d5249c199b30b9c3c5ef04eb9db61aea0082d42a49d9103
+- 3D-29: 5822a0253e18c530f1590f56739a1c00354457d95c766e3bde31427f166dd329
