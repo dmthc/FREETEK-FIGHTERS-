@@ -99,11 +99,11 @@ def skin(c,k,o):
         br=o.get('brow')
         if br:
             t=(ax-.105)/.47;cy=7.50+o.get('browy',0)+.075*o.get('browarc',1.)*np.sin(np.clip(t,0,1)*np.pi*.66)-.05*ss(.62,1.05,t)+(o.get('browa',0)+.32)*(t-.35)*.16;th=o.get('browt',.046)*(1-.6*ss(.4,1.,t))*(.6+.4*ss(0,.2,t))
-            e=(y-cy)/th;mm=ss(1.35,.45,np.abs(e+(n3-.5)*1.5))*ss(-.05,.06,t)*ss(1.04,.9,t)*ss(.9,1.1,z);hr=noise(np.stack([(ax*.75-y*1.25)*95,(ax*1.2+y*.7)*9,z*0],1),1.,19);col=mix(col,srgb(br)*(.75+.5*hr)[:,None],np.clip(mm*(.55+.75*hr)*o.get('browk',1.),0,1));hh=hh+mm*hr*.0003;ro=ro+mm*.1
+            e=(y-cy)/th;fx=ax*(.55+.35*ss(.1,.9,t))-y*(1.30-.75*ss(.1,.9,t));hr=noise(np.stack([fx*44,(ax*1.2+y*.5)*5,z*0],1),1.,19)*.62+noise(np.stack([fx*88,(ax*1.2+y*.5)*8,z*0],1),1.,23)*.38;hr=ss(.24,.74,hr);mm=ss(1.45,.35,np.abs(e+(hr-.5)*.9))*ss(-.07,.07,t+(hr-.5)*.05)*ss(1.06,.86,t)*ss(.9,1.1,z);col=mix(col,col*[.80,.74,.72],np.clip(ss(1.7,.4,np.abs(e))*mm*.6,0,1));col=mix(col,srgb(br)*(.80+.45*(1-hr))[:,None],np.clip(mm*(.42+.72*hr)*o.get('browk',1.),0,1));hh=hh+mm*hr*.0003;ro=ro+mm*.1
         # Haaransatz / rasierte Seiten
         sc=o.get('scalp',0)
         if sc:
-            q=scalpmask(x,y+(n2-.5)*.16,z,o.get('hairline',0.));q=q*(.55+.45*ss(7.15,7.85,y+(n2-.5)*.2)*1. if o.get('fade') else 1.);sp=ss(.5,.2,cells(P*[1,.7,1],100,57))*(.5+.5*noise(P,60,8));hc=srgb(o.get('scalpc','#4a3828'));col=mix(col,col*[.74,.72,.74],q*.6*sc);col=mix(col,hc*(.8+.5*n3)[:,None],np.clip(q*(sp*.75+.35*sc)*sc,0,1));hh=hh+sp*q*.0002;ro+=.18*q*sc
+            q=scalpmask(x,y+(n2-.5)*.16,z,o.get('hairline',0.));q=q*(.55+.45*ss(7.15,7.85,y+(n2-.5)*.2)*1. if o.get('fade') else 1.);sp=ss(.5,.2,cells(P*[1,.7,1],100,57))*(.5+.5*noise(P,60,8));hc=srgb(o.get('scalpc','#4a3828'));col=mix(col,col*[.74,.72,.74],q*.6*sc);col=mix(col,hc*(.8+.5*n3)[:,None],np.clip(q*(sp*.75+o.get('scalpk',.35)*sc)*sc,0,1));hh=hh+sp*q*.0002;ro+=.18*q*sc
     else:
         nl=ss(.35,.65,nail);col=mix(col,srgb(o.get('nailc','#e2b3a0')),nl*o.get('nailk',.55));ro=ro*(1-nl)+.28*nl;hh=hh+nl*.0002
     if o.get('dirt'): dm=ss(.5,.72,fbm(P,3.7,4,61))*o['dirt'];col=mix(col,np.array([.22,.17,.13]),dm*.5);ro+=.1*dm
@@ -138,14 +138,14 @@ def stitch(c,i,d,along,off=.004,gap=.0072,w=.0011,col=None,depth=.0007,k=.9):
     return s
 def seamline(c,i,d,depth=.0009,w=.0012,dark=.35):
     s=line(d,w,.0008);c.h[i]-=s*depth;c.col[i]*=(1-s*dark)[:,None];c.aox[i]*=(1-s*.35)
-def eye(c,k,iris='#5b7f94',size=.36,scl='#e6ddd6'):
+def eye(c,k,iris='#5b7f94',size=.36,scl='#efe8e2'):
     """Auge: ang 0 = Mitte der Iris, 1 = Äquator"""
     i=c.sel(k);a=c.attr(k,'ang',i)[:,0];z=c.attr(k,'az',i);th=np.arctan2(z[:,1],z[:,0]);R=size;ir=srgb(iris);P=np.stack([np.cos(th)*3,np.sin(th)*3,a*2],1)
     col=np.tile(srgb(scl),(len(i),1));v=ss(.56,.7,fbm(np.stack([np.cos(th)*4,np.sin(th)*4,a*1.2],1),3,3,5));col=mix(col,np.array([.78,.38,.34]),v*.35*ss(.5,.95,a));col=mix(col,np.array([.80,.55,.50]),ss(.62,1.0,a)*.5)
     fib=noise(np.stack([np.cos(th)*14,np.sin(th)*14,a*1.5],1),1.,3)*.6+noise(np.stack([np.cos(th)*30,np.sin(th)*30,a*2],1),1.,8)*.4;t=np.clip(a/R,0,1);ic=ir*(.55+.95*fib)[:,None]*(.75+.55*bump1(t,.62,.25))[:,None];ic=mix(ic,ir*[1.25,1.05,.7],bump1(t,.45,.13)*.5);ic=mix(ic,ir*.18,ss(.80,1.,t))
     col=mix(col,ic,ss(R+.025,R-.025,a));col=mix(col,np.array([.012,.012,.016]),ss(R*.42+.02,R*.42-.015,a));
-    col=mix(col,np.array([1,1,1.]),np.clip(np.exp(-(((np.cos(th)*a+.10)/.055)**2+((np.sin(th)*a-.13)/.05)**2)**2)*.95+np.exp(-(((np.cos(th)*a-.13)/.045)**2+((np.sin(th)*a+.12)/.04)**2))*.25,0,1))
-    c.col[i]=np.clip(col*1.06,0,1);c.rough[i]=.08;c.h[i]=0;c.aox[i]=1;c.ao[i]=.62+.38*c.ao[i]
+    col=mix(col,np.array([1,1,1.]),np.clip(np.exp(-(((np.cos(th)*a+.11)/.075)**2+((np.sin(th)*a-.12)/.068)**2)**2)*.98+np.exp(-(((np.cos(th)*a-.14)/.06)**2+((np.sin(th)*a+.13)/.05)**2))*.30,0,1))
+    c.col[i]=np.clip(col*1.12,0,1);c.rough[i]=.08;c.h[i]=0;c.aox[i]=1;c.ao[i]=.80+.20*c.ao[i]
 def hair(c,k,root,mid,tip,cols=8,seed=0,ln=.05,cw=.012,solid=4,rootfade=0.):
     """Strähnen-Atlas: u quer, v Wurzel → Spitze"""
     i=c.sel(k);U=c.uv0(k,i);u,v=U[:,0],np.clip(U[:,1]/ln,0,1);P=np.stack([u*2600,v*2.2,u*0+seed],1);n=fbm(P,1.,3,seed+5);f=noise(np.stack([u*7000,v*3,u*0],1),1.,seed+9);a,b,t=srgb(root),srgb(mid),srgb(tip);col=mix(np.tile(a,(len(i),1)),np.tile(b,(len(i),1)),ss(.05,.45,v+(n-.5)*.3));col=mix(col,np.tile(t,(len(i),1)),ss(.45,1.,v+(n-.5)*.5)*.9);col*= (.72+.56*n)[:,None]*(.86+.28*f)[:,None];c.col[i]=np.clip(col,0,1);c.rough[i]=.45;c.h[i]=(n-.5)*.0009+(f-.5)*.0003;c.aox[i]=.45+.55*ss(.0,.5,v)

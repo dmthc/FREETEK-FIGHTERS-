@@ -104,7 +104,7 @@ def stdhead(b,tri=(4600,1500,420),dens=1.55,lvl=1,neck=.055,r=.105,vneck=0.):
     zn=b.J['neck'][2];hd=head.skin(b,[0,2],lvl,pre=lambda C,V:(C[:,1]>(5.2 if vneck<=.1 else 4.5))&(np.abs(C[:,0])<1.5),keep=[lambda m:m.V[:,2]-(zn-neck-vneck*smoothstep(.09,.02,np.abs(m.V[:,1]))*(m.V[:,0]>b.J['neck'][0])),lambda m:r+(vneck>0)*.06*(m.V[:,0]>b.J['neck'][0])-np.hypot(m.V[:,0]-b.J['neck'][0]-.02,m.V[:,1])+2.*(m.V[:,2]>zn+.02)]);pp=[]
     p=P('head',hd,head.fuv(hd),1,hd.A['W'],tri,dens,N=hd.A['N']);p.uvk=hd.uvk;pp.append(p)
     mo=head.skin(b,[1],0);p=P('mouth',mo,head.fuv(mo),1,mo.A['W'],(160,40,4),.35,N=mo.A['N']);p.uvk=mo.uvk;pp.append(p)
-    e=head.eyes(b);pp+=[P('eyeF',e[0],head.fuv(e[0]),5,e[0].A['W'],(120,40,12),.9),P('eyeB',e[1],head.fuv(e[1]),5,e[1].A['W'],(120,40,12),.9,stack='eyeF')]
+    e=head.eyes(b);pp+=[P('eyeF',e[0],head.fuv(e[0]),5,e[0].A['W'],(160,48,12),4.2),P('eyeB',e[1],head.fuv(e[1]),5,e[1].A['W'],(160,48,12),4.2,stack='eyeF')]
     for x,n in zip(head.teeth(b),('tu','tl','tg')): pp.append(P(n,x,head.fuv(x),3 if n!='tg' else 0,x.A['W'],(260,60,8) if n!='tg' else (60,16,4),1.5 if n!='tg' else .5,N=x.A['N']))
     return pp,hd
 def stdhands(b,tri=(1500,520,160),dens=1.15):
@@ -212,7 +212,7 @@ def buzz(b,hd,f,th=.0052,n=4,tri=(620,240,110),dens=1.7,name='buzz'):
         r.append(p)
     return r
 def paintbuzz(c,k,col,f,fine=46,var=.35,soft=.16):
-    i=c.sel(k);C=c.attr(k,'C',i);g=c.attr(k,'g',i)[:,0];q=C-np.array([0,8.1,-.2]);q=q/np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);d=cells(C-q*.0,fine,31);n=fbm(C,5,3,3);hh=np.clip(1.12-d*1.15,0,1)*(.80+.4*(n-.5)*2*.5);e=ss(-.03,soft,g+(fbm(C,14,2,8)-.5)*.10);c.alpha[i]=np.clip(hh*(.35+.65*e)*ss(-.04,.03,g+(noise(C,40,5)-.5)*.09),0,1);c.col[i]=np.clip(srgb(col)*(.55+.75*hh+var*(n-.5))[:,None],0,1);c.aox[i]=.55+.45*hh;c.h[i]=0
+    i=c.sel(k);C=c.attr(k,'C',i);g=c.attr(k,'g',i)[:,0];q=C-np.array([0,8.1,-.2]);q=q/np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-6);d=cells(C-q*.0,fine,31);n=fbm(C,5,3,3);hh=np.clip(1.12-d*1.15,0,1)*(.80+.4*(n-.5)*2*.5);e=ss(-.05,soft+.10,g+(fbm(C,9,3,8)-.5)*.16);c.alpha[i]=np.clip(hh*(.02+.98*e**1.25),0,1);c.col[i]=np.clip(srgb(col)*(.55+.75*hh+var*(n-.5))[:,None],0,1);c.aox[i]=.55+.45*hh;c.h[i]=0
 def paintcap(c,k,col,fine=120,var=.35,rough=.62):
     i=c.sel(k);C=c.attr(k,'C',i);d=cells(C*[1,.75,1],fine*.75,31);n=fbm(C,6,3,3);f=noise(C,fine,9);c.col[i]=np.clip(srgb(col)*(.72+var*n+.45*f*ss(.75,.2,d))[:,None],0,1);c.rough[i]=rough;c.h[i]+=ss(.7,.15,d)*.0004;c.aox[i]*=.8+.2*f;return i
 def shoeparts(b,S,q,m,so,lace=(.42,.72),tri=((620,240,90),(300,120,50),(420,60,4)),sfx='',extra=None):

@@ -111,7 +111,7 @@ function m32Stance(o,h,t,g){const b=o.bones,H=b[1].position,K=b[2].position,sF=b
   if(h==='dimitri'){m32Leg(o,1,-.09,-.24);m32Leg(o,-1,.10,.24);if(g)m32Arm(o,1,m32V(sF.x+3.5,sF.y+16.5+beatPulse()*2.4,sF.z+7),m32V(.5,-.2,.8),m32V(.05,1,-.12),m32V(1,0,.1));else m32Arm(o,1,m32V(K.x+5.2,K.y-1.2+br*.4,6.4),m32V(.1,-1,.62),m32V(-.25,.9,-.35),m32V(-.75,.1,-.65));m32Arm(o,-1,m32V(H.x+1.8,H.y-5.5,H.z-8.8),m32V(-.7,-.1,-.7),m32V(.2,-1,.1),m32V(0,0,1));M32.st[h].fi=g?.97:.42;return;}
   m32Leg(o,1,-.11,-.28);m32Leg(o,-1,.09,.22);if(g)m32Arm(o,1,m32V(K.x+6.4,K.y+12.0,5.4),m32V(.1,-.1,1),m32V(-.2,.45,-.85),m32V(-.85,-.4,0));else m32Arm(o,1,m32V(H.x+8.6,H.y+7.5+br*.4,4.2),m32V(-.4,-.3,1),m32V(.25,-.35,-1),m32V(-1,-.1,0));m32Arm(o,-1,m32V(H.x+8.6,H.y+7.3+br*.4,-4.2),m32V(-.4,-.3,-1),m32V(.25,-.35,1),m32V(-1,-.1,0));M32.st[h].fi=.28;}
 // Übergänge: jeder Knochen läuft seiner neuen Lage weich nach
-function m32Soft(o,q,k){const n=42;let P=q.pr;if(!P||P.o!==o){P=q.pr={o,p:[],q:[]};for(let i=0;i<n;i++){P.p.push(o.bones[i].position.clone());P.q.push(o.bones[i].quaternion.clone());}return;}
+function m32Soft(o,q,k){if(!o.c32)return;const n=42;let P=q.pr;if(!P||P.o!==o){P=q.pr={o,p:[],q:[]};for(let i=0;i<n;i++){P.p.push(o.bones[i].position.clone());P.q.push(o.bones[i].quaternion.clone());}return;}
   for(let i=1;i<n;i++){const b=o.bones[i];P.p[i].lerp(b.position,k);P.q[i].slerp(b.quaternion,k);b.position.copy(P.p[i]);b.quaternion.copy(P.q[i]);}}
 const M32X={andi:-61,jess:-21,dimitri:19,gio:59},M32Z={andi:-5,jess:3,dimitri:0,gio:-6};
 function m32Hero(h,cx){const o=m32Fig(h),q=M32.st[h],s=h===hero,t=M32.t,age=t-q.sel,zt=(s?40:M32Z[h]),dz=zt-q.z;if(o.grp.parent!==G3.scene)G3.scene.add(o.grp);o.grp.visible=true;
@@ -120,8 +120,8 @@ function m32Hero(h,cx){const o=m32Fig(h),q=M32.st[h],s=h===hero,t=M32.t,age=t-q.
   const sp=Math.max(-1.05,Math.min(1.05,dz*.09));q.z+=sp;q.v+=(sp-q.v)*.3;q.x+=(M32X[h]*(s?.93:1)*(M32.nar||1)-q.x)*.08;const mv=Math.min(1,Math.abs(q.v)/.42),bt=beatPulse(),arm=s&&age>34&&age<190;
   let pp={lean:-.015+.012*Math.sin(t*.02+q.ph),ht:-.02+bt*.07*(h==='jess'?.6:1),lf:{t:.10,k:.05,f:0},lb:{t:-.07,k:.03,f:0},af:{u:.05,e:.2},ab:{u:-.02,e:.2}};
   if(mv>.05){const cy=q.wk=(q.wk||0)+q.v*.115,i=Math.floor(cy),w=lerpPose(POSE.walk(((i%8)+8)%8,8),POSE.walk((((i+1)%8)+8)%8,8),cy-i);pp=lerpPose(pp,w,mv);}
-  const aim=arm?{th:Math.sin((t-q.sel)*.035)*.10+.02}:null;o.fist=arm||mv>.6?undefined:q.fi;fig3HideItems(o);fig3Pose(o,pp,true,aim);if(arm)g3HeroItems(o,h,{arms:true},aim);else if(mv<.6)m32Stance(o,h,t,q.g>0);else for(const i of[36,37,38,39])o.bones[i].quaternion.identity();
-  if(arm)for(const i of[36,37,38,39])o.bones[i].quaternion.identity();
+  const aim=arm?{th:Math.sin((t-q.sel)*.035)*.10+.02}:null;o.fist=arm||mv>.6?undefined:q.fi;fig3HideItems(o);fig3Pose(o,pp,true,aim);if(arm)g3HeroItems(o,h,{arms:true},aim);else if(mv<.6&&o.c32)m32Stance(o,h,t,q.g>0);
+  if((arm||mv>=.6)&&o.c32)for(const i of[36,37,38,39])o.bones[i].quaternion.identity();
   m32Soft(o,q,arm?.30:.16);
   // Kopf und Augen: Blick zur Kamera, folgt leicht dem Zeiger
   q.tn=(q.tn||0)+((arm?(M32X[h]<0?.82:-.82):0)-(q.tn||0))*.12;const yb=(h==='andi'?.26:h==='jess'?.10:h==='dimitri'?-.10:-.26)*(s?.55:1)+q.tn,lx=Math.max(-.55,Math.min(.55,M32.pv[0]*.35-(q.x+M32.x-cx)*.0016)),hd=o.bones[2];_c32q.setFromAxisAngle(_m32.x.set(0,1,0),-yb*.78+lx*.55);hd.quaternion.premultiply(_c32q);if(o.c32)o.c32.look=[lx*.4,-M32.pv[1]*.10];
@@ -165,3 +165,7 @@ function m32Draw(){const T0=++M32.t,st=$('g3d').getBoundingClientRect(),z=$('m32
 {const _mb=gpMenuBtn;gpMenuBtn=function(i){const D=$('m32set');if(i===1&&D&&!D.hidden){m32Set(false);return;}return _mb.apply(this,arguments);};}
 window.addEventListener('keydown',e=>{const D=$('m32set');if(D&&!D.hidden&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();e.stopImmediatePropagation();m32Set(false);}},true);
 {const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);M32.who=null;for(const h in M32.st)M32.st[h].sel=-999;m32Set(false);try{$('menu').scrollTop=0;m32Text();}catch(e){}return r;};}
+// ---------- Nasser Boden: Glanz der Gegenlichter in Pfützen begrenzen (im Rig-Sturm schaut die Kamera genau in die Spiegelung, das ergab grelle Flächen) ----------
+{const f=ground22;GR22.spec={value:9};ground22=function(){const m=f.apply(this,arguments),ob=m.onBeforeCompile;m.onBeforeCompile=function(sh){ob.call(this,sh);sh.uniforms.uGSpec=GR22.spec;
+  sh.fragmentShader=sh.fragmentShader.replace('varying vec3 vGW;uniform vec4 uGL[6];','varying vec3 vGW;uniform float uGSpec;uniform vec4 uGL[6];').replace('outgoingLight+=min(env,vec3(2.2))*F;','outgoingLight+=min(env,vec3(2.2))*F;outgoingLight-=max(vec3(0.0),reflectedLight.directSpecular-vec3(uGSpec));');};return m;};}
+{const f=g3UpdWorld;g3UpdWorld=function(){const r=f.apply(this,arguments);GR22.spec.value=state==='PLAY'&&rsAct()?.22:9;return r;};}

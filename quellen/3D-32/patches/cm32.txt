@@ -7,6 +7,9 @@
  *                         Kamera (x32CamPost), Schriftzug (x32HUD), Schutz vor Treffern während der Hinrichtung (x32Busy).
  *                         Dimitri: Arme ausreißen (kRip) und mit den Armen als Nunchaku weiterkämpfen (kNc1-3, X32.chaku).
  *                         Luft- und Stampf-Tode zerplatzen (x32Burst), Geo-Abrissbirne als Opfer-Hinrichtung.
+ *                         Jeder tödliche Boden-Schlag wird zur Hinrichtung, auch aus dem Hüpfer heraus (x32Low) und bei Bullen, die noch leicht in der Luft
+ *                         hängen (X32_RY). Die Kamera bleibt auf der freien Seite vor dem Rig und schwenkt um die beiden herum (x32CamPost); die übrigen Bullen
+ *                         greifen solange nicht an und weichen zurück (x32Watch), wer die Sicht verdeckt, wird kurz ausgeblendet (x32InView), die Beute wartet.
  *                         Teil B: Neue Gegner im Rig-Sturm (X32B, x32bPlan/x32bMorph beim Spawnen): Polizeihunde (pdog, x32bDogAI,
  *                         Biss-Sprung; gegen Crew-Hunde Hundekampf x32bFight*, der Crew-Hund gewinnt immer, Polizeihunde werden nie
  *                         verletzt und rennen jaulend weg x32bDogFlee), Lärmschutz-Beamter (laerm, gelbe Weste, Schallpegelmesser,
@@ -15,3 +18,26 @@
  *                         Halsfontäne x32bRiderDie, Pferd bleibt heil und galoppiert weg x32bHorseGo/x32bHorsesTick). 3D-Modelle
  *                         x32bDogNew (Geschirr), x32bHorseNew/x32bHorsePose, Staubwolke x32bCloud*. Zivilfahnder auf dem freien
  *                         Gelände (nur Story, zv32*): fotografieren, ansprechen → ENTTARNEN (Münzen + Crew-Ruf), wegtreten (Bonus).
+ *                         Teil C: Händler-Aufträge (TQ32, tq32New/tq32Give, Stammkunden-Rabatt tq32Dis), Rig-DJ vor dem Rig-Sturm (DJ32: Takt-Minispiel nach der
+ *                         Musik-Uhr, dj32Start/dj32Tap/dj32Result; DJ32.off schaltet es für Tests aus), kompakte Fenster im Handy-Querformat, Tippen zum
+ *                         Hinlaufen auf dem freien Gelände (tw32*: Raster-Wegsuche tw32Path).
+ *                         Teil D: Musik am eigenen Soundsystem neu: PL Early Terror 220, FR Early Terror 230, DE Terror 250, CZ Acid-Terror 260, NL Speedcore 280,
+ *                         IT Speedcore 320 BPM (Klänge hcKick/gRollX/gHeyX …, Muster hcPat, Riffs hcRiff). Die Hintergrund-Musik der Länder ist unverändert.
+ *                         Teil G: Figuren neu (c32*): Körper, Kleidung und Texturen vorab berechnet (Werkstatt: quellen/3D-32/figuren im Git-Repo; Grundkörper
+ *                         MakeHuman, CC0), 44 Knochen, 14 Figuren: dimitri andi gio jess jessA jessC cm cw br rm rw al pm pw. Daten liegen im Artefakt als
+ *                         eigene Dateien fig/NAME.json, in der Ein-Datei-Fassung als Textblöcke c32-NAME. c32Get lädt, c32Tex/c32Geo entpacken,
+ *                         c32Mat = Material (Haut, Haar, Stoff, Metall, Augen), c32New/c32Pose = Figur und Haltung, c32Lod = Detailstufen, c32Look = Teile
+ *                         und Farben je Spielart. c32Go lädt erst die Helden, dann im Hintergrund den Rest; klappt das nicht, bleiben die alten Figuren.
+ *                         Im Spiel leuchten die Figuren etwas kräftiger als in Menü und Garderobe (C32_POP: Helligkeit, Sättigung, Randlicht).
+ *                         Teil H: Raver (rm/rw mit vielen Kleidungs-Varianten c32Rave), Händler, benannte Nebenfiguren (c32Named), Alex, feiernde Bullen (pm/pw).
+ *                         Teil I: Outfits (FIT32, Freischaltung über Crew-Ruf) und Garderobe (gd32*, große drehbare Ansicht im Menü).
+ *                         Teil J: Story-Regie: nahe Kamera, sprechende 3D-Porträts (j32*), Auswahl im Dialogfeld (dlg32Tags).
+ *                         Teil K: Startbild (m32*): Crew-Bühne vor dem eigenen Rig, Held antippen, Einstellungen im Fenster #m32set; Glanz in Pfützen begrenzt.
+ *                         Teil E: Rig-Lackierungen (RL32), Titel (TI32), Leuchtfarben (GL32), Belohnungen bis Stufe 50 (lv32Rows), 26 neue Erfolge (ACH32_P, Zähler
+ *                         ST32), Fenster „Erfolge & Crew“ (lv32*), Spielstand-Sicherung (sv32*): Gerät, online je Konto (Datenbank des Artefakts), Code und
+ *                         Datei. WICHTIG: SV32_D und sv32Pack nie ändern, sonst passen alte Codes nicht mehr – dann neuer Vorspann statt FF32.
+ *                         Balance: kleinere Münzen, doppelte Preise, Bremse je Land (EUR32), Crew-Ruf mal 2,5 (XP32_F).
+ *                         Bombenkrater: wer gegen die steile Wand läuft, bekommt den Hinweis SPRING RAUS!
+ *                         Grafik-Automatik ohne Standbild: der Schritt nach NIEDRIG lässt nur Arbeit weg (C32.sanft, sh32Hook), statt alle Materialien neu
+ *                         übersetzen zu lassen; selbst gewähltes NIEDRIG bleibt die schlanke Fassung.
+ *                         Teil Z: Übersetzungen T32 und Hilfe NEU IN 3D-32 (K32_NEWS). Teil Y: Spiel wartet außerhalb des Menüs, bis alle Figuren da sind.

@@ -21,7 +21,7 @@ const FIT32={
     {k:'warn',n:'WARNWESTEN-ANDI',lv:31,z:{1:['#d8ff2a',10.09],2:['#ff7a1a',2.36],6:['#17181c',2.25]},c:['#d8ff2a','#ff7a1a']},
     {k:'gold',n:'DISCO-GOLD',lv:45,z:{1:['#ffb82a',12.09],2:['#17171c',2.36],6:['#17181c',2.25],3:['#ff9a2e',8.107]},c:['#ffb82a','#17171c']}],
   dimitri:[
-    {k:'std',n:'RED STRIPE',lv:0,c:['#17171c','#e2670f']},
+    {k:'std',n:'ROTER STREIFEN',lv:0,c:['#17171c','#e2670f']},
     {k:'speed',n:'GRÜNER BLITZ',lv:0,z:{1:['#12803e',2.095],2:['#17181d',2.5]},c:['#12803e','#17181d']},
     {k:'tarn',n:'STADTTARN',lv:13,z:{1:['#a4abb4',4.095],2:['#1c1d23',2.5]},c:['#a4abb4','#1c1d23']},
     {k:'schnee',n:'SCHNEESTURM',lv:21,z:{1:['#e8ecf4',2.095],2:['#dfe4ee',2.5],3:['#c8102a',2.14]},c:['#e8ecf4','#c8102a']},
@@ -59,7 +59,7 @@ function fit32Refresh(h){const K=h==='jess'?['jess','jessA']:[h],on=k=>K.include
   if(typeof X32!=='undefined'&&X32.gpool)for(const pk in X32.gpool)if(on(pk.split('|')[0]))delete X32.gpool[pk];
   try{if(state!=='MENU')drawFace();}catch(e){}}
 function fit32Wear(h,k){const f=fit32Find(h,k);if(!f||!fit32Open(f))return false;const go=()=>{FIT32S[h]=f.k;ss26('ff32Fit',FIT32S);fit32Refresh(h);};
-  if(f.f&&!fit32Rdy(f.f)){const I=c32Img(f.f);if(I)I.p.then(go);else return false;}else go();return true;}
+  if(f.f&&!fit32Rdy(f.f)){const I=c32Img(f.f);if(I)I.p.then(()=>{if(fit32Rdy(f.f))go();});else return false;}else go();return true;}
 // Beim Start: die Club-Figur nur laden, wenn eines ihrer Outfits getragen wird
 {const _ca=c32All;c32All=function(){const f=fit32Cur('jess'),nd=f&&f.f==='jessC';return _ca().filter(n=>n!=='jessC'||nd);};}
 // ---------- Garderobe: große, drehbare 3D-Ansicht im Menü ----------
@@ -114,7 +114,7 @@ function gd32Draw(){const G=GD32,c=G3.cam,h=G.h;G.t++;G.idle++;if(!G.ptr.size){G
   g3SetView(G.x-420,-60,840,472);g3UpdWorld();g3LightsTick();let ff=null;try{ff=kcFrontFill();}catch(e){}if(ff)ff.visible=true;
   const o=gd32Fig();if(G.cur!==o){if(G.cur)G3.scene.remove(G.cur.grp);G.cur=o;o.sm=null;G3.scene.add(o.grp);G.sq=null;}
   const aim=G.pose==='arms'?{th:Math.sin(G3.t*.7)*.18}:null,cool=G.pose==='idle'&&typeof m32Stance==='function';if(!G.sq)G.sq={ph:1,pr:null,fi:undefined,g:0};M32.st[h]=M32.st[h]||G.sq;
-  if(G.sq.g>0)G.sq.g--;else if(G.t%340===300)G.sq.g=170;o.fist=cool?M32.st[h].fi:undefined;fig3HideItems(o);fig3Pose(o,g3SmoothPose(o,gd32Pose(o),.3),true,aim);if(cool)m32Stance(o,h,G.t,G.sq.g>0);else for(const i of[36,37,38,39])o.bones[i].quaternion.identity();if(typeof m32Soft==='function')m32Soft(o,G.sq,aim||G.pose==='hakk'?.5:.22);
+  if(G.sq.g>0)G.sq.g--;else if(G.t%340===300)G.sq.g=170;o.fist=cool?M32.st[h].fi:undefined;fig3HideItems(o);fig3Pose(o,g3SmoothPose(o,gd32Pose(o),.3),true,aim);if(cool&&o.c32)m32Stance(o,h,G.t,G.sq.g>0);else if(o.c32)for(const i of[36,37,38,39])o.bones[i].quaternion.identity();if(typeof m32Soft==='function')m32Soft(o,G.sq,aim||G.pose==='hakk'?.5:.22);
   fig3Place(o,G.x,GROUND,G3HZ,1,1);o.grp.rotation.y=-Math.PI/2+G.rot;if(aim)g3HeroItems(o,h,{arms:true},aim);
   // Kopf und Augen bleiben beim Drehen möglichst lange bei der Kamera
   {let r=Math.atan2(Math.sin(G.rot),Math.cos(G.rot));const f=Math.abs(r)<1.35?1:Math.max(0,1-(Math.abs(r)-1.35)/.5),hy=Math.max(-.75,Math.min(.75,-r*.72))*f*(G.pose==='dance'||G.pose==='hakk'?.4:1);G.hd=(G.hd||0)+(hy-(G.hd||0))*.12;_c32q.setFromAxisAngle(_c32v.set(0,1,0),G.hd);o.bones[2].quaternion.premultiply(_c32q);if(o.c32)o.c32.look=[Math.max(-.3,Math.min(.3,(-r-G.hd)*f*.6)),0];}

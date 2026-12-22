@@ -78,7 +78,7 @@ def parts(b):
     return pp
 def paintf(c,nm):
     b=BODY;J=b.J0;zn=J['neck'][2];zs=J['shF'][2];zh=zh_(b);zc=b.J['eyF'][2]+.012
-    stdpaint(c,nm,dict(base='#d6a282',red=.55,beard=.62,beardform='voll',beardc='#4a3222',brow='#35231a',browt=.056,browarc=.60,browy=.0,browk=.95,lips='#b87468',scalp=1.,scalpc='#2c1c14',age=.30),'#6b4a2c',dict(base='#d39f80'))
+    stdpaint(c,nm,dict(base='#d6a282',red=.55,beard=.62,beardform='voll',beardc='#4a3222',brow='#35231a',browt=.056,browarc=.60,browy=.0,browk=.95,lips='#b87468',scalp=1.,scalpc='#2c1c14',age=.30),'#6f4d2d',dict(base='#d39f80'))
     k0=nm['head'];i=c.sel(k0);C=c.attr(k0,'C',i);mu=paint.beardmask(C[:,0],C[:,1],C[:,2],'schnurr');n=noise(C*[1.6,.6,1],46,8);c.col[i]=mix(c.col[i],srgb('#4c3323'),np.clip(mu*1.1,0,1)*(.35+.6*ss(.25,.7,n)))
     paint.hair(c,nm['_haar'],'#21130b','#40281a','#664328')
     # ---- Kappe

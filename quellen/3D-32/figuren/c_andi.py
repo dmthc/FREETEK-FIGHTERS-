@@ -39,7 +39,7 @@ def parts(b):
 def cigpaint(c,k):
     i=c.sel(k);s=c.attr(k,'s',i)[:,0];p=c.P[i];o=np.ones((len(i),1));c.col[i]=mix(srgb('#f1eee6')*o,srgb('#d18a3c')*o,ss(.0215,.0205,s)*(.85+.3*noise(p,900,3)));tip=ss(.0595,.0605,s);c.col[i]=mix(c.col[i],srgb('#5a5450')*o,ss(.0555,.0575,s)*.9);c.col[i]=mix(c.col[i],np.array([1.,.42,.08])*o,tip*(.5+.7*noise(p,700,8)));c.rough[i]=.9
 def paintf(c,nm):
-    b=BODY;J=b.J0;stdpaint(c,nm,dict(base='#cf9878',red=.75,beard=.80,beardform='voll',beardc='#33241b',brow='#2b1d15',browt=.050,browarc=.62,browy=.0,browa=-.22,browk=.95,lips='#b0695c',scalp=1.,scalpc='#2b1e16',age=.65),'#5a3c22',dict(base='#cd9778'))
+    b=BODY;J=b.J0;stdpaint(c,nm,dict(base='#cf9878',red=.75,beard=.80,beardform='voll',beardc='#33241b',brow='#2b1d15',browt=.050,browarc=.62,browy=.0,browa=-.22,browk=.95,lips='#b0695c',scalp=1.,scalpk=.78,hairline=-.085,scalpc='#33251b',age=.65),'#6a4526',dict(base='#cd9778'))
     paintbuzz(c,nm['buzz'],'#57402f',None)
     i=tee(c,nm['shirt'],'#3c3e45',var=.10);p=c.attr(nm['shirt'],'P0',i);lip=c.attr(nm['shirt'],'lip',i)[:,0];dn=np.minimum((J['neck'][2]+.035-.16*(p[:,0]-J['neck'][0]))-p[:,2],np.where(c.attr(nm['shirt'],'fb',i)[:,0]>0,((J['neck'][2]-.115+np.abs(p[:,1])*1.75)-p[:,2])*.5,9));paint.seamline(c,i,dn-.018,.0008);paint.stitch(c,i,dn-.018,p[:,1]+p[:,2],off=.004,col='#2a2c32',k=.8);c.aox[i]*=1-lip*.4
     paint.decal(c,'mask',nm['shirt'],lambda i:c.P[i][:,1],lambda i:c.P[i][:,2],lambda i:(c.attr(nm['shirt'],'fb',i)[:,0]>0)&(c.attr(nm['shirt'],'ta',i)[:,0]<.05),0.,b.J['shF'][2]-.215,.112,.118)

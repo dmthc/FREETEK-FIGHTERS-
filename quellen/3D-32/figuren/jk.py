@@ -28,7 +28,7 @@ def jskin(b,keep,tri,k2=.62,dens=1.55,lvl=1,name='head',hands_=True):
     p=P(name,m,head.fuv(m),1,m.A['W'],tri,dens,N=m.A['N']/np.maximum(np.linalg.norm(m.A['N'],axis=1,keepdims=True),1e-9));p.uvk=uk;return p,m
 def facebits(b):
     pp=[];mo=head.skin(b,[1],0);p=P('mouth',mo,head.fuv(mo),1,mo.A['W'],(160,40,4),.35,N=mo.A['N']);p.uvk=mo.uvk;pp.append(p)
-    e=head.eyes(b);pp+=[P('eyeF',e[0],head.fuv(e[0]),5,e[0].A['W'],(120,40,12),.9),P('eyeB',e[1],head.fuv(e[1]),5,e[1].A['W'],(120,40,12),.9,stack='eyeF')]
+    e=head.eyes(b);pp+=[P('eyeF',e[0],head.fuv(e[0]),5,e[0].A['W'],(160,48,12),4.2),P('eyeB',e[1],head.fuv(e[1]),5,e[1].A['W'],(160,48,12),4.2,stack='eyeF')]
     for x,n in zip(head.teeth(b),('tu','tl','tg')): pp.append(P(n,x,head.fuv(x),3 if n!='tg' else 0,x.A['W'],(260,60,8) if n!='tg' else (60,16,4),1.5 if n!='tg' else .5,N=x.A['N']))
     return pp
 def strips(Q,No,w,seed=0,cols=(4,8),size=(.012,.05),taper=.75,W=None,bone='head',v0=None,nb=.5,two=True,tr=1.):
@@ -124,6 +124,6 @@ def paintshell(c,k,root,mid,tip,seed=0,fine=1.):
     """glatte Haarschale: Strähnen entlang der Wuchsrichtung (Attribute fi, s, v), ausgefranste Spitzen über Alpha"""
     i=c.sel(k);fi=c.attr(k,'fi',i);a=np.arctan2(fi[:,1],fi[:,0]);s=c.attr(k,'s',i)[:,0];v=c.attr(k,'v',i)[:,0];p=np.stack([np.cos(a)*30*fine,np.sin(a)*30*fine,s*7],1);n1=fbm(p,1.,3,seed+1);n2=noise(np.stack([np.cos(a)*150*fine,np.sin(a)*150*fine,s*10],1),1.,seed+2);n3=noise(np.stack([np.cos(a)*420*fine,np.sin(a)*420*fine,s*12],1),1.,seed+3);kr=ss(.012,.060,s);n1=.5+(n1-.5)*(.5+.5*kr);n2=.5+(n2-.5)*kr;n3=.5+(n3-.5)*ss(.03,.10,s);n=.45*n1+.33*n2+.22*n3
     r,m_,t=[srgb(h)*np.ones((len(i),1)) for h in(root,mid,tip)];col=mix(mix(r,m_,ss(.02,.35,v)),t,ss(.40,1.,v));col=col*(.74+.50*(.25*n1+.45*n2+.30*n3))[:,None];c.col[i]=np.clip(col,0,1);c.rough[i]=.40;c.h[i]=(n2-.5)*.0010+(n3-.5)*.0006+(n1-.5)*.0012;lip=c.attr(k,'lip',i)[:,0] if 'lip' in c.parts[k].m.A else 0*v
-    c.aox[i]*=(1-.45*lip)*(.80+.2*n);fr=ss(1.05,.85,np.abs(a));e=ss(.955-.10*fr,1.,v+.03*(n2-.5)+.03*(n3-.5));c.alpha[i]=np.where(lip>.35,ss(.62,.40,n2*.5+n3*.5+.25*fr-.1),1-e*ss(.38-.10*fr,.62,n3*.6+n2*.4));c.col[i]*=(1-.35*lip)[:,None];return i,a,s,v
+    c.aox[i]*=(1-.45*lip)*(.80+.2*n);fr=ss(1.05,.85,np.abs(a));e=ss(.955-.035*fr,1.+.02*fr,v+.03*(n2-.5)+.03*(n3-.5));c.alpha[i]=np.where(lip>.35,ss(.62,.40,n2*.5+n3*.5+.25*fr-.1),1-e*ss(.38-.02*fr,.62,n3*(.6+.28*fr)+n2*(.4-.28*fr)));c.col[i]*=(1-.35*lip)[:,None];return i,a,s,v
 def lens(c,k,cols=('#2a1040','#8a4fd0','#e7b8ff','#1a0b2c')):
     i=c.sel(k);U=c.uv0(k,i);u,v=U[:,0]/.03,U[:,1]/.026;g=np.clip(v*.5+.5,0,1);o=np.ones((len(i),1));col=mix(srgb(cols[0])*o,srgb(cols[1])*o,g);col=mix(col,srgb(cols[2])*o,np.exp(-((v-.62+u*.25)/.20)**2)*.6);col=mix(col,srgb(cols[3])*o,ss(-.05,-.35,v+.12*np.sin(u*5))*.55);col=mix(col,o*[1.,1,1],(np.exp(-(((u-v*.55+.42)/.10)**2))+.6*np.exp(-(((u-v*.55+.18)/.045)**2)))*.55*ss(-.8,.2,v));col[U[:,0]>.05]=[.03,.03,.05];c.col[i]=col;c.rough[i]=.06

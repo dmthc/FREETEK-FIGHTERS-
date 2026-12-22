@@ -6,8 +6,10 @@ const C32={on:true,d:{},g:{},t:{},img:{},n:44,PAR:[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,
   // Hauptknochen je Zusatzknochen (starre Körperteile, Schnitte)
   MAIN:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,1,1,1,1,11,11,11,14,14,14,2,2,2,2,2,2,2,2,2,10,13,9,12,5,8,2,2],
   key:{},lod:1,mode:'',P:{}};
-function c32El(n){return typeof document!=='undefined'?document.getElementById('c32-'+n):null;}
-function c32Raw(n){if(C32.d[n]!==undefined)return C32.d[n];const e=c32El(n);let d=null;if(e){try{d=JSON.parse(e.textContent);e.textContent='';}catch(x){console.warn('Figur-Daten',n,x);}}return C32.d[n]=d;}
+function c32Tag(n){return typeof document!=='undefined'?document.getElementById('c32-'+n):null;}
+// Figur ist da: eingebettet – oder als eigene Datei (data-src) und schon geladen
+function c32El(n){const e=c32Tag(n);return e&&e.dataset.src&&!C32.d[n]?null:e;}
+function c32Raw(n){if(C32.d[n]!==undefined)return C32.d[n];const e=c32Tag(n);if(e&&e.dataset.src)return null;let d=null;if(e){try{d=JSON.parse(e.textContent);e.textContent='';}catch(x){console.warn('Figur-Daten',n,x);}}return C32.d[n]=d;}
 function c32B64(s){const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a;}
 // ---------- Entpacken (Deflate ohne Kopf) ----------
 function c32Inflate(src,size){const out=new Uint8Array(size);let ip=0,op=0,bb=0,bn=0;
@@ -62,10 +64,17 @@ function c32Rigid(G){if(G.rig)return G.rig;const I=c32Ix(G,1).length>600?c32Ix(G
 const C32Q={L:[],run:0};
 function c32Size(){const q=G3.q||'hoch';return q==='niedrig'?512:q==='mittel'&&isTouch?768:1024;}
 function c32Pic(s){return new Promise(r=>{const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/webp;base64,'+s;});}
-function c32Img(n){if(C32.img[n])return C32.img[n];const D=c32Raw(n);if(!D||!D.a)return null;const I=C32.img[n]={ok:false,p:null};
-  I.p=new Promise(res=>{C32Q.L.push(async()=>{try{await c32Fill(n,D);}catch(e){console.warn('Figur-Bild',n,e);}I.ok=true;res(n);});});c32Next();return I;}
+// Eigene Dateien (Artefakt): Abruf mit Fortschritt, bricht nach 20 s ohne Daten ab, höchstens drei Versuche. Klappt es nicht, bleibt die alte Figur.
+const C32N={p:{},b:{},z:0,hi:0};
+function c32Get(n){if(C32N.p[n])return C32N.p[n];const e=c32Tag(n),src=e&&e.dataset.src;if(!src)return Promise.resolve(c32Raw(n));
+  const one=async()=>{const ac=new AbortController();let tm=0;const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>ac.abort(),20000);};arm();
+    try{const r=await fetch(src,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);if(!r.body||!r.body.getReader)return JSON.parse(await r.text());const rd=r.body.getReader(),dc=new TextDecoder(),L=[];let b=0;
+      for(;;){const q=await rd.read();if(q.done)break;arm();b+=q.value.length;C32N.b[n]=b;L.push(dc.decode(q.value,{stream:true}));}L.push(dc.decode());return JSON.parse(L.join(''));}finally{clearTimeout(tm);}};
+  return C32N.p[n]=(async()=>{for(let i=0;i<3;i++){try{const D=await one();if(D&&D.meta&&D.a)return C32.d[n]=D;}catch(x){console.warn('Figur-Datei',n,x&&x.message);}C32N.b[n]=0;await new Promise(r=>setTimeout(r,500+i*1500));}C32N.p[n]=null;return null;})();}
+function c32Img(n){if(C32.img[n])return C32.img[n];const e=c32Tag(n),far=!!(e&&e.dataset.src)&&C32.d[n]===undefined,D0=far?null:c32Raw(n);if(!far&&(!D0||!D0.a))return null;const I=C32.img[n]={ok:false,p:null};
+  I.p=new Promise(res=>{const go=D=>{C32Q.L.push(async()=>{try{await c32Fill(n,D);}catch(e){console.warn('Figur-Bild',n,e);}I.ok=true;res(n);});c32Next();};if(D0)go(D0);else c32Get(n).then(D=>{if(D)go(D);else{delete C32.img[n];res(null);}});});return I;}
 function c32Next(){if(C32Q.run)return;const f=C32Q.L.shift();if(!f)return;C32Q.run=1;f().then(()=>{C32Q.run=0;c32Next();});}
-function c32Up(t,data,w){t.image={data,width:w,height:w};t.needsUpdate=true;if(!G3.R)return;try{G3.R.initTexture(t);t.image=null;}catch(e){if(!t.image)t.image={data,width:w,height:w};}}
+function c32Up(t,data,w){t.dispose();t.image={data,width:w,height:w};t.needsUpdate=true;if(!G3.R)return;try{G3.R.initTexture(t);t.image=null;}catch(e){if(!t.image)t.image={data,width:w,height:w};}}
 async function c32Fill(n,D){const t=c32Tex(n),S=c32Size(),cv=C32.cv||(C32.cv=document.createElement('canvas')),px=(im,sx,sy,sw,w)=>{if(cv.width!==w||cv.height!==w){cv.width=w;cv.height=w;}const x=C32.cx||(C32.cx=cv.getContext('2d',{willReadFrequently:true}));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,sx,sy,sw,sw,0,0,w,w);return x.getImageData(0,0,w,w).data;};
   const a=await c32Pic(D.a);if(a){const w=Math.min(S,a.naturalWidth);c32Up(t.a,new Uint8Array(px(a,0,0,a.naturalWidth,w).buffer),w);}
   const m=await c32Pic(D.n);if(m){const h=m.naturalWidth/2|0,w=Math.min(S,h),o=new Uint8Array(w*w*4);for(let q=0;q<4;q++){const d=px(m,(q&1)*h,(q>>1)*h,h,w);for(let i=q,j=0;i<o.length;i+=4,j+=4)o[i]=d[j];}c32Up(t.n,o,w);}
@@ -111,16 +120,22 @@ function c32Dec(n0){const G=C32.g[n0],L=G&&G.m.dc,pol=!!(L&&L.some(d=>d.t==='pol
   L.forEach((d,i)=>{if(d.t==='pol')c32Pol(x,i*Q,Q);else if(d.t==='gasR')c32Gas(x,i*Q,Q);else if(d.t!=='pr')x.drawImage(crewLogoTex(d.t).image,i*Q,0,Q,Q);const[A,B,C,D,E,F]=d.m,q=A*E-B*D||1e-9;
     a.push(new T3.Vector4(E/q,-B/q,(B*F-C*E)/q,d.k));b.push(new T3.Vector4(-D/q,A/q,(C*D-A*F)/q,d.t==='pr'?N:i));const w=d.c||(d.t==='orn'||d.t==='tttI'?[1,1,1,.86]:[.95,.93,.97,.96]);c.push(new T3.Vector4(...w));});
   const t=new T3.CanvasTexture(cv);t.flipY=false;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T3.LinearMipmapLinearFilter;return C32DC[n]={t,a,b,c,N,M,T:L.map(d=>d.t)};}
+// Figuren aus normaler Spielentfernung: mehr Helligkeit, Farbkraft und Kantenlicht; Startbild, Garderobe und Porträts bleiben unverändert, Story-Szenen bekommen die Hälfte
+const C32_POP={value:new T3.Vector3(1,1,1)},C32_POPV=[1.17,1.24,1.45];
+function c32PopSet(){const m=state==='MENU'||typeof GD32!=='undefined'&&GD32.on?0:ev&&(ev.type==='dlg'||ev.type==='pick')?.5:1,v=C32_POP.value;v.set(1+(C32_POPV[0]-1)*m,1+(C32_POPV[1]-1)*m,1+(C32_POPV[2]-1)*m);}
+{const _rd=render;render=function(){c32PopSet();return _rd.apply(this,arguments);};}
+// feine Oberfläche: aus nur, wenn NIEDRIG selbst gewählt wurde; die Automatik (C32.sanft) behält die Programme, damit das Bild nicht stehen bleibt
+function c32Fein(){return G3.q!=='niedrig'||!!C32.sanft;}
 function c32Mat(n,o){o=o||{};const T=c32Tex(n),ha=!!(C32.g[n]&&C32.g[n].ha),dc=c32Dec(n),m=new T3.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:0,transparent:!!o.transparent,opacity:o.opacity===undefined?1:o.opacity,side:o.side||T3.FrontSide});
   const Z=[];for(let i=0;i<12;i++)Z.push(new T3.Vector4(1,1,1,0));
   m.userData.u={uFlash:{value:new T3.Vector4(1,1,1,0)},uTint:{value:new T3.Vector4(1,1,1,0)},uEm:{value:0},uRimB:{value:1},uRcH:{value:new T3.Vector4(1,1,1,0)},uHR:{value:new T3.Vector4(1,1,1,0)},uZ:{value:Z},uAlb:{value:T.a},uNrm:{value:T.n},uNk:{value:1}};if(dc)Object.assign(m.userData.u,{uDcT:{value:dc.t},uDa:{value:dc.a},uDb:{value:dc.b.map(v=>v.clone())},uDc:{value:dc.c.map(v=>v.clone())},uDcF:{value:0},uDcM:{value:dc.M}});
-  m.onBeforeCompile=function(sh){const u=this.userData.u;Object.assign(sh.uniforms,u,{uRim:U3.uRim,uRimK:U3.uRimK,uRc1:U3.uRc1,uRc2:U3.uRc2,uRd1:U3.uRd1,uRd2:U3.uRd2,uKeyD:U3.uKeyD,uLdr:U3.uLdr,uRimG:U3.uRimG});
-    const det=!!(G3.R&&G3.R.capabilities&&G3.R.capabilities.isWebGL2)&&G3.q!=='niedrig';
+  m.onBeforeCompile=function(sh){const u=this.userData.u;Object.assign(sh.uniforms,u,{uPop:C32_POP,uRim:U3.uRim,uRimK:U3.uRimK,uRc1:U3.uRc1,uRc2:U3.uRc2,uRd1:U3.uRd1,uRd2:U3.uRd2,uKeyD:U3.uKeyD,uLdr:U3.uLdr,uRimG:U3.uRimG});
+    const det=!!(G3.R&&G3.R.capabilities&&G3.R.capabilities.isWebGL2)&&c32Fein();
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 c32x;uniform vec4 uZ[12];varying vec2 vUvC;varying vec4 vX;varying vec4 vZ;varying vec3 vBp;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvUvC=uv;vX=c32x;vBp=position;vZ=uZ[int(c32x.y+.5)];');
     if(sh.vertexShader.indexOf('attribute vec2 uv')<0&&!/USE_UV/.test(''))sh.vertexShader=sh.vertexShader;
     sh.fragmentShader=(dc?'#define C32_DC '+dc.a.length+'\n':'')+(det?'#define C32_N\n':'')+(ha?'#define C32_HA\n':'')+sh.fragmentShader
-      .replace('#include <common>','#include <common>\nuniform vec4 uFlash;uniform vec4 uTint;uniform float uEm;uniform float uRimK;uniform float uRimB;uniform vec4 uHR;\nfloat fWrap=.25;float fSSS=0.0;\n'+C32GLSL+F22GLSL)
+      .replace('#include <common>','#include <common>\nuniform vec4 uFlash;uniform vec4 uTint;uniform float uEm;uniform float uRimK;uniform float uRimB;uniform vec4 uHR;uniform vec3 uPop;\nfloat fWrap=.25;float fSSS=0.0;\n'+C32GLSL+F22GLSL)
       .replace('#include <lights_physical_pars_fragment>',c32LPP())
       .replace('#include <map_fragment>',`gNM=texture2D(uNrm,vUvC);
 #ifdef C32_HA
@@ -151,19 +166,22 @@ totalEmissiveRadiance+=diffuseColor.rgb*((m16()==2.0?0.0:vX.z/255.0*4.0)+uEm+gEm
   else if(mm==1.0){float f=pow(1.0-NdV,3.5);outgoingLight+=dc*f*.35*lit+vec3(1.0,.9,.8)*pow(max(dot(nW,normalize(uKeyD+vW)),0.0),38.0)*.055*(1.0-roughnessFactor)*2.0*lit;}
   else if(mm==0.0){outgoingLight+=dc*pow(1.0-NdV,2.4)*.55*rf*(.3+.7*lit);}
   if(mm==5.0||mm==3.0){float gS=max(dot(nW,normalize(uKeyD+vW)),0.0);outgoingLight+=vec3(1.0,.97,.93)*pow(gS,mix(24.0,260.0,1.0-roughnessFactor))*(1.0-roughnessFactor)*(mm==5.0?1.3:.55)*ao;}
+  if(mm==5.0&&vX.z>.5){// Augen: fester Lichtpunkt oben links wie von einem Studiolicht, damit der Blick lebt
+    float gE=smoothstep(.966,.984,dot(nV,normalize(vec3(-.20,.24,1.0))));outgoingLight+=vec3(1.0,.98,.95)*gE*.55*ao;}
   // zurück in den Farbraum der Bild-Pipeline
   outgoingLight=pow(max(outgoingLight,vec3(0.0)),vec3(1.0/2.2));
   // zwei farbige Gegenlichter an der zugewandten Kante, Leuchten des gespielten Helden
   float fr=pow(1.0-NdV,3.4)*rf;float ra=smoothstep(.0,.7,dot(nW,uRd1)),rb=smoothstep(.0,.7,dot(nW,uRd2));float rk=(mm==1.0?.8:mm==2.0?.24:mm==3.0?.7:1.0)*mix(.35,1.0,ao);
-  outgoingLight+=(uRc1*ra+mix(uRc2,uRcH.rgb,uRcH.a)*rb)*fr*uRimK*uRimB*uRimG*.62*rk*em1;
+  outgoingLight+=(uRc1*ra+mix(uRc2,uRcH.rgb,uRcH.a)*rb)*fr*uRimK*uRimB*uRimG*.62*rk*em1*mix(uPop.z,1.0,step(.5,uLdr));
   outgoingLight+=uHR.rgb*pow(1.0-NdV,2.8)*rf*uHR.a*.55*em1;
+  if(uLdr<.5){float lP=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(mix(vec3(lP),outgoingLight,uPop.y),vec3(0.0))*uPop.x;}// aus Spielentfernung kräftiger, damit sich Figuren vom Hintergrund abheben
   outgoingLight=mix(outgoingLight,uTint.rgb*max(dot(outgoingLight,vec3(.3,.55,.15)),.25)*1.6,uTint.a);
   outgoingLight=mix(outgoingLight,uFlash.rgb,uFlash.a);
   if(uLdr>.5)outgoingLight=film22(outgoingLight);}
 #include <output_fragment>`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=C32_AMB*gAO*mix(1.0,gAO,.5);reflectedLight.directDiffuse*=mix(1.0,gAO,.55);reflectedLight.directSpecular*=gAO*(m16()==2.0?.30:1.0);')
       .replace('#define STANDARD','#define STANDARD\n#define C32_AMB '+C32.amb.toFixed(3));};
-  m.customProgramCacheKey=()=>'c32|'+(G3.q==='niedrig'?0:1)+(ha?'h':'')+(dc?'d'+dc.a.length:'');return m;}
+  m.customProgramCacheKey=()=>'c32|'+(c32Fein()?1:0)+(ha?'h':'')+(dc?'d'+dc.a.length:'');return m;}
 C32.amb=.42;
 // Umgebungsverdeckung im Bild begrenzen: Gesichter, Münder und Falten saufen nicht mehr ab
 if(typeof PP_FS!=='undefined')PP_FS.mix=PP_FS.mix.replace('texture2D(tA,vUv).r','max(.55,texture2D(tA,vUv).r)');
@@ -241,12 +259,28 @@ function c32Look(o,D,k,v){v=v||0;const c=o.c32;if(c.lv===v+'@'+LV.k)return;c.lv=
 function c32V(ent){if(!ent||typeof ent!=='object')return 0;if(ent.c32v===undefined){try{ent.c32v=1+(Math.random()*997|0);}catch(e){return 0;}}return ent.c32v;}
 {const _gf=g3Fig;g3Fig=function(ent,D,key,opt){const o=_gf.apply(this,arguments);if(o&&o.c32&&(o.k.startsWith('cop:')||o.k.startsWith('tek:')||o.k.startsWith('party')))c32Look(o,o.D,o.k,c32V(ent));return o;};}
 if(typeof x32Fig==='function'){const _xf=x32Fig;x32Fig=function(vo){const g=_xf.apply(this,arguments);if(g&&g.c32&&vo&&vo.c32)c32Look(g,vo.D,vo.k,vo.ent?c32V(vo.ent):0);return g;};}
-// ---------- Laden vor dem Start: alle Bilder der Figuren entpacken, erst dann beginnt das Spiel ----------
+// ---------- Laden: erst die Helden (Startbild), dann im Hintergrund alle anderen ----------
 function c32All(){return typeof document==='undefined'?[]:Array.from(document.querySelectorAll('script[id^="c32-"]')).map(e=>e.id.slice(4));}
+const c32Hero=n=>/^(jess|andi|dimitri|gio)/.test(n);
+// Fortschritt 0–1: eigene Dateien zählen nach Bytes (75 %) und Auspacken (25 %), eingebettete nur nach Auspacken
+function c32Part(L){if(!L||!L.length)return 1;let s=0;for(const n of L){const e=c32Tag(n),I=C32.img[n],ok=I&&I.ok?1:0,z=e&&e.dataset.src?+e.dataset.size||1e6:0;s+=z?(C32.d[n]?.75:.75*Math.min(1,(C32N.b[n]||0)/z))+.25*ok:ok;}return Math.min(1,s/L.length);}
+// Fortschritt merken: nur echte Fortschritte zählen, sonst endet das Warten (Start 22 s, im Spiel 15 s) und die alten Figuren springen ein
+function c32Go(L){const p=c32Part(L);if(p>C32N.hi+1e-4){C32N.hi=p;C32N.z=Date.now();}return p;}
 // Der Renderer steht schon vor dem Start bereit, damit die Figuren direkt hochgeladen werden können (g3Init läuft nur einmal)
 {const _gi=g3Init;let r;g3Init=function(){if(r===undefined)r=_gi.apply(this,arguments);return r;};}
-{const _bt=boot;boot=function(){if(C32.boot)return _bt();const L=c32All();let ok=false;try{ok=!!(L.length&&T3&&g3Init());}catch(e){}if(!ok){C32.boot=1;return _bt();}c32Lost();
-  const ld=$('load'),lb=ld&&ld.querySelector('.lbar'),bar=lb&&lb.querySelector('i');let tx=null,k=0;if(bar){bar.style.animation='none';bar.style.transition='width .25s';bar.style.width='4%';}
-  if(lb){tx=document.createElement('div');tx.style.cssText='font-size:11px;letter-spacing:.05em;color:#c8b8e8;margin-top:12px;line-height:1.4';tx.textContent=tr('DIE CREW ZIEHT SICH AN')+' …';lb.insertAdjacentElement('afterend',tx);}
-  const st=()=>{k++;if(bar)bar.style.width=Math.round(4+96*k/L.length)+'%';if(tx)tx.textContent=tr('DIE CREW ZIEHT SICH AN')+' … '+Math.round(100*k/L.length)+' %';},run=()=>{if(C32.boot)return;C32.boot=1;try{_bt();}catch(e){console.error(e);if(ld)ld.textContent='FEHLER: '+e.message;}};
-  Promise.race([Promise.all(L.map(n=>{const I=c32Img(n);return I?I.p.then(st):st();})),new Promise(r=>setTimeout(r,25000))]).then(run);};}
+{const _bt=boot;boot=function(){if(C32.boot)return _bt();const L=c32All(),A=L.filter(c32Hero),B=L.filter(n=>!c32Hero(n));let ok=false;try{ok=!!(L.length&&T3&&g3Init());}catch(e){}if(!ok){C32.boot=1;return _bt();}c32Lost();
+  const ld=$('load'),lb=ld&&ld.querySelector('.lbar'),bar=lb&&lb.querySelector('i');let tx=null;if(bar){bar.style.animation='none';bar.style.transition='width .25s';bar.style.width='4%';}
+  if(lb){tx=document.createElement('div');tx.style.cssText='font-size:11px;letter-spacing:.05em;color:#c8b8e8;margin-top:12px;line-height:1.4';lb.insertAdjacentElement('afterend',tx);}
+  const show=()=>{const p=c32Go(A);if(bar)bar.style.width=Math.round(4+96*p)+'%';if(tx)tx.textContent=tr('DIE CREW ZIEHT SICH AN')+' … '+Math.round(100*p)+' %';};C32N.z=Date.now();
+  const iv=setInterval(()=>{show();if(Date.now()-C32N.z>22000)run();},120);show();
+  const run=()=>{if(C32.boot)return;C32.boot=1;clearInterval(iv);C32N.L=B;C32N.rest=B.length;C32N.hi=0;C32N.z=Date.now();try{_bt();}catch(e){console.error(e);if(ld)ld.textContent='FEHLER: '+e.message;}
+    // der Rest (Bullen, Raver, Alex) lädt hinter dem Startbild weiter
+    setTimeout(()=>{for(const n of B){const I=c32Img(n);(I?I.p:Promise.resolve()).then(()=>{if(--C32N.rest===0)c32Late();});}},60);};
+  Promise.all(A.map(n=>{const I=c32Img(n);return I?I.p:null;})).then(run);};}
+// Raver, die im Hintergrund des Startbilds schon als alte Figur tanzen, gegen die neuen tauschen
+function c32Late(){if(typeof g3World!=='undefined'&&g3World&&g3World.dancers)g3World.dancersN=-1;}
+// Wer schneller ins Spiel geht, als der Rest geladen ist, sieht kurz den Ladebalken (das Spiel steht so lange still)
+function c32Wait(){if(!(C32N.rest>0)||state==='MENU'){if(C32N.el){C32N.el.remove();C32N.el=null;}return false;}const p=c32Go(C32N.L);if(!C32N.el)C32N.z=Date.now();if(Date.now()-C32N.z>15000){C32N.rest=0;return c32Wait();}
+  let d=C32N.el;if(!d){d=C32N.el=document.createElement('div');d.id='load32';d.innerHTML='<div><b></b><div class="lbar"><i></i></div><span></span></div>';d.querySelector('b').textContent='FREETEK FIGHTERS 3D';d.querySelector('i').style.animation='none';document.body.appendChild(d);}
+  d.querySelector('i').style.width=Math.round(4+96*p)+'%';d.querySelector('span').textContent=tr('DIE CREW ZIEHT SICH AN')+' … '+Math.round(100*p)+' %';return true;}
+if(typeof document!=='undefined'){const st=document.createElement('style');st.textContent='#load32{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;text-align:center;background:#07020f;color:#fff;font-family:var(--fd);letter-spacing:.06em}#load32 b{font-weight:400;font-size:18px;display:block;margin-bottom:14px}#load32 .lbar{width:220px;max-width:60vw;height:5px;margin:0 auto;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}#load32 .lbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#00e5ff,#ff2f7a);transition:width .25s}#load32 span{display:block;margin-top:12px;font-family:var(--f);font-size:11px;color:#c8b8e8}';document.head.appendChild(st);}

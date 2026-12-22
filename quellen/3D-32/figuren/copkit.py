@@ -133,8 +133,22 @@ def vestpart(b,S,off,z0,neck=.088,arm=.02,sm=26,name='vest',zone=Z['vest'],tri=(
     def f(m):
         P0=m.A['P0'];ta=fld(m,'ta');r=np.hypot(P0[:,0]-nx-.012,P0[:,1])-neck+1.3*np.maximum(J['neck'][2]-.015-P0[:,2],0)*(fld(m,'fb')<0);fr=np.where(P0[:,2]>zs-.10,r,.05);a=np.minimum(np.minimum(P0[:,2]-z0,arm-ta*.25),fr);return np.minimum(a,(z1-P0[:,2]) if z1 is not None else 9)
     m,V,U=suitpart(b,S,f,off,1,sm=sm);hm,V2,U2=wear.hem(m,V,U,m.boundary(),th,.022);hm.V=V2;m.V=V;return P(name,hm,U2,cls,hm.A['W'],tri,dens,zone=zone),m,V
-def guard(b,S,f,off,name,tri,sm=10,th=.004,zone=Z['helm'],cls=3,lvl=1):
-    m,V,U=suitpart(b,S,f,off,lvl,sm=sm);hm,V2,U2=wear.hem(m,V,U,m.boundary(),th,.008);hm.V=V2;return P(name,hm,U2,cls,hm.A['W'],tri,.8,zone=zone)
+def clearof(m,V,over,d=.0065,far=.040,back=.030):
+    """Protektor so weit nach außen schieben, dass der Stoff darunter (Netz over=(V,F)) nirgends durchsticht; je Bein getrennt"""
+    PV,PF=over;PV=np.asarray(PV);sd=[(-1,BV(PV,[f for f in PF if PV[f][:,1].mean()<0])),(1,BV(PV,[f for f in PF if PV[f][:,1].mean()>=0]))]
+    for _ in range(3):
+        N=m.normals(V);mv=np.zeros(len(V))
+        for s,bv in sd:
+            for i in np.where(np.sign(V[:,1]+1e-9)==s)[0]:
+                h=bv.ray_cast(tuple(V[i]-N[i]*back),tuple(N[i]),back+far)
+                if h[0] is not None: mv[i]=max(0.,h[3]-back+d)
+        if mv.max()<1e-4: break
+        s_=mv[:,None].copy()
+        for k in range(14): s_=np.maximum(mt.lap(m,s_,.5,1),mv[:,None])   # Beule weich auslaufen lassen statt Zacken
+        V=V+N*s_
+    return V
+def guard(b,S,f,off,name,tri,sm=10,th=.004,zone=Z['helm'],cls=3,lvl=1,over=None):
+    m,V,U=suitpart(b,S,f,off,lvl,sm=sm);V=V if over is None else clearof(m,V,over);hm,V2,U2=wear.hem(m,V,U,m.boundary(),th,.008);hm.V=V2;return P(name,hm,U2,cls,hm.A['W'],tri,.8,zone=zone)
 def boots(b,S,t0=1.62,off=.0065,h=.030,name='',tri=(820,300,100)):
     m=shoe.upper(S,'F',t0,off=off,toe=.005,collar=.005,toebox=.008,sole=h-.002,shaft=lambda tl,m:.005*smoothstep(1.95,1.75,tl));so,_=shoe.sole(m,h=h,flare=.005,heelh=.0);sp=shoeparts(b,S,'F',m,so,(.36,.66),tri=(tri,(300,120,46),(380,60,4)));sp[0].cls=3;return sp+[mirpart(p,p.name[:-1]+'B') for p in sp]
 def beltset(b,S,z,off=.022,gun=True,baton=True):

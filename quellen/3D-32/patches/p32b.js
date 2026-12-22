@@ -62,7 +62,7 @@ function x32bMorph(o,t){const D=ENEMY[t],k=o.maxHp/((ENEMY[o.type]||D).hp||1),r=
   return o;};}
 // ---------- Gegner-Logik im Sturm ----------
 {const _rc=rsCop;rsCop=function(o,hy){const r=typeof X32!=='undefined'?X32.run:null;
-  if(o&&o.rs&&X32B_NEW[o.type]){if(r&&(r.hero||r.e===o))return;
+  if(o&&o.rs&&X32B_NEW[o.type]){if(r&&(r.hero||r.e===o)){if(o.flash>0)o.flash--;if(o.type==='laerm'&&r.e!==o&&!o.dead)x32Watch(o,r);return;}
     try{if(o.type==='pdog'){x32bDogAI(o);return;}if(o.type==='reiter'){x32bRiderAI(o);return;}if(o.type==='laerm'&&x32bLaermAI(o))return;}catch(err){console.warn('X32B Gegner',err);return;}}
   return _rc.apply(this,arguments);};}
 // Hund: hin, knurren, springen, beißen, zurückweichen; Crew-Hund in der Nähe = Rauferei
@@ -263,7 +263,7 @@ let _x32bpose=null;
 function x32bRider3(e,o){if(e.dead){const f=e.x32bFall;if(!f)return;const k=clamp((e.dT||0)/18,0,1),c=Math.cos(e.yaw||0),s=-Math.sin(e.yaw||0),off=f.side*16*k;
     o.grp.position.y+=f.lift*(1-k*k);o.grp.position.x+=-s*off;o.grp.position.z+=c*off;return;}
   if(!e.dead&&o.items)fig3Item(o,'bt','baton','hdF',o.fF-Math.PI/2);
-  let H=X32B.horseO.get(e);if(!H){H=x32bHorseNew();X32B.horseO.set(e,H);}H.used=G3.frame;H.grp.visible=true;
+  let H=X32B.horseO.get(e);if(!H){H=x32bHorseNew();X32B.horseO.set(e,H);}H.used=G3.frame;H.grp.visible=!(X32.ck>.35&&X32.run&&!e.dead&&x32InView(e.x,e.rz,46));
   e.ph=(e.ph||0)+(e.mv||0)*.1;x32bHorsePose(H,e.mv||0,e.ph,e.rear||0,T);H.grp.position.set(e.x,0,e.rz);H.grp.rotation.set(0,e.yaw||0,0);H.grp.updateMatrixWorld(true);
   const seat=H.body.localToWorld(_x32bv.set(-1,19.5,0)),J=o.J;o.grp.rotation.set(0,e.yaw||0,e.rear||0);
   _x32bw.set(J?J.hip.x:0,J?-J.hip.y:46,0).applyEuler(o.grp.rotation);o.grp.position.set(seat.x-_x32bw.x,seat.y-_x32bw.y,seat.z-_x32bw.z);e.x32bLift=o.grp.position.y;
@@ -321,7 +321,7 @@ function zv32Flash(e,z,d){const f=tsfFwd(z.yaw);SFX.shutter();try{g3Light(z.x+f[
   parts.push({x:z.x+f[0]*8,y:GROUND-74,vx:0,vy:0,g:0,life:6,max:6,c:'#ffffff',s:10,gl:1,fade:1,_z:z.z+f[1]*8});
   gzRun(z.z,()=>popup(tr('KLICK!'),z.x,GROUND-112,'#ffffff',7));
   if(z.pTg==='hero'&&d<300&&!z.shot){z.shot=1;flashW=Math.max(flashW,2);flashC='#ffffff';e.msg='KLICK! DER TYP MIT DER KAMERA WIRKT VERDÄCHTIG …';e.msgT=220;}}
-function zv32Unmask(e,z){z.st='flee';z.unm=1;z.t=0;z.kick=0;z.hopT=16;x32bCount('zivi');const bonus=ri(3,6)*100;eur30Got(bonus,...zv32Scr(z));xp26Add(60);SFX.capture();shakeIt(4);
+function zv32Unmask(e,z){z.st='flee';z.unm=1;z.t=0;z.kick=0;z.hopT=16;x32bCount('zivi');const bonus=ri(6,12)*100;eur30Got(bonus,...zv32Scr(z));xp26Add(60);SFX.capture();shakeIt(4);
   gzRun(z.z,()=>popup(tr('ZIVI ENTTARNT!'),z.x,GROUND-128,'#28e07a',11));
   for(const n of(e.npcs||[])){if(!n.dancer||Math.hypot((n.x||0)-z.x,(n.z||0)-z.z)>320)continue;if(Math.random()<.5)gzRun(n.z,()=>popup(tr(pick(['BULLEN RAUS!','ZIVI! ZIVI!','HAU AB!','BUUUH!'])),n.x,GROUND-110,'#ff5aa8',7));}
   e.msg='ZIVI ENTTARNT! JAG IHN – TRITT IHN VOM GELÄNDE!';e.msgT=220;}

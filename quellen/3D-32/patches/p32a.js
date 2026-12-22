@@ -163,8 +163,16 @@ function x32Panic(o){o.animT++;if(o.flash>0)o.flash--;o.x32pan++;o.st='walk';
   if(o.x32pan%26===0){for(const p of['aF','aB'])if(o.x32c&&o.x32c[p]&&X32.fo.filter(F=>F.e===o&&F.p===p).length===0)x32Fo(o,p,22,0,3);}
   if(o.x32pan%75===30&&Math.random()<.7)x32Pu(o,pick(['MEINE ARME!','AAAAH!','MAMA!','SANI!','ICH BLUTE!']),'#ffffff',7);
   if(o.x32pan%30===0){o.hp-=o.maxHp*.1;o.flash=3;if(o.hp<=0){o.hp=0;gzRun(o.rz,()=>{killEnemy(o,'fall',1);popup('AUSGEBLUTET!',o.x,o.y-o.h-14,'#ff1744',8);});styAdd(30,'m_x32b');}}}
+// Solange der Held jemanden hinrichtet, greift keiner an: der Treffer-Blitz klingt ab, fliegende Bullen fallen herunter,
+// und wer zu dicht danebensteht, weicht erschrocken zurück (so bleibt die Hinrichtung frei sichtbar)
+function x32Watch(o,r){if(o.flash>0)o.flash--;if(o.roof||o.climb>0||o.gone)return;
+  if(o.air||(o.ry||0)>0){o.avy=(o.avy||0)-.4;o.ry=(o.ry||0)+o.avy;o.aRot=(o.aRot||0)+(o.aSpin||0);if(o.ry<=0){o.ry=0;o.air=0;o.avy=0;o.aSpin=0;o.aRot=dmcNormA(o.aRot);o.stun=Math.max(o.stun||0,30);gzRun(o.rz,()=>smoke(o.x,GROUND-2,3,'#3a2a44'));}o.y=GROUND-o.ry;return;}
+  if(o.aRot){o.aRot=dmcNormA(o.aRot)*.75;if(Math.abs(o.aRot)<.02)o.aRot=0;}
+  if(o.down>0||o.daze>0||o.burn>0||o.out>0||o.grabbed||o.st==='grab')return;
+  const mx=(P.x+r.e.x)/2,mz=(RS.hz+r.e.rz)/2,dx=o.x-mx,dz=o.rz-mz,d=Math.hypot(dx,dz)||1;o.yaw=angLerp(o.yaw||0,Math.atan2(dz,-dx),.16);
+  if(o.st==='aim'||o.st==='recoil'||o.st==='melee')o.st='walk';if(o.st==='walk'){o.cool=Math.max(o.cool||0,20);if(d<125){o.animT++;rsMoveCop(o,dx/d*1.3,dz/d*1.3);}}}
 {const _rc=rsCop;rsCop=function(o,hy){const r=X32.run;
-  if(!o.dead){if(o.x32x||(X32.pend&&X32.pend.e===o)){if(o.flash>0)o.flash--;return;}if(r&&r.hero)return;
+  if(!o.dead){if(o.x32x||(X32.pend&&X32.pend.e===o)){if(o.flash>0)o.flash--;return;}if(r&&r.hero){x32Watch(o,r);return;}
     if(o.x32pan>0&&!o.roof&&!o.air&&!(o.hurt>0)&&!(o.stun>0)&&!(o.burn>0)&&!(o.down>0)&&!o.grabbed){x32Panic(o);return;}
     if(o.x32c&&o.x32c.aF&&(o.st==='aim'||o.st==='recoil'||o.st==='throw')){o.st='walk';o.cool=Math.max(o.cool||0,60);}}
   return _rc.apply(this,arguments);};}
@@ -266,7 +274,11 @@ function x32Def(h,slot,k,o){o.k=k;o.slot=slot;o.h0=h;X32_EX[h][slot]=o;
 function x32CopPose(r){const K=r.ex.c,t=r.t+(r.hero&&hitstop<=0?(G3.sub||0):0);let p;if(t<=K[0][0])p=K[0][1];else{p=K[K.length-1][1];
   for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){const u=(t-a[0])/Math.max(1e-6,b[0]-a[0]);p=lerpPose(a[1],b[1],mvEase(u,b[2]||'s'));break;}}}
   r.cp=p;return p;}
-function x32Can(e){return!!(x32On()&&ev&&ev.ph==='fight'&&e&&e.rs&&!e.dead&&!e.gone&&!e.roof&&X32_TYPES[e.type]&&!((e.ry||0)>10)&&!e.air&&!X32.run&&!X32.pend&&!X32.allow&&P.hp>0&&P.onG&&!(typeof M24!=='undefined'&&M24.keep===e)&&!e.x32x);}
+// Der Todesschlag wird auch dann zur Exekution, wenn der Held gerade nur im kurzen Hüpfer eines Boden-Angriffs steckt (Dimitris Tritte, Jess' Hammer)
+// oder der Bulle vom Schlag davor noch leicht in der Luft hängt: beide kommen in den ersten Bildern weich auf den Boden (hy0, ry0, rot0).
+const X32_RY=70;
+function x32Low(){if(P.onG)return true;const mv=X32.hit||P.mv;return!!(mv&&mv.m&&mv.m.hop&&!mv.m.air&&!mv.m.plunge&&GROUND-P.y<76);}
+function x32Can(e){return!!(x32On()&&ev&&ev.ph==='fight'&&e&&e.rs&&!e.dead&&!e.gone&&!e.roof&&X32_TYPES[e.type]&&!((e.ry||0)>X32_RY)&&!X32.run&&!X32.pend&&!X32.allow&&P.hp>0&&x32Low()&&!(typeof M24!=='undefined'&&M24.keep===e)&&!e.x32x);}
 // Kombo-Stelle -> Exekution (je Held: Haupt-, Sturm-, Wirbel-Kombo, Hochschlag; passend zum Schlag an dieser Stelle)
 const X32_MAP={andi:{N:['rg','zr','kn','hf','pg'],F:['zr','rg','kn'],S:['hf','pg'],B:['rg']},
   jess:{N:['hz','gu','ma','gk','ab'],F:['ma','hz','ab'],S:['gu','gk'],B:['ma']},
@@ -276,10 +288,10 @@ function x32Slot(mv){if(!mv||!mv.m)return null;const m=mv.m;if(mv.br==='A'||m.ai
   const L=M[mv.br]||M.N;return L[clamp(mv.bi|0,0,L.length-1)];}
 function x32Pend(e,slot){X32.pend={e,slot};e.x32x=1;e.hp=Math.max(1,e.hp);}
 function x32Start(e,slot){const isH=hero!=='gio',EX=X32_EX[isH?hero:'gio'];if(!EX)return false;const ex=EX[slot]||Object.values(EX)[0];if(!ex||e.dead||e.gone)return false;
-  const r={e,ex,slot,t:0,T:ex.T,ei:0,hero:isH,cam:isH,x0:e.x,z0:e.rz,cp:null,hold:null,head:null,killed:0,dd:(e.w-22)*.8};
+  const r={e,ex,slot,t:0,T:ex.T,ei:0,hero:isH,cam:isH,x0:e.x,z0:e.rz,cp:null,hold:null,head:null,killed:0,dd:(e.w-22)*.8,ry0:Math.min(90,Math.max(0,e.ry||0)),rot0:e.aRot?dmcNormA(e.aRot):0};
   Object.assign(e,{st:'walk',stT:0,hurt:0,kb:0,kbz:0,air:0,ry:0,avy:0,aRot:0,aSpin:0,down:0,downT:0,stun:0,daze:0,disco:0,cough:0,fry:0,burn:0,dogT:0,climb:0,out:0,mvFlip:null,flash:0,x32pan:0});
   e.y=GROUND;e.x32x=1;e.hp=Math.max(1,e.hp);X32.run=r;
-  if(isH){mvStart(ex.k);if(!P.mv||P.mv.k!==ex.k){X32.run=null;e.x32x=0;return false;}RS.yaw=Math.atan2(-(e.rz-RS.hz),e.x-P.x);P.dashT=0;P.vx=0;RS.vx=RS.vz=RS.kx=RS.kz=0;}
+  if(isH){mvStart(ex.k);if(!P.mv||P.mv.k!==ex.k){X32.run=null;e.x32x=0;return false;}RS.yaw=Math.atan2(-(e.rz-RS.hz),e.x-P.x);P.dashT=0;P.vx=0;RS.vx=RS.vz=RS.kx=RS.kz=0;if(!P.onG)P.vy=Math.max(P.vy,6);}
   else{r.yaw=Math.atan2(-(RS.hz-e.rz),P.x-e.x);}
   K27.show=null;X32.ban={n:ex.n,T,c:ex.col||'#ffffff'};SFX.heavy();
   return true;}
@@ -305,7 +317,7 @@ function x32Place(r){const e=r.e;if(e.dead||r.killed)return;const cp=r.cp||x32Co
   if(r.hero){const d=(cp.d||30)+r.dd,tx=P.x+Math.cos(RS.yaw)*d,tz=RS.hz-Math.sin(RS.yaw)*d,k=r.t<7?.32:1;e.x+=(tx-e.x)*k;e.rz+=(tz-e.rz)*k;e.yaw=RS.yaw+Math.PI+(cp.sp||0);}
   else{e.yaw=r.yaw+(cp.sp||0);}
   if(RS.box&&e.rz<RS.box.z1+6&&e.x>RS.box.x0&&e.x<RS.box.x1)e.rz=RS.box.z1+6;
-  e.ry=Math.max(0,cp.ry||0);e.y=GROUND-e.ry;e.air=0;e.kb=0;e.kbz=0;e.hurt=0;e.st='walk';}
+  const fl=r.t<9?Math.pow(1-r.t/9,1.5):0;e.ry=Math.max(0,cp.ry||0)+r.ry0*fl;e.aRot=r.rot0*fl;e.y=GROUND-e.ry;e.air=0;e.kb=0;e.kbz=0;e.hurt=0;e.st='walk';}
 {const _rc=rsCops;rsCops=function(){const a=_rc.apply(this,arguments);const r=X32.run;if(r&&!r.killed)try{x32Place(r);}catch(err){}return a;};}
 // Schutz: das Opfer stirbt nur durch die Exekution, der Held ist währenddessen unverwundbar und gesperrt
 {const _de=damageEnemy;damageEnemy=function(e){if(e&&e.x32x&&!X32.allow)return;return _de.apply(this,arguments);};}
@@ -341,15 +353,30 @@ function x32CamPost(){const r=X32.run,want=r&&r.cam&&state==='PLAY'?1:0,now=perf
   const e=r?r.e:X32.ce;if(!e||!XCAM.eye)return;if(r)X32.ce=e;
   const fx=P.x+(e.x-P.x)*.5,fz=RS.hz+(e.rz-RS.hz)*.5,fy=Math.max(0,GROUND-P.y)+52;
   let dx=e.x-P.x,dz=e.rz-RS.hz;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let nx=-dz,nz=dx;
-  if(r&&!r.side){r.side=r.ex.cs||1;X32.sd=r.side;}const sd=r?r.side:X32.sd;nx*=sd;nz*=sd;
+  // Seite der Kamera: möglichst vorn (zur freien Fläche hin), nie im Rig; nur wenn Held und Bulle zum Rig hin stehen, zählt die Vorzugsseite der Hinrichtung
+  if(r&&!r.side){r.side=Math.abs(nz)>.3?(nz>0?1:-1):(r.ex.cs||1);X32.sd=r.side;}const sd=r?r.side:X32.sd;nx*=sd;nz*=sd;
   const D=(r&&r.ex.cd)||168;_x32E.set(fx+nx*D,fy+30,fz+nz*D+20);_x32A.set(fx,fy-2,fz);
-  const k=X32.ck*X32.ck*(3-2*X32.ck);XCAM.eye.lerp(_x32E,k);XCAM.at.lerp(_x32A,k);XCAM.fov+=((44-X32.zk*6)-XCAM.fov)*k;XCAM.roll*=1-k*.5;X32.zk*=Math.pow(.95,dt);}
+  const B=RS.box;if(B&&_x32E.z<B.z1+40&&_x32E.x>B.x0-60&&_x32E.x<B.x1+60)_x32E.z=B.z1+40;
+  // weicher Schwenk um die beiden herum (nicht geradeaus durch sie hindurch)
+  const k=X32.ck*X32.ck*(3-2*X32.ck),E=XCAM.eye,A=XCAM.at,ax=E.x-A.x,az=E.z-A.z,ah=E.y-A.y,bx=_x32E.x-_x32A.x,bz=_x32E.z-_x32A.z,bh=_x32E.y-_x32A.y,a0=Math.atan2(az,ax);
+  let da=Math.atan2(bz,bx)-a0;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;const rr=Math.hypot(ax,az)*(1-k)+Math.hypot(bx,bz)*k,an=a0+da*k;
+  A.lerp(_x32A,k);E.set(A.x+Math.cos(an)*rr,A.y+ah*(1-k)+bh*k,A.z+Math.sin(an)*rr);X32.cx=E.x;X32.cz=E.z;X32.fx=fx;X32.fz=fz;
+  XCAM.fov+=((44-X32.zk*6)-XCAM.fov)*k;XCAM.roll*=1-k*.5;X32.zk*=Math.pow(.95,dt);}
+// Bullen, die während der Hinrichtung zwischen Kamera und Opfer stehen, kurz ausblenden
+function x32InView(x,z,w){const vx=X32.fx-X32.cx,vz=X32.fz-X32.cz,L=vx*vx+vz*vz||1,t=((x-X32.cx)*vx+(z-X32.cz)*vz)/L;return t>-.12&&t<.92&&Math.abs((x-X32.cx)*vz-(z-X32.cz)*vx)/Math.sqrt(L)<22+36*Math.max(0,t)+(w||0);}
+{const _ge=g3Enemy;g3Enemy=function(e){const v=_ge.apply(this,arguments);if(X32.ck>.35&&X32.run&&e.rs&&!e.dead&&e!==X32.run.e){const o=g3E.map.get(e);if(o&&o.grp&&o.used===G3.frame&&x32InView(e.x,e.rz,e.type==='reiter'?46:0))o.grp.visible=false;}return v;};}
 // ---------- Anzeige: EXEKUTION! + Name ----------
 function x32HUD(){const b=X32.ban;if(!b)return;const age=T-b.T;if(age>130){X32.ban=null;return;}
   const a=Math.max(0,Math.min(1,age/5,(130-age)/22)),sc=1+Math.max(0,1-age/9)*.7,y=isTouch?122:104,j=age<14?(Math.random()-.5)*3:0;
   ctx.save();ctx.globalAlpha=a;ctx.translate(640+j,y);ctx.scale(sc,sc);txt('EXEKUTION!',0,0,21,'#ff1744');ctx.restore();
   ctx.save();ctx.globalAlpha=a*Math.min(1,Math.max(0,(age-4)/8));txt(b.n,640,y+30,11,b.c);ctx.restore();}
 {const _r=render;render=function(){const fr=!(typeof PZ26!=='undefined'&&PZ26.on&&PZ26.drawn>=2);_r.apply(this,arguments);if(!fr)return;try{if(state==='PLAY'&&rsAct())x32HUD();}catch(e){}};}
+// Beute-Anzeige wartet, bis die Hinrichtung vorbei ist (was schon groß im Bild steht, fliegt sofort in den Beutel)
+{const _lf=ls27Frame;ls27Frame=function(){const r=X32.run;if(!r||!r.cam)return _lf.apply(this,arguments);
+  for(const o of LS27.act)if(LS27.clk-o.t0<o.hold)o.hold=Math.max(LS27_RISE,LS27.clk-o.t0);
+  const q=LS27.q,sh=LS27.shown;LS27.q=[];try{return _lf.apply(this,arguments);}finally{LS27.q=q.concat(LS27.q);if(q.length&&LS27.shown>sh)LS27.shown=sh;}};}
+// Trefferzähler macht dem Schriftzug Platz (am Handy steht er ohnehin tiefer)
+{const f=m24HUD;m24HUD=function(){if(!isTouch&&rsAct()&&X32.ban&&T-X32.ban.T<130)return;return f.apply(this,arguments);};}
 {const f=dmcRing;dmcRing=function(){if(X32.run||X32.ck>.05)return;return f.apply(this,arguments);};}
 // ---------- Exekutionen: Daten je Held und Kombo-Stelle ----------
 {const S=MV_STAND,PI=Math.PI,H=(k,t,o)=>Object.assign(JSON.parse(JSON.stringify(mvPose(k,t))),o||{}),Y=(p,y)=>Object.assign({},p,{yaw:y}),C=(p,o)=>Object.assign({},CP[p],o||{});

@@ -12,6 +12,7 @@ def make(name,parts,paintfn,b,S=1024,sup=2,ao=24,margin=.003,quiet=False,groups=
     nm={p.name:k for k,p in enumerate(parts)};paintfn(c,nm);X=c.finish();r=dict(V=d['V'],N=d['N'],W=d['W'],uv=d['uv'],part=d['part'],L=d['L'],tp=d['tp'],tex=X.astype(np.float32),names=[p.name for p in parts],cls=[p.cls for p in parts],zone=[p.zone for p in parts],double=[p.double for p in parts],B=b.B,u=b.u,prop=b.prop(),mats=b.mats(),hipx=b.J['hip'][0],S=S)
     for p in parts:
         if p.name in('tu','tl','tg','mouth') and getattr(p,'emis',None) is None: p.emis={'tu':.98,'tl':.80,'tg':.22,'mouth':.04}[p.name]
+        if p.name in('eyeF','eyeB') and getattr(p,'emis',None) is None: p.emis=.10   # Kennwert für den Lichtpunkt im Auge
     ex={}
     for k,p in enumerate(parts):
         if getattr(p,'emis',None) is not None: ex[k]=p.emis
