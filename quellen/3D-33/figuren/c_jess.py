@@ -14,8 +14,8 @@ def parts(b):
         W=m.A['W'];aw=W[:,[rig.FB[x+q] for q in'FB' for x in('ua','fa','utw','ftw','hd','f1','f2','tm')]].sum(1);g1_=np.maximum(V0[:,2]-(zt(V0[:,0],V0[:,1])-.014),(aw-.5)*.12);t=(J0['hip'][2]-V0[:,2])/kz;g2=np.where(aw<.3,np.minimum(t-.13,.70-t)*kz,-1);return np.maximum(g1_,g2)
     hp,hm=jskin(b,keep,(7600,2500,700));pp.append(hp);pp+=facebits(b);pp+=stdhands(b,(1500,520,160),1.0)
     # Bob
-    dm=np.linalg.norm(J['eyF']-J['eyB'])/.616;ze=J['eyF'][2]-1.02*dm;B=bob(b,hm,lambda f:ze-.012*np.cos(f)*0+.010*smoothstep(2.2,3.1,np.abs(f)),face=.98);x=bobmesh(B);cutv=x;U=garm.unwrap(_seamback(x));hh,V2,U=wear.hem(x,x.V,U,x.boundary(),.004,.030);hh.V=V2;pp.append(P('bob',hh,U,2,_hw(hh,B),(2300,800,240),1.35));pp.append(hairsheet(6.));pp.append(cardpart('strands',bobcards(B,230,5),(1.,.35,0.)))
-    av=aviator(b);rm=head.jn(*[m for n,m in av if n=='rim']);ln=[m for n,m in av if n!='rim'];pp+=[P('lensF',ln[0],head.fuv(ln[0]),3,ln[0].A['W'],(150,50,14),1.5,N=ln[0].A['N']),P('lensB',ln[1],head.fuv(ln[1]),3,ln[1].A['W'],(150,50,14),1.5,N=ln[1].A['N'],stack='lensF'),P('rim',rm,head.fuv(rm),4,rm.A['W'],(700,160,30),.55,N=rm.A['N'])]
+    dm=np.linalg.norm(J['eyF']-J['eyB'])/.616;ze=J['eyF'][2]-1.02*dm;B=bob2(b,hm,lambda f:ze-.006*(f>0)*smoothstep(1.8,1.,abs(f))+.016*smoothstep(2.0,3.1,abs(f)));x=bobmesh2(B);cutv=x;U=garm.unwrap(_seamback(x));hh,V2,U=wear.hem(x,x.V,U,x.boundary(),.004,.030);hh.V=V2;pp.append(P('bob',hh,U,2,_hw(hh,B),(2300,800,240),1.35));pp.append(hairsheet(6.));bs_=bobstr(B,250,5);pp.append(clumppart('strands',bs_,(8200,2300,420),N=bs_.A['N']))
+    pp+=brillen(brilleoben(b,aviator(b),[(x.V,x.F),(hm.V,hm.F)]),aviator(b))
     # Korsett
     zbt=lambda x,y:zh+.098-.034*np.exp(-(y/.05)**2)*smoothstep(.0,.07,x);f=np.where((ta<.0)|(P0[:,2]<M['zs']-.04),np.minimum(zt(P0[:,0],P0[:,1])-P0[:,2],P0[:,2]-zbt(P0[:,0],P0[:,1])),-1);f=np.where((ta>.12),-1,f)
     cs,Vc,Uc=suitpart(b,S,f,.0030,1);z=cs.A['P0'][:,2];wz=M['zh']+.19;Vc=mt.lap(cs,Vc,.5,4,lock=np.isin(np.arange(len(Vc)),[a for l in cs.boundary() for a in l])*1.);ci=np.exp(-((z-wz)/.075)**2)*.055;cx=(J['hip'][0]+J['neck'][0])/2+.02;Vc[:,0]=cx+(Vc[:,0]-cx)*(1-ci*.8);Vc[:,1]*=1-ci;cs.V=Vc;L=wear.loops(cs);h2,V3,U3=wear.hem(cs,Vc,Uc,cs.boundary(),.0026,.010);h2.V=V3;pp.append(P('corset',h2,U3,3,h2.A['W'],(2600,900,280),1.05,zone=1))
@@ -74,6 +74,48 @@ def _seamback(x):
             k=j if v[i]<1e-6 else i
             if any(abs(((a[k]-c+np.pi)%(2*np.pi))-np.pi)<.045 for c in(np.pi,1.15,-1.15)): s.add((i,j))
     x.seam=s;return x
+def bob2(b,hd,zend,face=.80,off=(.0016,.0135),part=-.30,nphi=84,nv=17,seed=2,inw=.010):
+    """Bob mit Seitenscheitel und freier Stirn: Haare laufen vom Scheitel über die Seiten nach unten; offener Streifen, Scheitel verschweißt"""
+    from scipy.ndimage import gaussian_filter as gf
+    H=b.J['eyF'][2]+.012;c=np.array([b.J['neck'][0]+.010,0,H]);dm=np.linalg.norm(b.J['eyF']-b.J['eyB'])/.616;h2=nphi//2;a=np.linspace(face,np.pi,h2+1);a=(a[1:]+a[:-1])/2;a[0]=face;ph=np.r_[a,(-a)[::-1]];bv=BV(hd.V,hd.F);nt=13;rs=np.random.RandomState(seed)
+    sp=lambda p,t:np.array([np.cos(p)*np.cos(t),np.sin(p)*np.cos(t),np.sin(t)]);A=sp(part,.445);C_=sp(np.pi+part*.3,1.22);sl=lambda p,q,t:(np.sin((1-t)*(w:=np.arccos(np.clip(p@q,-1,1))))*p+np.sin(t*w)*q)/np.sin(w)
+    D=np.zeros((nphi,nt,3));O=np.zeros((nphi,nt))
+    for i,p in enumerate(ph):
+        u=np.clip((abs(p)-face)/(2.25-face),0,1);d0=sl(A,C_,min(u,.999));d1=sp(p,.02);fr=smoothstep(1.6,.80,abs(p))
+        for j,t in enumerate(np.linspace(0,1,nt)):
+            d=sl(d0,d1,t);d=d+np.array([-.06,0,.13])*fr*np.sin(t*np.pi)*.8;D[i,j]=d/np.linalg.norm(d);O[i,j]=off[0]+(off[1]-off[0])*np.sin(min(1,t*1.5)*np.pi/2)*(1-.35*fr*(1-t))
+    R=np.zeros((nphi,nt))
+    for i in range(nphi):
+        for j in range(nt): q=bv.ray_cast(tuple(c+D[i,j]*.4),tuple(-D[i,j]));R[i,j]=.4-q[3] if q[0] is not None else .09
+    R=gf(R,(2.2,.7),mode='nearest');R[:,0]=(R[:,0]+R[::-1,0])/2;P_=[];jt=gf(rs.randn(nphi),1.2,mode='nearest')*.010
+    for i,p in enumerate(ph):
+        q=c+D[i]*(R[i]+O[i])[:,None];w=q[-1].copy();z0=zend(p)+jt[i];h=np.linspace(0,1,10)[1:];dr=np.array([np.cos(p),np.sin(p),0]);q=np.r_[q,w-np.array([0,0,1.])*((w[2]-z0)*h)[:,None]-dr*((inw+.010*smoothstep(1.6,.80,abs(p)))*h**2)[:,None]+dr*(.006*np.sin(h*np.pi))[:,None]]
+        s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];t=np.linspace(0,s[-1],nv);P_.append(np.stack([np.interp(t,s,q[:,k]) for k in range(3)],1))
+    return dict(G=np.array(P_),f=ph,c=c,face=face,dm=dm)
+def bobstr(B,n,seed,r=.0025,k=8):
+    """feine Einzelsträhnen über der Schale, vom Scheitel bis über die Spitzen; vorn dichter, einzelne lösen sich"""
+    import ravkit as rk
+    G,f=B['G'],B['f'];rs=np.random.RandomState(seed);N,m,_=G.shape;Q=[];U=[];q0=np.linspace(0,1,m)
+    for i in range(n):
+        a=rs.rand()*(N-1);a=a if rs.rand()<.62 else (rs.rand()**1.5*N*.16 if rs.rand()<.5 else N-1-rs.rand()**1.5*N*.16);i0=int(a);t=a-i0;g=G[i0]*(1-t)+G[min(i0+1,N-1)]*t;q=np.linspace(rs.rand()*.10 if rs.rand()<.6 else rs.rand()*.5,1,k);p=np.stack([np.interp(q,q0,g[:,c]) for c in range(3)],1);o=p-B['c'];o[:,2]*=(p[:,2]>B['c'][2])*1.;o/=np.maximum(np.linalg.norm(o,axis=1,keepdims=True),1e-9)
+        w=np.linspace(0,1,k);e=min(a,N-1-a);p=p+o*(.0006+.0030*rs.rand()*np.sin(np.minimum(w*2,1)*np.pi/2)+(.0040*rs.rand()*w**2))[:,None];sd=np.cross(o,[0,0,1.]);p=p+sd*(rs.randn()*.007*w**1.5+rs.randn()*.0025*np.sin(w*5+rs.rand()*6))[:,None]
+        if e<2.5: p[:,0]+=.006*rs.rand()*np.sin(w*np.pi)
+        dn=p[-1]-p[-2];p[-1]+=dn/np.linalg.norm(dn)*(.016*rs.rand()-.002);Q.append(p);U.append(o[k//3])
+    Q=np.array(Q);c=rk.tubes(Q,r*(1+rs.randn(n)*.2),3,seed=seed,wob=0.,flat=.45,up=np.array(U),prof=lambda t:np.interp(t,[0,.12,.7,.9,1],[.25,1,.95,.6,.06]),vr=(.03,.98));z=c.V[:,2];z0=B['c'][2]-.01;ang=np.arctan2(c.V[:,1],c.V[:,0]-B['c'][0]);kk=smoothstep(z0,z0-.14,z)*.75*smoothstep(1.0,1.5,np.abs(ang));W=np.zeros((len(c.V),rig.NB));W[:,2]=1-kk;W[:,rig.FB['hair']]=kk;c.A['W']=W;return c
+def bobmesh2(B):
+    G,f=B['G'],B['f'];n,m,_=G.shape;V=G.reshape(-1,3).copy();ln=np.concatenate([np.zeros((n,1)),np.cumsum(np.linalg.norm(np.diff(G,axis=1),axis=2),1)],1);mp=np.arange(n*m)
+    from scipy.spatial import cKDTree
+    st=np.arange(n)*m
+    for i in range(n):
+        for k in range(i):
+            if np.linalg.norm(V[st[i]]-V[mp[st[k]]])<.0012: mp[st[i]]=mp[st[k]];break
+    F=[]
+    for i in range(n-1):
+        for j in range(m-1):
+            q=[int(mp[x]) for x in(i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j)];q=[x for k,x in enumerate(q) if x!=q[k-1]];F.append(q)
+    x=mt.M(V,F,{'s':ln.reshape(-1),'v':np.tile(np.arange(m)/(m-1),n),'fi':np.stack([np.cos(np.repeat(f,m)),np.sin(np.repeat(f,m))],1),'jp':np.zeros(n*m)});x.compact();nn=x.normals()
+    if ((x.V-B['c'])*nn).sum()<0: x.F=[q[::-1] for q in x.F]
+    return x
 def _hw(m,B):
     """Haarspitzen schwingen über den Haar-Knochen"""
     z=m.V[:,2];z0=B['c'][2]-.01;k=smoothstep(z0,z0-.14,z)*.75*smoothstep(1.0,1.5,np.abs(np.arctan2(m.A['fi'][:,1],m.A['fi'][:,0])));W=np.zeros((len(m.V),rig.NB));W[:,2]=1-k;W[:,rig.FB['hair']]=k;m.A['W']=W;return W
@@ -89,18 +131,19 @@ def _bootseam(m):
     m.seam=set();import scipy.sparse as sp,scipy.sparse.csgraph as cg;V=m.V;e=np.array(list(m.edges()));cs_=m.A['cs'];fb=m.A['fb'][:,0];tl=fld(m,'tl');cost=np.linalg.norm(V[e[:,0]]-V[e[:,1]],axis=1)*(1+60*np.clip(cs_[e].mean(1)[:,0]+1,0,2)*(tl[e].mean(1)<1.95));G=sp.coo_matrix((cost,(e[:,0],e[:,1])),shape=(len(V),)*2).tocsr();G=G.maximum(G.T);L=m.boundary();top=max(L,key=lambda l:V[l][:,2].mean());a=min(top,key=lambda i:V[i,0]);bo=min(L,key=lambda l:V[l][:,2].mean());c_=min(bo,key=lambda i:V[i,0]);d,pr=cg.dijkstra(G,directed=False,indices=a,return_predecessors=True);c=c_
     while c!=a and c>=0: p=pr[c];m.seam.add((min(c,p),max(c,p)));c=p
     return m
-SK=dict(base='#e6b596',red=.55,brow='#80603c',browt=.028,browarc=1.05,browk=.9,browa=-.10,lips='#d8407f',lipk=.92,lipr=.22,make='#7d4a86',makek=.45,liner=.95,age=.05,scalp=1.,scalpc='#b08a52',body=1.,mole=.35,lashk=1.)
+import gesicht as gs
+SK=gs.HAUT['jess']
 def facepaint(c,nm): 
-    stdpaint(c,nm,SK,'#6fa3bf',dict(base=SK['base'],red=.35,nailc='#d8407f',nailk=.9,body=1.),teeth='#efe6d6')
+    stdpaint(c,nm,SK,gs.AUGE['jess'],dict(base=SK['base'],red=.35,nailc='#d8407f',nailk=.9,body=1.),teeth='#efe6d6')
 def goldrim(c,nm,col=(.88,.66,.28)): i=c.sel(nm['rim']);c.col[i]=col;c.rough[i]=.2
 def tats(c,nm,b):
     k=nm['head'];J=b.J;a,e=J['shF'],J['elF'];ax=rig.nz(a-e);L=np.linalg.norm(a-e);C=lambda i:c.attr(k,'V0',i)
     paint.decal(c,'orn',k,lambda i:-c.P[i][:,1],lambda i:c.P[i][:,2],lambda i:(c.P[i][:,0]<.0)&(c.P[i][:,1]<-.02)&(c.P[i][:,1]>-.128)&(c.P[i][:,2]>J['shF'][2]-.11)&(c.P[i][:,2]<J['shF'][2]+.03),.076,J['shF'][2]-.040,.072,.088)
-    paint.decal(c,'tttI',k,lambda i:c.P[i][:,0]-(a[0]+(e[0]-a[0])*.40)+(c.P[i]-a)@ax*0,lambda i:(c.P[i]-a)@ax,lambda i:((c.P[i]-a)@-ax>.02)&((c.P[i]-a)@-ax<L*.8)&(c.P[i][:,1]<a[1]-.0),0.,-L*.42,.062,.062)
+    paint.decal(c,'tttI',k,lambda i:c.P[i][:,0]-(a[0]+(e[0]-a[0])*.40)+(c.P[i]-a)@ax*0,lambda i:(c.P[i]-a)@ax,lambda i:((c.P[i]-a)@-ax>.02)&((c.P[i]-a)@-ax<L*.8)&(c.P[i][:,1]<a[1]+(e[1]-a[1])*np.clip(((c.P[i]-a)@-ax)/L,0,1)-.012),0.,-L*.42,.062,.062)
 def latex(c,k,col='#121216',seed=1,var=.10,rough=.17):
     i=paint.cloth(c,k,col,rough=rough,var=var,seed=seed);p=c.P[i];w=fbm(p*[1,1,.6],24,3,seed+3);c.h[i]+=(w-.5)*.0016;c.rough[i]+=(fbm(p,46,2,seed+5)-.5)*.10;return i
 def paintf(c,nm):
-    b=BODY;J0,J=b.J0,b.J;facepaint(c,nm);tats(c,nm,b);paint.hair(c,nm['_haar'],'#cda56a','#e8cb92','#f8e8c2',rootfade=.22);paintshell(c,nm['bob'],'#a07a48','#e6c78e','#f8e6bf',2);lens(c,nm['lensF']);goldrim(c,nm)
+    b=BODY;J0,J=b.J0,b.J;facepaint(c,nm);tats(c,nm,b);paint.hair(c,nm['_haar'],'#b48d58','#dcbd86','#f3e2ba',rootfade=.22);i,a_,s_,v_=paintshell(c,nm['bob'],'#b08c5a','#dcbd84','#f4e2b8',2);ex=ss(.93,.80,np.abs(a_));n_=.6*noise(np.stack([np.cos(a_)*95,np.sin(a_)*95,s_*9],1),1.,41)+.4*noise(np.stack([np.cos(a_)*260,np.sin(a_)*260,s_*12],1),1.,42);c.alpha[i]=np.minimum(c.alpha[i],ss(.02,.16,n_-.72*ex+.10));lens(c,nm['lensF']);goldrim(c,nm)
     k=nm['corset'];i=latex(c,k,'#131318',rough=.20);p=c.attr(k,'P0',i);fb=c.attr(k,'fb',i)[:,0];lip=c.attr(k,'lip',i)[:,0];a=np.arctan2(p[:,1],p[:,0]-J0['hip'][0]-.02);pk=srgb('#ff3d9a')
     for a0 in(.42,.95,1.45,1.95,2.5): d=(np.abs(a)-a0)*.125;c.h[i]+=ss(.0050,.0030,np.abs(d))*.0011;paint.seamline(c,i,np.abs(np.abs(d)-.0052),.0008);paint.stitch(c,i,np.abs(d),p[:,2],off=.0040,col='#4a4a58',k=.6)
     d=np.abs(p[:,1]);fr=(fb>0);pl=ss(.0275,.0265,d)*fr;c.col[i]=mix(c.col[i],srgb('#26262e'),pl*.8);c.h[i]+=pl*.0007;gp=ss(.0085,.0075,d)*fr;c.col[i]=mix(c.col[i],srgb('#050507'),gp);c.h[i]-=gp*.0016;paint.seamline(c,i,np.where(fr,d-.0270,9),.0008)
@@ -114,6 +157,8 @@ def paintf(c,nm):
     for n in('strap0','strap1','holster','wrist','wrist2'): i=leather(c,nm[n],'#19191e',rough=.36);p=c.P[i];paint.seamline(c,i,np.where(np.abs(p[:,2]-c.P[i][:,2].mean())<9,9,9))
     i=c.sel(nm['gun']);c.col[i]=[.20,.20,.23];c.rough[i]=.34
 BODY=None
+def groups(nm):   # Haare schatten nicht auf Stirn und Ansatz
+    N=[k for k,n in enumerate(nm) if n.endswith('_n')];A=[k for k in range(len(nm)) if k not in N];h=nm.index('head');H=[k for k in A if nm[k] in('bob','strands','lensF','lensB','rim')];return [([k for k in A if k!=h],A),([h],[k for k in A if k not in H]),(N,A)]
 def make(S='1536'):
     global BODY
-    blu.reset();b=BODY=body();fig.make(N_,zones(parts(b),dict(piping=5,lace=5,skhem=5)),paintf,b,int(S))
+    blu.reset();b=BODY=body();fig.make(N_,zones(parts(b),dict(piping=5,lace=5,skhem=5)),paintf,b,int(S),groups=groups)

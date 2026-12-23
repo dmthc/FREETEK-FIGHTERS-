@@ -9,7 +9,8 @@
 | `FREETEK-FIGHTERS-3D_Stand-3D-29.html` | 3D-29 | 1797563737-f7e3 (18.12.2026, 03:15 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-30 im Artefakt: getrennte Vorräte für Story und Arcade (Hexenküche, Schrott-Schrauber), im Daily keine Drops |
 | `FREETEK-FIGHTERS-3D_Stand-3D-30.html` | 3D-30 | 1797618586-ed73 (18.12.2026, 18:29 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-31 im Artefakt: Tek-Gelände frei begehbar (Schrägsicht, Baumgruppen, Übersichtskarte), Euro-Münzen von getöteten Bullen (nur Story), wandernde Händler mit Kauf-Fenster |
 | `FREETEK-FIGHTERS-3D_Stand-3D-31.html` | 3D-31 | 1797688216-3623 (19.12.2026, 13:50 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-32 im Artefakt: Vorglühen vor jedem Tek (Risiko-Rad, Sani-Zelt, Konter mit Speed und Joint), veredelte Drogen bei Händlern und selbst gebacken in der Hexenküche |
-| `FREETEK-FIGHTERS-3D_Stand-3D-32.html` | 3D-32 | 1798030933-95f5 (23.12.2026, 13:02 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-32“ (hier als eine einzige Datei, im Artefakt liegen die Figuren daneben): neue Figuren, Startbild und Garderobe, Splatter und Hinrichtungen im Rig-Sturm, neue Gegner, Händler-Aufträge, Rig-DJ, härtere Musik am eigenen Soundsystem, Belohnungen bis Crew-Ruf 50, Spielstand-Sicherung, neue Preise |
+| `FREETEK-FIGHTERS-3D_Stand-3D-32.html` | 3D-32 | 1798030933-95f5 (23.12.2026, 13:02 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-33 im Artefakt (hier als eine einzige Datei): neue Figuren, Startbild und Garderobe, Splatter und Hinrichtungen im Rig-Sturm, neue Gegner, Händler-Aufträge, Rig-DJ, härtere Musik am eigenen Soundsystem, Belohnungen bis Crew-Ruf 50, Spielstand-Sicherung, neue Preise |
+| `FREETEK-FIGHTERS-3D_Stand-3D-33.html` | 3D-33 | 1798051303-0038 (23.12.2026, 18:41 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-33“ (hier als eine einzige Datei, im Artefakt liegen die Figuren daneben): neue Gesichter und Haare für Jess, Andi, Dimitri, Geo und den Schakal, Sonnenbrille in der Garderobe auf- und absetzbar |
 
 Jede Datei ist vollständig und läuft direkt im Browser (einfach öffnen).
 Spielstände und Highscores liegen im Browser (localStorage) bzw. in der
@@ -24,3 +25,4 @@ SHA-256:
 - 3D-30: 8105763d361dc9cef91b862a8f853eacaa7ec9bab7b461670196f40552e57f49
 - 3D-31: 447e50788d2db955ec0b10895a9858d310159c7ebf666db788ba50b80e55f37a
 - 3D-32: 85b72dfcf53b1a41ea6c99b749da3cd8d2ae0f07ceed745ca841c1cc5d7ab6a3
+- 3D-33: 0b8492b045d6ad190599daa16af81fc05bb7eacc3c71269a59835add559395dd

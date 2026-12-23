@@ -76,10 +76,12 @@ def skin(c,k,o):
         ag=o.get('age',.4);w=0
         for yy,a in((7.72,1.),(7.86,.8),(8.0,.55)): w=w+a*bump1(y+.03*np.cos(ax*6)+(n2-.5)*.05,yy,.018)*ss(.55,.3,ax)*ss(1.,1.25,z)
         w=w+1.1*bump1(ax-(.13+(7.45-y)*.12),0,.012)*bump1(y,7.42,.07)      # Zornesfalte
-        nl=.235+(6.93-y)*.42;w=w+1.5*bump1(ax,nl,.022)*ss(6.5,6.62,y)*ss(6.96,6.86,y)*ss(1.1,1.3,z)
-        for a0 in(-.05,.02,.09): w=w+.8*bump1(y-7.27-a0-(ax-.52)*a0*4,0,.011)*ss(.50,.55,ax)*ss(.72,.62,ax)*ss(.8,1.,z)
-        w=w+.9*bump1(y,7.13-.05*bump1(ax,.3,.15),.014)*bump1(ax,.3,.17)*ss(1.2,1.32,z)   # Tränensack
+        nl=.235+(6.93-y)*.42;w=w+1.5*o.get('nlk',1.)*bump1(ax,nl,.022)*ss(6.5,6.62,y)*ss(6.96,6.86,y)*ss(1.1,1.3,z)
+        for a0 in(-.05,.02,.09): w=w+.8*o.get('crow',1.)*bump1(y-7.27-a0-(ax-.52)*a0*4,0,.011)*ss(.50,.55,ax)*ss(.72,.62,ax)*ss(.8,1.,z)
+        w=w+.9*o.get('bag',1.)*bump1(y,7.13-.05*bump1(ax,.3,.15),.014)*bump1(ax,.3,.17)*ss(1.2,1.32,z)   # Tränensack
         hh=hh-w*.00042*ag*1.6;col=mix(col,col*[.86,.76,.72],np.clip(w*.45*ag,0,.6))
+        if o.get('hollow'): hw=bump1(ax,.50+(6.75-y)*-.25,.13)*bump1(y,6.72,.24)*ss(.7,1.,z);col=mix(col,col*[.80,.74,.74],np.clip(hw*o['hollow'],0,1))
+        for mx_,my_,mr_ in o.get('moles',()): q_=ss(mr_*1.25,mr_*.7,np.hypot(x-mx_,y-my_))*ss(.8,1.,z);col=mix(col,np.array([.13,.06,.045]),q_*.85);hh=hh+q_*.0004
         # Augenhöhle dunkler, Lid
         so=bump1(ax,.3,.2)*bump1(y,7.28,.12)*ss(1.1,1.28,z);col=mix(col,col*[.84,.72,.72],so*.45);col=mix(col,col*[.93,.80,.78],lid*.5)
         rim=c.attr(k,'eyed',i)[:,0];lr=ss(.05,.018,rim);col=mix(col,np.array([.50,.24,.21]),lr*.45);lash=ss(.034,.012,rim)*ss(7.27,7.31,y);col=mix(col,srgb(o.get('lash','#1a1210')),lash*o.get('lashk',.7))
@@ -99,7 +101,9 @@ def skin(c,k,o):
         br=o.get('brow')
         if br:
             t=(ax-.105)/.47;cy=7.50+o.get('browy',0)+.075*o.get('browarc',1.)*np.sin(np.clip(t,0,1)*np.pi*.66)-.05*ss(.62,1.05,t)+(o.get('browa',0)+.32)*(t-.35)*.16;th=o.get('browt',.046)*(1-.6*ss(.4,1.,t))*(.6+.4*ss(0,.2,t))
-            e=(y-cy)/th;fx=ax*(.55+.35*ss(.1,.9,t))-y*(1.30-.75*ss(.1,.9,t));hr=noise(np.stack([fx*44,(ax*1.2+y*.5)*5,z*0],1),1.,19)*.62+noise(np.stack([fx*88,(ax*1.2+y*.5)*8,z*0],1),1.,23)*.38;hr=ss(.24,.74,hr);mm=ss(1.45,.35,np.abs(e+(hr-.5)*.9))*ss(-.07,.07,t+(hr-.5)*.05)*ss(1.06,.86,t)*ss(.9,1.1,z);col=mix(col,col*[.80,.74,.72],np.clip(ss(1.7,.4,np.abs(e))*mm*.6,0,1));col=mix(col,srgb(br)*(.80+.45*(1-hr))[:,None],np.clip(mm*(.42+.72*hr)*o.get('browk',1.),0,1));hh=hh+mm*hr*.0003;ro=ro+mm*.1
+            if o.get('browp'):
+                bp=np.array(o['browp'])[::-1];cy=np.interp(ax,bp[:,0],bp[:,1]);t=(ax-bp[0,0])/(bp[-1,0]-bp[0,0]);th=np.interp(ax,bp[:,0],bp[:,2])*1.05*(.50+.50*ss(-.04,.26,t))*(.35+.65*ss(1.04,.72,t))
+            e=(y-cy)/th;fx=(ax*(1.15-1.0*ss(.02,.6,t))-y*(.60+.70*ss(.02,.6,t))) if o.get('browp') else ax*(.55+.35*ss(.1,.9,t))-y*(1.30-.75*ss(.1,.9,t));hr=noise(np.stack([fx*44,(ax*1.2+y*.5)*5,z*0],1),1.,19)*.62+noise(np.stack([fx*88,(ax*1.2+y*.5)*8,z*0],1),1.,23)*.38;hr=ss(.24,.74,hr);mm=ss(1.45,.35,np.abs(e+(hr-.5)*(.5 if o.get('browp') else .9)))*(ss(-.02,.13,t+(hr-.5)*.05) if o.get('browp') else ss(-.07,.07,t+(hr-.5)*.05))*ss(1.06,.86,t)*ss(.9,1.1,z);col=mix(col,col*[.80,.74,.72],np.clip(ss(1.7,.4,np.abs(e))*mm*.6,0,1));col=mix(col,srgb(br)*(.80+.45*(1-hr))[:,None],np.clip(mm*((.66 if o.get('browp') else .42)+.55*hr)*o.get('browk',1.),0,1));hh=hh+mm*hr*.0003;ro=ro+mm*.1
         # Haaransatz / rasierte Seiten
         sc=o.get('scalp',0)
         if sc:
@@ -115,6 +119,9 @@ def beardmask(x,y,z,form='voll'):
     if form=='voll': return np.clip(up+chin+side+jaw+corner+nk,0,1)
     if form=='kinn': return np.clip(up*.8+chin*1.25+corner*1.05+(side+jaw+nk)*.40,0,1.25)/1.25      # Kinnbart, Rest Stoppeln
     if form=='schnurr': return np.clip(up*1.1+(chin+side+jaw+corner)*.3,0,1)
+    if form=='geo': return np.clip(up*.95+chin*.95+corner*.35+(side+jaw+nk)*.16,0,1)      # dünner Schnurrbart, Kinnflaum
+    if form=='dimi':   # Schnurrbart mit Lücke in der Mitte, Fleck unter der Lippe, Kinnbart, sonst Stoppeln
+        fleck=bump1(ax,0,.10)*ss(6.42,6.46,y)*ss(6.55,6.52,y)*ss(1.1,1.2,z);return np.clip(up*1.05*(1-.35*bump1(ax,0,.05))+fleck*1.1+chin*1.05+corner*.55+(side+jaw+nk)*.42,0,1.15)/1.15
     return np.clip(up+chin,0,1)
 def scalpmask(x,y,z,hl=0.):
     """Kopfhaut: über/hinter dem Haaransatz (kanonisch)"""

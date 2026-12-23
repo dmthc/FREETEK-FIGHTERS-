@@ -6,7 +6,7 @@ OUT=wear.OUT;BF=wear.BF
 from kit import *
 def post(v):   # stilisiert: Kopf/Hände/Füße etwas größer
     return grow(v,1.09,1.10,1.0)
-def body(): return rig.Body(dict(gender=1.,age=.52,muscle=.60,weight=.46,height=.62,proportions=.68),{'chin/chin-prominent':.25,'chin/chin-width':.25,'head/head-angle':0,'nose/nose-hump':.2,'eyes/*-eye-height2':.25,'eyebrows/eyebrows-angle':0},1.80,84,post=post)
+def body(): return rig.Body(dict(gender=1.,age=.52,muscle=.60,weight=.46,height=.62,proportions=.68),{'chin/chin-prominent':.25,'chin/chin-width':.25,'head/head-angle':0,'nose/nose-hump':.2,'eyes/*-eye-height2':.25,'eyebrows/eyebrows-angle':0},1.80,84,post=post,face=__import__('gesicht').form('dimitri'))
 def shoes(b,S):
     r=[]
     for q in'FB': m=shoe.upper(S,q,1.9,off=.007);so,_=shoe.sole(m);r.append((m,so))
@@ -46,14 +46,18 @@ def hair(b,hd):
         P_,N,A=head.scatter(m,dens,r,seed,('C',));c=A['C'];rs=np.random.RandomState(seed+5);n=len(P_);fr=ss(.55,1.25,c[:,2]);bk=ss(.2,-.3,c[:,2]);ed=ss(.34,.60,np.abs(c[:,0]));up=np.array([0,0,1.])
         wv=noise(P_,38,3)[:,None]-.5;wv2=noise(P_,38,9)[:,None]-.5;D=N*.30+up*.95+np.array([1,0,0])*(fr*.42-bk*.30)[:,None]+np.concatenate([wv*.55+rs.randn(n,1)*.12,wv2*.6+rs.randn(n,1)*.13+(np.sign(c[:,0])*ed*.10)[:,None],rs.randn(n,1)*.08],1)
         L=(.028+.017*fr-.010*bk-.013*ed)*(1+rs.randn(n)*.20)*k;bend=np.stack([-.15-.45*fr+wv[:,0]*.8+rs.randn(n)*.3,wv2[:,0]*.9+rs.randn(n)*.35,-.25+rs.randn(n)*.12],1);return P_,N,D,np.clip(L,.010,.055),bend,rs,n
-    P_,N,D,L,bend,rs,n=field(.0056,1,1.);cl=head.clumps(P_,D,L,.0041*(1+rs.randn(n)*.15),3,4,.55,bend=bend,up=np.cross(D,np.stack([rs.randn(n)*.6,np.ones(n),rs.randn(n)*.3],1)),seed=2,tipw=.10)
-    P_,N,D,L,bend,rs,n=field(.0088,4,1.16);No=outward(P_,b)+np.array([0,0,.5]);No/=np.linalg.norm(No,axis=1,keepdims=True);ka=head.cards(P_,D,L,.0085*(1+rs.randn(n)*.15),No,3,bend,np.stack([rs.randn(n),rs.randn(n)*.8,rs.randn(n)*.1],1),taper=.8,seed=3)
-    return cl,ka
+    import ravkit as rk
+    P_,N,D,L,bend,rs,n=field(.0061,1,1.14);D=D/np.linalg.norm(D,axis=1,keepdims=True)
+    # Büschel: Spitzen laufen zu wenigen Punkten zusammen
+    from scipy.spatial import cKDTree
+    t=np.linspace(0,1,4)[None,:,None];Q=P_[:,None]-N[:,None]*.002+(D[:,None]*t+bend[:,None]*t**2*.30)*L[:,None,None];tip=Q[:,-1];sd=tip[rs.permutation(n)[:max(8,n//6)]];_,i=cKDTree(sd).query(tip);Q=Q+(sd[i]-tip)[:,None]*(t**1.6)*.55+rs.randn(n,1,3)*.0025*t
+    cl=rk.tubes(Q,0.0031*(1+rs.randn(n)*.2),3,seed=2,wob=0.,flat=.55,up=np.cross(D,np.stack([rs.randn(n)*.6,np.ones(n),rs.randn(n)*.3],1)),prof=lambda t:np.interp(t,[0,.35,.7,1],[1,1,.72,.05]),vr=(.05,.98));print('Haarsträhnen',n)
+    return cl
 def parts(b):
     S=wear.suit(b);pp=[];zn=b.J['neck'][2]
     q,hd=stdhead(b);pp+=q+stdhands(b)
     # Haare
-    hc,ka=hair(b,hd);pp+=[hairsheet(),clumppart('hair',hc,(3800,1300,380)),cardpart('strands',ka,(1.,.35,0.))]
+    hc=hair(b,hd);pp+=[hairsheet(),clumppart('hair',hc,(8200,2400,520),N=hc.A['N'])]
     # Jacke, Hose
     d=wear.load('dimitri_jacket');h,V=d['h'],d['V'];V=wear.decrumple(h,V);h.V=V;zn0=b.J0['neck'][2];sl=np.where((h.A['fb'][:,0]>0)&(np.abs(h.A['P0'][:,1])<.012)&(h.A['P0'][:,2]<zn0-.03)&(h.A['P0'][:,2]>zn0-.14),.05,1.);hh,V2,U=wear.hem(h,V,d['uv'],h.boundary(),.0032,.016,dk=sl);j=hh;pp.append(P('jacket',j,U,0,j.A['W'],(4600,1700,520),1.))
     d=wear.load('dimitri_pants');h,V=d['h'],d['V'];V=wear.decrumple(h,V);zj=np.percentile(j.V[j.V[:,2]<j.V[:,2].min()+.03][:,2],50);N=h.normals(V);V=V-N*(smoothstep(zj-.004,zj+.012,V[:,2])*.012)[:,None];h.V=V;L=wear.loops(h)[1:];h.A['z1']=V[:,2:3].copy();h.A['lp']=np.zeros((len(V),1));hh,V2,U=wear.hem(h,V,d['uv'],L,.0028,.010)
@@ -69,11 +73,11 @@ def parts(b):
     # Kopfhörer, Brille, Zigarette
     for k,(n,m) in enumerate(phones(b,j)):
         n2=n if n not in[x.name for x in pp] else n+'2';pp.append(P(n2,m,head.fuv(m),{'hband':3,'hpad':3,'harm':4}.get(n,3),m.A['W'],{'hband':(260,90,30),'hpad':(120,40,0),'harm':(60,24,6)}.get(n,(420,120,36)),1.1,N=m.A['N'],stack={'cupB':'cupF','cpadB':'cpadF'}.get(n)))
-    av=aviator(b);rm=head.jn(*[m for n,m in av if n=='rim']);ln=[m for n,m in av if n!='rim'];pp+=[P('lensF',ln[0],head.fuv(ln[0]),3,ln[0].A['W'],(150,50,14),1.6,N=ln[0].A['N']),P('lensB',ln[1],head.fuv(ln[1]),3,ln[1].A['W'],(150,50,14),1.6,N=ln[1].A['N'],stack='lensF'),P('rim',rm,head.fuv(rm),4,rm.A['W'],(700,160,30),.6,N=rm.A['N'])]
+    pp+=brillen(None,aviator(b),.6,1.6)
     c=cig(b);pp.append(P('cig',c,head.fuv(c),0,c.A['W'],(60,30,12),1.2,N=c.A['N']));return pp
 def paintf(c,nm):
-    stdpaint(c,nm,dict(base='#d9a585',red=.5,beard=.88,beardform='kinn',beardc='#5e4127',brow='#5f452b',browt=.056,browarc=.62,browk=.92,browy=-.02,lips='#b8766a',scalp=.80,scalpc='#6e5232',fade=1,age=.45),'#5f86a0',dict(base='#d6a184'))
-    paint.hair(c,nm['_haar'],'#4a3520','#8d6d44','#d2b078')
+    import gesicht as gs;stdpaint(c,nm,gs.HAUT['dimitri'],gs.AUGE['dimitri'],dict(base='#d6a184'))
+    paint.hair(c,nm['_haar'],'#5e4328','#a9804f','#e2c18e')
     # ---- Jacke
     k=nm['jacket'];P0=lambda i:c.attr(k,'P0',i);i=paint.cloth(c,k,'#17171c',rough=.62,var=.10);p=P0(i);ta=c.attr(k,'ta',i)[:,0];fb=c.attr(k,'fb',i)[:,0];cs_=c.attr(k,'cs',i);an=np.arctan2(cs_[:,1],cs_[:,0]);lip=c.attr(k,'lip',i)[:,0];z=p[:,2];B=BODY;tor=(ta<.06);zs=B.J0['shF'][2];zn=B.J0['neck'][2];zh=B.J0['hip'][2]+.005
     # Brustband weiß/rot, über Rumpf und Oberarme
@@ -124,12 +128,12 @@ def paintf(c,nm):
     for n in nm:
         if n.startswith('harm'): i=c.sel(nm[n]);c.col[i]=[.66,.67,.70];c.rough[i]=.25
     # ---- Brille
-    k=nm['lensF'];i=c.sel(k);U=c.uv0(k,i);u,v=U[:,0]/.03,U[:,1]/.026;g=np.clip(v*.5+.5,0,1);col=mix(np.tile(srgb('#0b2a8c'),(len(i),1)),np.tile(srgb('#2f8bff'),(len(i),1)),g);col=mix(col,srgb('#8fe0ff')*np.ones((len(i),1)),np.exp(-((v-.62+u*.25)/.20)**2)*.65);col=mix(col,srgb('#07123f')*np.ones((len(i),1)),ss(-.05,-.35,v+.12*np.sin(u*5))*.55);col=mix(col,np.ones((len(i),3)),(np.exp(-(((u-v*.55+.42)/.10)**2))+.6*np.exp(-(((u-v*.55+.18)/.045)**2)))*.55*ss(-.8,.2,v));col=mix(col,srgb('#6a3cff')*np.ones((len(i),1)),np.exp(-((v+.75)/.25)**2)*.35);bk=U[:,0]>.05;col[bk]=[.03,.03,.05];c.col[i]=col;c.rough[i]=.06
-    i=c.sel(nm['rim']);c.col[i]=[.80,.81,.84];c.rough[i]=.18
+    k=nm['lensF_n'];i=c.sel(k);U=c.uv0(k,i);u,v=U[:,0]/.03,U[:,1]/.026;g=np.clip(v*.5+.5,0,1);col=mix(np.tile(srgb('#0b2a8c'),(len(i),1)),np.tile(srgb('#2f8bff'),(len(i),1)),g);col=mix(col,srgb('#8fe0ff')*np.ones((len(i),1)),np.exp(-((v-.62+u*.25)/.20)**2)*.65);col=mix(col,srgb('#07123f')*np.ones((len(i),1)),ss(-.05,-.35,v+.12*np.sin(u*5))*.55);col=mix(col,np.ones((len(i),3)),(np.exp(-(((u-v*.55+.42)/.10)**2))+.6*np.exp(-(((u-v*.55+.18)/.045)**2)))*.55*ss(-.8,.2,v));col=mix(col,srgb('#6a3cff')*np.ones((len(i),1)),np.exp(-((v+.75)/.25)**2)*.35);bk=U[:,0]>.05;col[bk]=[.03,.03,.05];c.col[i]=col;c.rough[i]=.06
+    i=c.sel(nm['rim_n']);c.col[i]=[.80,.81,.84];c.rough[i]=.18
     k=nm['cig'];i=c.sel(k);s=c.attr(k,'s',i)[:,0]*1.;ln=.062;p=c.P[i];c.col[i]=mix(np.tile(srgb('#f1eee6'),(len(i),1)),np.tile(srgb('#d18a3c'),(len(i),1)),ss(.0215,.0205,s)*(.85+.3*noise(p,900,3)));tip=ss(.0595,.0605,s);c.col[i]=mix(c.col[i],srgb('#5a5450')*np.ones((len(i),1)),ss(.0555,.0575,s)*.9);c.col[i]=mix(c.col[i],np.array([1.,.42,.08])*np.ones((len(i),1)),tip*(.5+.7*noise(p,700,8)));c.rough[i]=.9
 BODY=None
 def make(S='1536'):
     global BODY
-    import time;t=time.time();blu.reset();b=BODY=body();pp=zones(parts(b),dict(jacket=1,pants=2,shoeF=3,shoeB=3,cupF=5,cupB=5,hband=5));print('Teile',round(time.time()-t,1));fig.make('dimitri',pp,paintf,b,int(S))
+    import time;t=time.time();blu.reset();b=BODY=body();pp=zones(parts(b),dict(jacket=1,pants=2,shoeF=3,shoeB=3,cupF=5,cupB=5,hband=5));print('Teile',round(time.time()-t,1));fig.make('dimitri',pp,paintf,b,int(S),groups=brgroups)
 def view(): fig.preview('dimitri',[(0,(0,0,.92),6,19),(-55,(0,0,.92),6,19),(-90,(0,0,.92),6,19),(180,(0,0,.92),6,19)],500,860,14)
 def close(): fig.preview('dimitri',[(-10,(.02,0,1.62),2,16),(-60,(.02,0,1.62),2,16),(-35,(0,0,1.25),2.6,17),(-50,(.05,0,.12),2,16)],560,640,18,out=OUT+'dimitri_cl.png')

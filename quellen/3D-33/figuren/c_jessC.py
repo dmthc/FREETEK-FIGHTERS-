@@ -74,7 +74,7 @@ def parts(b):
     pp.append(hairsheet(6.));su=one([(hd.V,hd.V,hd.F),(S.A['P1'],S.A['P1'],S.F)]);sf=(su[1],su[2]);R=[pigtail(b,hd,sf,s,4+(s>0)) for s in(-1,1)];hc=rk.slickcap(b,hd,[x[0] for x in R],'hair',tri=(1200,400,150),dens=1.2);pp.append(hc)
     for j,(q,x) in enumerate(zip('FB',R)): pp.append(clumppart('tail'+q,x[1][0],(2300,760,220),N=x[1][0].A['N']));pp.append(clumppart('neon'+q,x[1][1],(760,250,72),zone=Z['hair'],N=x[1][1].A['N']))
     ti=head.jn(*[x[2] for x in R]);pp.append(P('tie',ti,head.fuv(ti),0,ti.A['W'],(360,120,30),.6,N=ti.A['N'],zone=Z['neon']));fs=rk.fstrands(b,L=(.150,.120),seed=7);pp.append(clumppart('strandsF',fs,(180,70,24),N=fs.A['N']))
-    av=aviator(b);rm=head.jn(*[m for n,m in av if n=='rim']);ln=[m for n,m in av if n!='rim'];pp+=[P('lensF',ln[0],head.fuv(ln[0]),3,ln[0].A['W'],(150,50,14),1.5,N=ln[0].A['N']),P('lensB',ln[1],head.fuv(ln[1]),3,ln[1].A['W'],(150,50,14),1.5,N=ln[1].A['N'],stack='lensF'),P('rim',rm,head.fuv(rm),4,rm.A['W'],(700,160,30),.55,N=rm.A['N'])]
+    pp+=brillen(brilleoben(b,aviator(b),[(hc.m.V,hc.m.F),(hd.V,hd.F)]),aviator(b))
     # ---------- Halsband mit Ring
     hd_=head.skin(b,[0,2],1,pre=lambda C,V:(C[:,1]>4.8)&(np.abs(C[:,0])<2.),keep=[lambda m:cr.sfr(m.A['C'])])
     cb,cP,cd=neckband(b,hd_,J['neck'][2]+CHZ,.0088,.0030);pp.append(P('chok',cb,head.fuv(cb),3,cb.A['W'],(320,120,40),.8,N=cb.A['N']));f0=cP[0]+[.0030,0,-.0125];a=np.linspace(0,2*np.pi,18,endpoint=False);rg=head.tubeuv(f0+np.stack([.0022+0*a,np.cos(a)*.0105,np.sin(a)*.0105],1),.0019,5,closed=True);ii=np.arange(4,37,4);sp=domes(cP[ii]+cd[ii]*.0022,cd[ii],.0036,.0060,6);x=wlike(head.jn(rg,sp),cb,cb.V);pp.append(P('chokr',x,head.fuv(x),4,x.A['W'],(320,100,24),.6,N=x.A['N']))
@@ -82,7 +82,7 @@ def parts(b):
     S1,_=mt.subdiv(S,1);tk,V1,U1=suitpart(b,S1,[lambda m:np.where((fld(m,'ta')<.25),nf(*m.A['P0'].T),-1),lambda m:m.A['P0'][:,2]-zu],.0034,1,sm=12,lock=LOCK);h2,V2,U2=wear.hem(tk,V1,U1,tk.boundary(),.0026,.009);h2.V=V2;pp.append(P('k_top',h2,U2,3,h2.A['W'],(1900,660,190),1.15,zone=Z['top']))
     bv=BV(V1,tk.F);zq=np.linspace(zp(b,zu)-.03,zp(b,M['zb'])+.09,60);hh_=[bv.ray_cast((.6,0,z_),(-1,0,0))[0] for z_ in zq];zq=zq[[q is not None and q[0]>.05 for q in hh_]];zq=np.linspace(zq[0]+.002,zq[-1]-.003,9);pt=onsurf(bv,np.c_[np.full(9,.6),0*zq,zq],.0032);print('  Reißverschluss',np.round(pt,3)[[0,-1]].tolist());zz_=wlike(head.jn(head.tubeuv(pt,.0030,6,flat=.6),head.tubeuv(np.array([pt[-1]+[.002,0,.0],pt[-1]+[.0045,0,-.012],pt[-1]+[.0045,0,-.026]]),.0022,6)),tk,V1);pp.append(P('k_zip',zz_,head.fuv(zz_),4,zz_.A['W'],(220,80,20),.7,N=zz_.A['N']))
     # ---------- Hotpants (Lack)
-    hem=lambda m:.112+.050*ss(.03,-.07,fld(m,'fb'))-fld(m,'tl');pa,V3,U3=suitpart(b,S,[lambda m:zp_-m.A['P0'][:,2],lambda m:np.where(fld(m,'tl')>-.95,hem(m),1.)],.0042,2,sm=4,lock=LOCK);h3,V4,U4=wear.hem(pa,V3,U3,pa.boundary(),.0028,.009);h3.V=V4;pp.append(P('k_hot',h3,U4,3,h3.A['W'],(1700,600,170),1.0,zone=Z['hot']))
+    inn=lambda m:ss(.085,.045,np.abs(m.A['P0'][:,1]));hem=lambda m:.112+.050*ss(.03,-.07,fld(m,'fb'))+.050*inn(m)-fld(m,'tl');pa,V3,U3=suitpart(b,S,[lambda m:zp_-m.A['P0'][:,2],lambda m:np.where(fld(m,'tl')>-.95,hem(m),1.)],lambda h:.0042+.0040*inn(h)*ss(-.35,-.02,fld(h,'tl')),2,sm=4,lock=LOCK);h3,V4,U4=wear.hem(pa,V3,U3,pa.boundary(),.0028,.009);h3.V=V4;pp.append(P('k_hot',h3,U4,3,h3.A['W'],(1700,600,170),1.0,zone=Z['hot']))
     # ---------- Karorock (Minirock mit Falten), Nietengürtel, Kette
     zt_=zp(b,zp_+.002);ta_=fld(S,'ta');bs=BV(S.A['P1'],[q for q in S.F if ta_[q].max()<0]);x0=J['hip'][0]+.012
     def rad(z):
@@ -122,7 +122,7 @@ def parts(b):
     nm_=mt.join([x for x,_ in ne]);uu=[];[uu.extend(np.asarray(u_)+[i*.25,0] for u_ in u) for i,(x,u) in enumerate(ne)];p=P('k_ring',nm_,uu,0,nm_.A['W'],(700,220,64),.5,zone=Z['neon']);p.emis=1.1;pp.append(p)
     return pp
 def paintf(c,nm):
-    b=BODY;J0,J=b.J0,b.J;stdpaint(c,nm,dict(cj.SK,scalp=.35,scalpc='#d9b98a'),'#6fa3bf',dict(base=cj.SK['base'],red=.35,nailc='#d8407f',nailk=.9,body=1.),teeth='#efe6d6');paint.skin(c,nm['k_arm'],dict(base=cj.SK['base'],head=False,red=.4,vein=.4,body=1.));paint.skin(c,nm['k_legF'],dict(base=cj.SK['base'],head=False,red=.3,vein=.2,body=1.));cr.BODY=b;cr.netz(c,nm['k_legF'],.0150,.0012);cj.tats(c,dict(nm,head=nm['k_arm']),b)
+    b=BODY;J0,J=b.J0,b.J;stdpaint(c,nm,dict(cj.SK,scalp=.35,scalpc='#d9b98a'),cj.gs.AUGE['jess'],dict(base=cj.SK['base'],red=.35,nailc='#d8407f',nailk=.9,body=1.),teeth='#efe6d6');paint.skin(c,nm['k_arm'],dict(base=cj.SK['base'],head=False,red=.4,vein=.4,body=1.));paint.skin(c,nm['k_legF'],dict(base=cj.SK['base'],head=False,red=.3,vein=.2,body=1.));cr.BODY=b;cr.netz(c,nm['k_legF'],.0150,.0012);cj.tats(c,dict(nm,head=nm['k_arm']),b)
     paint.hair(c,nm['_haar'],'#cda56a','#e8cb92','#f8e8c2',rootfade=.18);lens(c,nm['lensF']);cj.goldrim(c,nm);zh=J0['hip'][2];zs=J0['shF'][2]
     r,m_,t=[srgb(h) for h in('#9c7a4c','#dfc28c','#f5e4ba')];k=nm['hair'];i=c.sel(k);w=c.attr(k,'wa',i);d=c.attr(k,'wd',i)[:,0];g=c.attr(k,'g',i)[:,0];pt=c.attr(k,'pt',i)[:,0];n1=fbm(np.c_[w*9,d*2.],1.,3,3);n2=noise(np.c_[w*46,d*5],1.,5);n3=noise(np.c_[w*120,d*6],1.,8);n=.4*n1+.35*n2+.25*n3;o_=np.ones((len(i),1));c.col[i]=np.clip(mix(mix(r*o_,m_*o_,ss(1.9,1.1,d)),t*o_,ss(.5,.9,n)*.6)*(.66+.62*n)[:,None],0,1);c.rough[i]=.4;c.h[i]+=(n2-.5)*.0011+(n3-.5)*.0006+(n1-.5)*.0010;sc=ss(.012,.034,pt+(n3-.5)*.012);c.alpha[i]=ss(.0,.13,g+(n3-.5)*.10+(n2-.5)*.05)*sc;c.aox[i]*=.8+.2*n
     lx=lambda n,col=GR,rough=.17,seed=1,var=.07:cj.latex(c,nm[n],col,rough=rough,seed=seed,var=var)
@@ -151,8 +151,8 @@ def paintf(c,nm):
     for n in('k_gloF','k_gloB'): i=lx(n,rough=.16,seed=11);k=nm[n];ta=c.attr(k,'ta',i)[:,0];paint.seamline(c,i,(ta-1.20)*.25,.0012);lip=c.attr(k,'lip',i)[:,0];c.col[i]=mix(c.col[i],c.col[i]*.6,lip*.5)
 BODY=None
 def groups(nm):
-    B=[k for k,n in enumerate(nm) if not n.startswith('k_')];ix=lambda *v:[k for k,n in enumerate(nm) if n.startswith(v)];H=[k for k in B if nm[k] in('hair','tailF','tailB','neonF','neonB','strandsF')];h0=[nm.index('head')];g=[([k for k in B if k not in h0],B),(h0,[k for k in B if k not in H])]
-    A=ix('k_arm','k_leg');T=ix('k_top','k_zip','k_hot','k_ring');g.append((A+T,B+A+T));M_=ix('k_mini','k_belt');g.append((M_,B+M_+ix('k_hot')));t=ix('k_glo');g.append((t,B+A+t));t=ix('k_suit','k_har');g.append((t,B+t));t=ix('k_wing');g.append((t,B+t));t=ix('k_shaft');g.append((t,B+t));t=ix('k_fl');g.append((t,B+t));return [x for x in g if x[0]]
+    B=[k for k,n in enumerate(nm) if not n.startswith('k_') and not n.endswith('_n')];ix=lambda *v:[k for k,n in enumerate(nm) if n.startswith(v)];H=[k for k in B if nm[k] in('hair','tailF','tailB','neonF','neonB','strandsF')];h0=[nm.index('head')];g=[([k for k in B if k not in h0],B),(h0,[k for k in B if k not in H])]
+    A=ix('k_arm','k_leg');T=ix('k_top','k_zip','k_hot','k_ring');g.append((A+T,B+A+T));M_=ix('k_mini','k_belt');g.append((M_,B+M_+ix('k_hot')));t=ix('k_glo');g.append((t,B+A+t));t=ix('k_suit','k_har');g.append((t,B+t));t=ix('k_wing');g.append((t,B+t));t=ix('k_shaft');g.append((t,B+t));t=ix('k_fl');g.append((t,B+t));g.append((ix('lensF_n','lensB_n','rim_n'),B));return [x for x in g if x[0]]
 def make(S='1536'):
     global BODY
     blu.reset();b=BODY=body();fig.make(N_,parts(b),paintf,b,int(S),groups=groups)

@@ -32,7 +32,7 @@ def parts(b):
     n=46;a=rs.rand(n)*2*np.pi;h=rs.rand(n);u=np.array([0,1.,0]);v=np.cross(d,u);dr=u*np.cos(a)[:,None]+v*np.sin(a)[:,None];R0=o+dr*(.030-.014*h)[:,None]+d*(.004+.026*h)[:,None];D=dr*.8+d*(.2+.9*h)[:,None]+rs.randn(n,3)*.25;L_=.034*(1+.5*rs.rand(n));tt=np.linspace(0,1,6)[None,:,None];bend=rs.randn(n,3)*.30+np.array([0,0,-.35]);Q=R0[:,None]+rig_n(D)[:,None]*tt*L_[:,None,None]+bend[:,None]*(tt**2)*L_[:,None,None]*.55
     k1=rk.tubes(Q,.0030*(1+rs.rand(n)*.4),4,seed=4,flat=.4,up=rig_n(dr+d*.4),prof=lambda t:np.interp(t,[0,.3,.7,1],[.7,1,.75,.05]),vr=(.05,.98));k2=rk.fstrands(b,L=(.140,.110),seed=7)
     pp.append(clumppart('strands',k1,(900,260,60),N=k1.A['N']));pp.append(clumppart('strandsF',k2,(180,70,24),N=k2.A['N']))
-    av=aviator(b);rm=head.jn(*[m for n,m in av if n=='rim']);ln=[m for n,m in av if n!='rim'];pp+=[P('lensF',ln[0],head.fuv(ln[0]),3,ln[0].A['W'],(150,50,14),1.5,N=ln[0].A['N']),P('lensB',ln[1],head.fuv(ln[1]),3,ln[1].A['W'],(150,50,14),1.5,N=ln[1].A['N'],stack='lensF'),P('rim',rm,head.fuv(rm),4,rm.A['W'],(700,160,30),.55,N=rm.A['N'])]
+    pp+=brillen(brilleoben(b,aviator(b),[(hs.m.V,hs.m.F),(hm.V,hm.F)]),aviator(b))
     # Tanktop
     S1,_=mt.subdiv(S,1);tk,V1,U1=suitpart(b,S1,[lambda m:np.where((fld(m,'ta')<.25),nf(*m.A['P0'].T),-1),lambda m:m.A['P0'][:,2]-ztb],.0030,1,sm=14,lock=lambda h:np.isin(np.arange(len(h.V)),[a for l in h.boundary() for a in l])*1.);z=tk.A['P0'][:,2];wv=(np.sin(z*90+3*fbm(tk.A['P0'],9,3,2))*ss(ztb+.10,ztb,z)*.0022)+(fbm(tk.A['P0'],22,3,5)-.5)*.0030*ss(ztb+.16,ztb+.02,z);V1=V1+tk.normals(V1)*wv[:,None];h2,V2,U2=wear.hem(tk,V1,U1,tk.boundary(),.0022,.009);h2.V=V2;pp.append(P('top',h2,U2,0,h2.A['W'],(2300,800,240),1.1,zone=1))
     # Hotpants
@@ -74,7 +74,7 @@ def paintf(c,nm):
     rubbersole(c,nm['soleF'],'#eae6dc',line_='#1a1a1e',dirt=.25);paint.cloth(c,nm['laceF'],'#ece9e2',rough=.8,var=.1);k=nm['sockF'];i=paint.cloth(c,k,'#e6e4e0',rough=.92,var=.08);cs_=c.attr(k,'cs',i);rb=np.cos(np.arctan2(cs_[:,1],cs_[:,0])*30);c.h[i]+=rb*.0004;c.col[i]*=(1+rb*.05)[:,None]
 BODY=None
 def groups(nm):   # die Haarkappe schattet nicht auf die Stirn
-    A=list(range(len(nm)));h=nm.index('head');H=[k for k,n in enumerate(nm) if n in('hair','bun','strands','strandsF')];return [([k for k in A if k!=h],A),([h],[k for k in A if k not in H])]
+    N=[k for k,n in enumerate(nm) if n.endswith('_n')];A=[k for k in range(len(nm)) if k not in N];h=nm.index('head');H=[k for k,n in enumerate(nm) if n in('hair','bun','strands','strandsF')];return [([k for k in A if k!=h],A),([h],[k for k in A if k not in H]),(N,A)]
 def make(S='1536'):
     global BODY
     blu.reset();b=BODY=body();fig.make(N_,zones(parts(b),dict(shoeF=3,shoeB=3)),paintf,b,int(S),groups=groups)

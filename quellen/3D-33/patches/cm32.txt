@@ -41,3 +41,5 @@
  *                         Grafik-Automatik ohne Standbild: der Schritt nach NIEDRIG lässt nur Arbeit weg (C32.sanft, sh32Hook), statt alle Materialien neu
  *                         übersetzen zu lassen; selbst gewähltes NIEDRIG bleibt die schlanke Fassung.
  *                         Teil Z: Übersetzungen T32 und Hilfe NEU IN 3D-32 (K32_NEWS). Teil Y: Spiel wartet außerhalb des Menüs, bis alle Figuren da sind.
+ * Stand 3D-33 (p33.js): Gesichter der Crew neu (Figuren al, andi, dimitri, gio, jess, jessA, jessC), Sonnenbrille
+ *                         wählbar (BR32, br32G/br32Set, Teile lens/rim im Haar, mit _n auf der Nase). Hilfe NEU IN 3D-33 (K33_NEWS).

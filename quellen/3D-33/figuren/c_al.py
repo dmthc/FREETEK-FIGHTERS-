@@ -2,7 +2,8 @@
 import c_rave
 from c_rave import *
 from kit import ringat
-c_rave.CF['al']=dict(body=lambda:rig.Body(dict(gender=1.,age=.44,muscle=.50,weight=.42,height=.58,proportions=.62),{'cheek/*-cheek-bones':.05,'eyes/*-eye-scale':.28,'nose/nose-scale-horiz':-.12,'nose/nose-scale-vert':-.1,'chin/chin-prominent':-.10,'chin/chin-width':-.15,'head/head-oval':.35,'mouth/mouth-lowerlip-volume':.30,'mouth/mouth-upperlip-volume':.15},1.78,81.,sole=.028,post=lambda v:grow(v,1.09,1.10,1.0)),fem=0)
+c_rave.CF['al']=dict(body=lambda:rig.Body(dict(gender=1.,age=.44,muscle=.50,weight=.42,height=.58,proportions=.62),{'cheek/*-cheek-bones':.05,'eyes/*-eye-scale':.28,'nose/nose-scale-horiz':-.12,'nose/nose-scale-vert':-.1,'chin/chin-prominent':-.10,'chin/chin-width':-.15,'head/head-oval':.35,'mouth/mouth-lowerlip-volume':.30,'mouth/mouth-upperlip-volume':.15},1.78,81.,sole=.028,face=__import__('gesicht').form('al'),post=lambda v:grow(v,1.09,1.10,1.0)),fem=0)
+import gesicht as gs
 def body(): return c_rave.CF['al']['body']()
 def jacket():
     blu.reset();b=body();S=wear.suit(b)
@@ -67,7 +68,7 @@ def parts(b):
 def camo(c,k,cols=('#2e3322','#4d5236','#1b1d15','#7a7656'),s=26.,seed=3):
     i=c.sel(k);p=c.P[i];o=np.ones((len(i),1));n1=fbm(p*[1,1,1.25],s,3,seed);n2=fbm(p*[1,1,1.25],s*1.1,3,seed+5);n3=fbm(p*[1,1,1.25],s*1.35,3,seed+9);col=srgb(cols[0])*o;col=mix(col,srgb(cols[1])*o,ss(.500,.512,n1));col=mix(col,srgb(cols[2])*o,ss(.545,.556,n2));col=mix(col,srgb(cols[3])*o,ss(.610,.620,n3));tw=np.sin((p[:,2]+p[:,1])*3400);c.col[i]=col*(1+tw*.05+(noise(p,400,2)[:]-.5)*.14)[:,None];c.h[i]+=tw*.00005;c.rough[i]=.92;return i,p
 def paintf(c,nm):
-    b=BODY;J0=b.J0;zs,zh,zn=J0['shF'][2],J0['hip'][2]-.004,J0['neck'][2];stdpaint(c,nm,dict(base='#dba88e',red=.62,beard=.22,beardform='voll',beardc='#2c2620',brow='#2a2320',browt=.046,browarc=.80,browa=-.24,browy=.015,browk=.92,lips='#bf6f66',scalp=.95,scalpc='#26242a',age=.12),'#6d5236',dict(base='#d8a58b'));paint.hair(c,nm['_haar'],'#101012','#26262c','#50505a');paint.hair(c,nm['_fell'],'#a88a08','#f0d412','#fff27a',rootfade=.10)
+    b=BODY;J0=b.J0;zs,zh,zn=J0['shF'][2],J0['hip'][2]-.004,J0['neck'][2];stdpaint(c,nm,gs.HAUT['al'],gs.AUGE['al'],dict(base='#d6a288'));paint.hair(c,nm['_haar'],'#101012','#26262c','#50505a');paint.hair(c,nm['_fell'],'#a88a08','#f0d412','#fff27a',rootfade=.10)
     def tw_(k,col,seed,rough=.9,var=.10,wv=2600.,am=.00006,kk=.05): i=paint.cloth(c,k,col,rough=rough,var=var,seed=seed);p=c.P[i];t=np.sin((p[:,2]+p[:,1]*.7+p[:,0]*.7)*wv);c.h[i]+=t*am;c.col[i]*=(1+t*kk)[:,None];return i,p
     # Hose
     pq=.54

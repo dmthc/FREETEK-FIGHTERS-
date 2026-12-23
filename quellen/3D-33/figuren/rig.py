@@ -104,12 +104,16 @@ def lipseal(v):
     d,i=cKDTree(c).query(mh.V0);w=np.exp(-(d/.075)**2)*(d<.2);return out+D[i]*w[:,None]
 class Body:
     """mac/det: Form; Hm: Körpergröße in m (barfuß); H: Spiel-Einheiten inkl. Schuh; sole: Sohlendicke (m); heel: Absatzwinkel"""
-    def __init__(s,mac,det=None,Hm=1.8,H=84,sole=.025,heel=0.,arm=dict(fwd=.42,out=.36,down=.83,ff=.64,fo=.14,fd=.75),post=None):
+    def __init__(s,mac,det=None,Hm=1.8,H=84,sole=.025,heel=0.,arm=dict(fwd=.42,out=.36,down=.83,ff=.64,fo=.14,fd=.75),post=None,face=None):
         s.mac,s.det,s.Hm,s.H,s.sole,s.heel=mac,det,Hm,H,sole,heel
-        v=mh.shape(mac,mh.both(det or {}))
-        if post: v=post(v)
-        v=lipseal(v)
-        P=blu.m2b(v);b=mh.GV['body'];h=P[b,2].max()-P[b,2].min();P=P*(Hm/h);P[:,2]-=P[b,2].min()
+        def sh(d):
+            v=mh.shape(mac,mh.both(d))
+            if post: v=post(v)
+            return blu.m2b(lipseal(v))
+        P=sh(det or {});b=mh.GV['body'];h=P[b,2].max()-P[b,2].min()
+        if face:   # anderes Gesicht auf demselben Körper: Maßstab und Rumpf vom alten Kopf behalten, damit die Kleidung passt
+            keep={k:v_ for k,v_ in (det or {}).items() if k.split('/')[0] in('stomach','neck','torso','hip','breast')};P0=P;P=sh(dict(face,**keep));z0=P0[b,2].min();P=P*(Hm/h);P[:,2]-=z0*(Hm/h)
+        else: P=P*(Hm/h);P[:,2]-=P[b,2].min()
         s.V0=P.copy();s.k=Hm/h
         s.J0=s._j(P)
         # Arme: Zielrichtungen

@@ -4,7 +4,7 @@ from kit import *
 from scipy.ndimage import gaussian_filter1d as g1
 def jbody(heel=0.,sole=.022,H=78.,arm=None):
     k=dict(arm=arm) if arm else {}
-    return rig.Body(dict(gender=0.,age=.50,muscle=.50,weight=.40,height=.56,proportions=.82,cup=.66,firm=.85),{'torso/measure-waist-circ':-.25,'hip/hip-scale-horiz':.12,'breast/nipple-size':-1.,'breast/nipple-point':-1.,'nose/nose-scale-horiz':-.25,'nose/nose-scale-vert':-.12,'nose/nose-point':.15,'chin/chin-width':-.25,'chin/chin-jaw-drop':-.1,'cheek/*-cheek-bones':.35,'eyes/*-eye-scale':.30,'eyes/*-eye-height2':.35,'mouth/mouth-upperlip-volume':.45,'mouth/mouth-lowerlip-volume':.45,'head/head-oval':.3},1.69,H,sole=sole,heel=heel,post=lambda v:grow(v,1.11,1.06,1.0),**k)
+    return rig.Body(dict(gender=0.,age=.50,muscle=.50,weight=.40,height=.56,proportions=.82,cup=.66,firm=.85),{'torso/measure-waist-circ':-.25,'hip/hip-scale-horiz':.12,'breast/nipple-size':-1.,'breast/nipple-point':-1.,'nose/nose-scale-horiz':-.25,'nose/nose-scale-vert':-.12,'nose/nose-point':.15,'chin/chin-width':-.25,'chin/chin-jaw-drop':-.1,'cheek/*-cheek-bones':.35,'eyes/*-eye-scale':.30,'eyes/*-eye-height2':.35,'mouth/mouth-upperlip-volume':.45,'mouth/mouth-lowerlip-volume':.45,'head/head-oval':.3},1.69,H,sole=sole,heel=heel,face=__import__('gesicht').form('jess'),post=lambda v:grow(v,1.11,1.06,1.0),**k)
 def marks(b,S):
     """Höhen in Startpose: Taille, Brustspitze"""
     V=S.V;J=b.J0;t=(fld(S,'ta')<0)&(V[:,2]>J['hip'][2]+.18)&(V[:,2]<J['shF'][2]-.03)&(np.abs(V[:,1])>.03)&(np.abs(V[:,1])<.14);i=np.nonzero(t)[0];a=i[np.argmax(V[i,0])];return dict(zb=V[a,2],yb=abs(V[a,1]),xb=V[a,0],zh=J['hip'][2],zs=J['shF'][2],zn=J['neck'][2])
@@ -127,3 +127,16 @@ def paintshell(c,k,root,mid,tip,seed=0,fine=1.):
     c.aox[i]*=(1-.45*lip)*(.80+.2*n);fr=ss(1.05,.85,np.abs(a));e=ss(.955-.035*fr,1.+.02*fr,v+.03*(n2-.5)+.03*(n3-.5));c.alpha[i]=np.where(lip>.35,ss(.62,.40,n2*.5+n3*.5+.25*fr-.1),1-e*ss(.38-.02*fr,.62,n3*(.6+.28*fr)+n2*(.4-.28*fr)));c.col[i]*=(1-.35*lip)[:,None];return i,a,s,v
 def lens(c,k,cols=('#2a1040','#8a4fd0','#e7b8ff','#1a0b2c')):
     i=c.sel(k);U=c.uv0(k,i);u,v=U[:,0]/.03,U[:,1]/.026;g=np.clip(v*.5+.5,0,1);o=np.ones((len(i),1));col=mix(srgb(cols[0])*o,srgb(cols[1])*o,g);col=mix(col,srgb(cols[2])*o,np.exp(-((v-.62+u*.25)/.20)**2)*.6);col=mix(col,srgb(cols[3])*o,ss(-.05,-.35,v+.12*np.sin(u*5))*.55);col=mix(col,o*[1.,1,1],(np.exp(-(((u-v*.55+.42)/.10)**2))+.6*np.exp(-(((u-v*.55+.18)/.045)**2)))*.55*ss(-.8,.2,v));col[U[:,0]>.05]=[.03,.03,.05];c.col[i]=col;c.rough[i]=.06
+
+def brilleoben(b,av,surf,th=.98,gap=.0020,dn=0.):
+    """Brille ins Haar geschoben: um den Drehpunkt über den Ohren kippen und vorn auf die Haare setzen. surf = [(V,F)…]"""
+    p0=np.array([b.J['neck'][0]+.018,0,(b.J['eyF'][2]+b.J['eyB'][2])/2+.012]);c,s=np.cos(th),np.sin(th);R=np.array([[c,0,-s],[0,1,0],[s,0,c]]);d=np.array([c,0,s]);bv=[BV(V,F) for V,F in surf];mv=-9.
+    for n,m in av:
+        m.V=(m.V-p0)@R.T+p0;m.A['N']=m.A['N']@R.T
+    P_=np.concatenate([m.V for n,m in av if n!='rim']);
+    for p in P_[::3]:
+        for q in bv:
+            h=q.ray_cast(tuple(p+d*.35),tuple(-d))
+            if h[0] is not None: mv=max(mv,.35-h[3])
+    for n,m in av: m.V=m.V+d*(mv+gap)+np.array([0,0,dn])
+    return av

@@ -101,7 +101,7 @@ def boxuv(m,k=1.):
 
 def stdhead(b,tri=(4600,1500,420),dens=1.55,lvl=1,neck=.055,r=.105,vneck=0.):
     """Kopf + Mundhöhle + Augen + Zähne als Teile; Rückgabe (Teile, Kopfnetz)"""
-    zn=b.J['neck'][2];hd=head.skin(b,[0,2],lvl,pre=lambda C,V:(C[:,1]>(5.2 if vneck<=.1 else 4.5))&(np.abs(C[:,0])<1.5),keep=[lambda m:m.V[:,2]-(zn-neck-vneck*smoothstep(.09,.02,np.abs(m.V[:,1]))*(m.V[:,0]>b.J['neck'][0])),lambda m:r+(vneck>0)*.06*(m.V[:,0]>b.J['neck'][0])-np.hypot(m.V[:,0]-b.J['neck'][0]-.02,m.V[:,1])+2.*(m.V[:,2]>zn+.02)]);pp=[]
+    zn=b.J['neck'][2];hd=head.skin(b,[0,2],lvl,pre=lambda C,V:(C[:,1]>(5.2 if vneck<=.1 else 4.5))&(np.abs(C[:,0])<1.5),keep=[lambda m:m.V[:,2]-(zn-neck-vneck*smoothstep(.09,.02,np.abs(m.V[:,1]))*(m.V[:,0]>b.J['neck'][0])),lambda m:r+(vneck>0)*.06*(m.V[:,0]>b.J['neck'][0])-np.hypot(m.V[:,0]-b.J['neck'][0]-.02,m.V[:,1])+2.*(m.V[:,2]>zn+.02)+2.*(m.A['C'][:,1]>6.05)*(m.A['C'][:,2]>.55)]);pp=[]
     p=P('head',hd,head.fuv(hd),1,hd.A['W'],tri,dens,N=hd.A['N']);p.uvk=hd.uvk;pp.append(p)
     mo=head.skin(b,[1],0);p=P('mouth',mo,head.fuv(mo),1,mo.A['W'],(160,40,4),.35,N=mo.A['N']);p.uvk=mo.uvk;pp.append(p)
     e=head.eyes(b);pp+=[P('eyeF',e[0],head.fuv(e[0]),5,e[0].A['W'],(160,48,12),4.2),P('eyeB',e[1],head.fuv(e[1]),5,e[1].A['W'],(160,48,12),4.2,stack='eyeF')]
@@ -316,3 +316,26 @@ def braid(P,r=.0045,turns=None,seg=5,tw=1.,n=None,up=None):
     for i in range(3):
         a=t*turns*2*np.pi+i*2*np.pi/3;o.append(head.tubeuv(Q+S*(np.cos(a)*r*1.0*k)[:,None]+U*(np.sin(2*a)*r*.55*k)[:,None],r*.92*k,seg,.8,up=U))
     return o
+
+# ---------- Brillen: im Haar und/oder auf der Nase (Teile mit _n), im Spiel ein- und ausblendbar ----------
+def brillen(av,avn=None,rimd=.55,dens=1.5):
+    r=[]
+    for a,x in((av,''),(avn,'_n')):
+        if a is None: continue
+        rm=head.jn(*[m for n,m in a if n=='rim']);ln=[m for n,m in a if n!='rim'];st=lambda n:n if x and av is not None else None
+        r+=[P('lensF'+x,ln[0],head.fuv(ln[0]),3,ln[0].A['W'],(150,50,14),dens,N=ln[0].A['N'],stack=st('lensF')),P('lensB'+x,ln[1],head.fuv(ln[1]),3,ln[1].A['W'],(150,50,14),dens,N=ln[1].A['N'],stack='lensF' if av is not None else 'lensF'+x),P('rim'+x,rm,head.fuv(rm),4,rm.A['W'],(700,160,30),rimd,N=rm.A['N'],stack=st('rim'))]
+    return r
+def brgroups(nm):
+    """Brillen auf der Nase werfen keinen Schatten in die Textur"""
+    a=list(range(len(nm)));n=[k for k in a if nm[k].endswith('_n')];b=[k for k in a if k not in n];return [(b,b)]+([(n,a)] if n else [])
+
+def anlegen(Q,V,F,d0,d1):
+    """Strähnenwege (n×k×3) an die Fläche legen: Abstand wächst von 0 über d0 bis d1 (Spitze)"""
+    bv=BV(V,F);n,k,_=Q.shape;d0,d1=[np.broadcast_to(np.asarray(x,float),(n,)) for x in(d0,d1)]
+    for i in range(n):
+        for j in range(1,k):
+            t=j/(k-1);q=bv.find_nearest(tuple(Q[i,j]))
+            if q[0] is not None:
+                p,m_=np.array(q[0]),np.array(q[1]);w=d0[i]+(d1[i]-d0[i])*t;s=(Q[i,j]-p)@m_
+                if s>w or s<w*.5: Q[i,j]=p+m_*w
+    return Q

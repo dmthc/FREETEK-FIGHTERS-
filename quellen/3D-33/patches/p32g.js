@@ -197,7 +197,7 @@ function c32Prop(P,G){// Maße des neuen Körpers in die Spielfigur übernehmen 
   const q=G.m.P;if(P._c32===G.n)return P;P._c32=G.n;const hl=P.heel||0,ry=q.headTop*.455;
   Object.assign(P,{hipY:q.hipY,torso:q.torso,shF:q.shF.slice(),shB:q.shB.slice(),hipF:[0,0],hipB:[0,0],thigh:q.thigh,shin:q.shin,uarm:q.uarm,farm:q.farm,sz25:q.szF,hz25:q.hz,headRy:ry,neckL:q.headTop-2*ry,headF:1.2,H25:84});
   P.footR=Math.max(1,q.ank-1-(hl?1+P.footL*Math.sin(hl):0));return P;}
-function c32New(n,D,k,opt){const G=c32Load(n);if(!G)return null;opt=opt||{};const mat=c32Mat(n),P0=/^(cop:|tek:|party)/.test(k)?(C32.P[n]||(C32.P[n]=Object.assign({},D.P||PROP.cop,{_c32:0}))):D.P||PROP.dimitri;c32Prop(P0,G);
+function c32New(n,D,k,opt){const G=br32G(c32Load(n),n);if(!G)return null;opt=opt||{};const mat=c32Mat(n),P0=/^(cop:|tek:|party)/.test(k)?(C32.P[n]||(C32.P[n]=Object.assign({},D.P||PROP.cop,{_c32:0}))):D.P||PROP.dimitri;c32Prop(P0,G);
   const B=[];for(let i=0;i<C32.n;i++)B.push(new T3.Bone());for(let i=1;i<C32.n;i++){B[C32.PAR[i]].add(B[i]);const l=G.loc[i];if(l){B[i].position.copy(l.v);B[i].quaternion.copy(l.q);}}
   const g=opt.rigid?c32Rigid(G):c32Geo(G,opt.lod?1:0),mesh=new T3.SkinnedMesh(g,mat);mesh.add(B[0]);mesh.bind(new T3.Skeleton(B,G.inv.map(m=>m.clone())),new T3.Matrix4());mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=false;
   const ink=new T3.Object3D();ink.visible=false;ink.material={dispose(){}};const grp=new T3.Group();grp.add(mesh);

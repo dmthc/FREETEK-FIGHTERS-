@@ -3,7 +3,7 @@ import numpy as np,mh,rig,blu,mt,garm,shoe,wear,head,build,fig,paint
 from kit import *
 from scipy.ndimage import gaussian_filter1d as g1,minimum_filter1d as mn1
 N_='gio';OUT=wear.OUT
-def body(): return rig.Body(dict(gender=1.,age=.50,muscle=.44,weight=.42,height=.56,proportions=.62),{'head/head-oval':.35,'nose/nose-hump':-.1,'nose/nose-scale-vert':.15,'chin/chin-height':.2,'cheek/*-cheek-bones':.25,'eyes/*-eye-height2':.35,'eyes/*-eye-scale':.12,'head/head-angle':0},1.74,80.5,sole=.022,post=lambda v:grow(v,1.09,1.10,1.0))
+def body(): return rig.Body(dict(gender=1.,age=.50,muscle=.44,weight=.42,height=.56,proportions=.62),{'head/head-oval':.35,'nose/nose-hump':-.1,'nose/nose-scale-vert':.15,'chin/chin-height':.2,'cheek/*-cheek-bones':.25,'eyes/*-eye-height2':.35,'eyes/*-eye-scale':.12,'head/head-angle':0},1.74,80.5,sole=.022,face=__import__('gesicht').form('gio'),post=lambda v:grow(v,1.09,1.10,1.0))
 def zh_(b): return b.J0['hip'][2]-.012
 def hoodie():
     blu.reset();b=body();S=wear.suit(b);g_top('gio_hoodie',b,S,zh_(b),1.90,[(0,.016),(.09,.026),(.3,.030),(.7,.026),(1,.018),(1.3,.012)],[(-.2,.020),(.3,.026),(1.,.028),(1.6,.027),(1.79,.010),(1.9,.008)],'hoodie',neck=(.040,.14),pins=('hem','cuff','neck'),pinw=dict(hem=.050,cuff=.035,neck=.04),frames=42,move=18,shrink=-.05)
@@ -23,12 +23,12 @@ def capfringe(b,hd):
     """Haar unter der Kappe: Pony in die Stirn, Seiten über die Schläfen, hinten in den Nacken (breite, flache Strähnen)"""
     import ravkit as rk
     m=mt.M(hd.V,hd.F,hd.A);x,y,z=fc(hd.A['C']);ax=np.abs(x);fr=ss(.50,.75,z)*ss(7.72,7.80,y)*ss(8.06,7.98,y)*ss(.70,.58,ax);sd=ss(.55,.66,ax)*ss(7.40,7.50,y)*ss(8.02,7.92,y)*ss(-.25,-.1,z)*ss(1.02,.90,z);bk=ss(6.62,6.72,y)*ss(7.80,7.68,y)*ss(.16,.02,z);out=[]
-    for k,(dn,n,rad,sdn) in enumerate(((fr,34,.0072,2),(sd,44,.0070,3),(bk,64,.0088,4))):
+    for k,(dn,n,rad,sdn) in enumerate(((fr,120,.0034,2),(sd,92,.0044,3),(bk,120,.0060,4))):
         P_,N,c=rk.scat(m,dn+1e-9,n,rad,sdn);rs=np.random.RandomState(sdn);n=len(P_);cx=c[:,0]
-        if k==0: D=N*.42+np.array([.10,0,-.85])+np.stack([0*cx,-np.sign(cx+.10)*(.05+.30*np.abs(cx+.10)),0*cx],1)+rs.randn(n,3)*.10;L=.046*(1+rs.randn(n)*.16);w=.0062
-        elif k==1: D=N*.30+np.array([.02,0,-1.])+rs.randn(n,3)*.09;L=np.where(c[:,2]>.70,.056,.040)*(1+rs.randn(n)*.16);w=.0062
-        else: D=N*.34+np.array([-.04,0,-1.])+rs.randn(n,3)*.09;L=(.058+.016*rs.rand(n))*np.clip((c[:,1]-6.30)/.8,.40,1.);w=.0072
-        Q=rk.drape(BV(hd.V,hd.F),P_-N*.001,D,L,6,(0,0,-.30),.0035+.0060*rs.rand(n),.6);t=rk.tubes(Q,w*(1+rs.randn(n)*.15),4,seed=sdn,flat=.34,up=N,prof=lambda t:np.interp(t,[0,.2,.6,.85,1],[.75,1,.90,.52,.06]),vr=(.05,.98));out.append(t)
+        if k==0: D=N*.10+np.array([.0,0,-1.])+np.stack([0*cx,.10-.10*cx,0*cx],1)+rs.randn(n,3)*np.array([.05,.075,.05]);L=(.028+.012*ss(.15,.55,np.abs(cx)))*(1+rs.randn(n)*.24);w=.0033
+        elif k==1: D=N*.10+np.array([-.10,0,-1.])+rs.randn(n,3)*.055;L=np.where(c[:,2]>.70,.044,.034)*(1+rs.randn(n)*.14);w=.0036
+        else: D=N*.14+np.array([-.02,0,-1.])+rs.randn(n,3)*.06;L=(.058+.016*rs.rand(n))*np.clip((c[:,1]-6.30)/.8,.40,1.);w=.0044
+        Q=rk.drape(BV(hd.V,hd.F),P_-N*.001,D,L,5,(0,0,-.30),.0010,.4);Q=anlegen(Q,hd.V,hd.F,.0014+.0016*rs.rand(n),(.0020+.0045*rs.rand(n))*(1 if k<2 else 1.8));t=rk.tubes(Q,w*(1+rs.randn(n)*.15),3,seed=sdn,wob=.0,flat=.42,up=N,prof=lambda t:np.interp(t,[0,.2,.6,.85,1],[.75,1,.88,.50,.06]),vr=(.05,.98));out.append(t)
     r=head.jn(*out);r.cuv=[u for t in out for u in t.cuv];return r
 def braids(b,hd,surf):
     bv=BV(*surf);bh=BV(hd.V,hd.F);H=b.J['neck'];dm=np.linalg.norm(b.J['eyF']-b.J['eyB'])/.616;ztop=b.J['eyF'][2]-.34*dm;o=[];bead=[]
@@ -54,7 +54,7 @@ def parts(b):
     co,ce=cords(b,h,V,.030,-.045,.165);pp.append(P('cord',co,head.fuv(co),0,co.A['W'],(300,90,24),.8,N=co.A['N']));pp.append(P('cordend',ce,head.fuv(ce),4,ce.A['W'],(70,30,0),.8,N=ce.A['N']))
     # Haare + Zöpfe
     pp.append(hairsheet(6.))
-    cf_=capfringe(b,hd);pp.append(clumppart('hairc',cf_,(5200,1500,420),N=cf_.A['N']))
+    cf_=capfringe(b,hd);pp.append(clumppart('hairc',cf_,(7800,2200,520),N=cf_.A['N']))
     su=one([(hd.V,hd.V,hd.F),(V,V,h.F),(ho.V,ho.V,ho.F)]);bm,bd=braids(b,hd,(su[1],su[2]));pp.append(P('braid',bm,head.fuv(bm),0,bm.A['W'],(2600,800,200),.8,N=bm.A['N']));pp.append(P('bead',bd,head.fuv(bd),3,bd.A['W'],(900,260,60),.7,N=bd.A['N']))
     # Hose
     hh,U,h2,V2=finish('gio_pants',.0032,.012,loops=lambda h:wear.loops(h)[1:]);kp=[i for i,f_ in enumerate(hh.F) if hh.V[f_][:,2].min()<J['hip'][2]+.045];hh.F=[hh.F[i] for i in kp];U=[U[i] for i in kp];hh.compact();pp.append(P('pants',hh,U,0,hh.A['W'],(2400,860,260),.9))
@@ -78,9 +78,8 @@ def parts(b):
     return pp
 def paintf(c,nm):
     b=BODY;J=b.J0;zn=J['neck'][2];zs=J['shF'][2];zh=zh_(b);zc=b.J['eyF'][2]+.012
-    stdpaint(c,nm,dict(base='#d6a282',red=.55,beard=.62,beardform='voll',beardc='#4a3222',brow='#35231a',browt=.056,browarc=.60,browy=.0,browk=.95,lips='#b87468',scalp=1.,scalpc='#2c1c14',age=.30),'#6f4d2d',dict(base='#d39f80'))
-    k0=nm['head'];i=c.sel(k0);C=c.attr(k0,'C',i);mu=paint.beardmask(C[:,0],C[:,1],C[:,2],'schnurr');n=noise(C*[1.6,.6,1],46,8);c.col[i]=mix(c.col[i],srgb('#4c3323'),np.clip(mu*1.1,0,1)*(.35+.6*ss(.25,.7,n)))
-    paint.hair(c,nm['_haar'],'#21130b','#40281a','#664328')
+    import gesicht as gs;stdpaint(c,nm,gs.HAUT['gio'],gs.AUGE['gio'],dict(base='#d39f80'))
+    paint.hair(c,nm['_haar'],'#1a100b','#33221a','#54392a')
     # ---- Kappe
     for n in('cap','brim','btn'):
         i=paint.cloth(c,nm[n],'#6e4a2a',rough=.86,var=.16,seed=4,dirt=.12);p=c.P[i];tw=np.sin((p[:,2]+np.arctan2(p[:,1],p[:,0]-.03)*.09)*3800);c.h[i]+=tw*.00005;c.col[i]*=(1+tw*.05)[:,None]
