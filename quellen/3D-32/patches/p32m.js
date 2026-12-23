@@ -30,3 +30,7 @@ Object.defineProperty(Q3.niedrig,'hdr',{configurable:true,enumerable:true,get(){
   const d=N.dof;N.dof=1;try{return f.apply(this,arguments);}finally{N.dof=d;PP.useDof=false;}};}
 {const f=g3SetQ;g3SetQ=function(q){if(!Q3[q]||q===G3.q)return f.apply(this,arguments);const auto=!!(AQ26.busy&&q==='niedrig'&&G3.ok&&G3.moon&&G3.moon.castShadow&&G3.R.shadowMap.enabled);
   C32.sanft=auto;if(auto)sh32Hook();const r=f.apply(this,arguments);if(auto){G3.R.shadowMap.enabled=true;G3.moon.castShadow=true;}return r;};}
+// ---------- Länderkarte: Logo links frei (Lebensanzeige so lange aus), „LEVEL x / 6“ steht nicht mehr halb hinter dem Ländernamen ----------
+{const st=document.createElement('style');st.textContent='#hud.k32 #hL{visibility:hidden}';document.head.appendChild(st);let an=false;
+  const f=render;render=function(){const k=state==='PLAY'&&!!ev&&ev.type==='card';if(k!==an){an=k;const h=$('hud');if(h)h.classList.toggle('k32',k);}return f.apply(this,arguments);};
+  const g=drawCardHUD;drawCardHUD=function(){if(!ev||ev.kind!=='intro')return g.apply(this,arguments);const t0=txt;txt=function(s,x,y){if(x===640&&y===320)arguments[2]=301;return t0.apply(this,arguments);};try{return g.apply(this,arguments);}finally{txt=t0;}};}
