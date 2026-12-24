@@ -31,6 +31,8 @@ function c32Inflate(src,size){const out=new Uint8Array(size);let ip=0,op=0,bb=0,
 function c32Load(n){if(C32.g[n])return C32.g[n];const D=c32Raw(n);if(!D)return null;const m=D.meta,nv=m.nv,R=c32Inflate(c32B64(D.geo),m.raw);D.geo=null;let p=0;
   const p16=(n,c,f)=>{for(let k=0;k<c;k++){let a=0;for(let i=0;i<n;i++){const z=R[p+i]|R[p+n+i]<<8;a=(a+((z>>>1)^-(z&1)))&65535;f(i,k,a);}p+=2*n;}},p8=(n,c,f)=>{for(let k=0;k<c;k++){let a=0;for(let i=0;i<n;i++){a=(a+R[p+i])&255;f(i,k,a);}p+=n;}};
   const pos=new Float32Array(nv*3),sc=[0,1,2].map(i=>(m.hi[i]-m.lo[i])/65535);p16(nv,3,(i,k,a)=>{pos[i*3+k]=m.lo[k]+a*sc[k];});
+  // Vollbart der Nebenfiguren: Schale etwas vor die Haut setzen (sonst Löcher in Nahaufnahmen)
+  {const h=m.pt.find(p=>p[0]==='head');for(const p of m.pt)if(/^k_beard_/.test(p[0])&&h){let x=0,z=0;for(let i=h[1];i<h[1]+h[2];i++){x+=pos[i*3];z+=pos[i*3+2];}x/=h[2];z/=h[2];for(let i=p[1];i<p[1]+p[2];i++){const dx=pos[i*3]-x,dz=pos[i*3+2]-z,l=Math.hypot(dx,dz)||1,w=.62;pos[i*3]+=dx/l*w;pos[i*3+2]+=dz/l*w;pos[i*3+1]-=.12;}}}
   const oc=new Uint8Array(nv*2);p8(nv,2,(i,k,a)=>{oc[i*2+k]=a;});const nrm=new Int16Array(nv*4);
   for(let i=0;i<nv;i++){let x=(oc[i*2]-128)/127,y=(oc[i*2+1]-128)/127,z=1-Math.abs(x)-Math.abs(y);if(z<0){const t=x;x=(1-Math.abs(y))*(x>=0?1:-1);y=(1-Math.abs(t))*(y>=0?1:-1);}const l=32767/Math.hypot(x,y,z);nrm[i*4]=x*l;nrm[i*4+1]=y*l;nrm[i*4+2]=z*l;}
   const uv=new Uint16Array(nv*2);p16(nv,2,(i,k,a)=>{uv[i*2+k]=a;});const si=new Uint8Array(nv*4),sw=new Uint8Array(nv*4);p8(nv,4,(i,k,a)=>{si[i*4+k]=a;});p8(nv,4,(i,k,a)=>{sw[i*4+k]=a;});

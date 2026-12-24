@@ -1,13 +1,13 @@
 import sys
 src=open('new31.html',encoding='utf-8').read()
-names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p32y.js'] if __import__('os').path.exists(n)]
+names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p35a.js','p35b.js','p35c.js','p35d.js','p35e.js','p35f.js','p35z.js','p32y.js'] if __import__('os').path.exists(n)]
 parts=[open(p,encoding='utf-8').read() for p in names]
 mark='// ---------- Start ----------\nfunction boot(){'
 assert src.count(mark)==1
 out=src.replace(mark,'\n'.join(parts)+'\n'+mark)
 h_old=' * SPIEL: FREETEK FIGHTERS 3D – MCP Splatter Party · Stand 3D-31 · '
 assert out.count(h_old)==1
-out=out.replace(h_old,' * SPIEL: FREETEK FIGHTERS 3D – MCP Splatter Party · Stand 3D-34 · ')
+out=out.replace(h_old,' * SPIEL: FREETEK FIGHTERS 3D – MCP Splatter Party · Stand 3D-35 · ')
 e_old=' *                         (TR31_PROP). Hilfe NEU IN 3D-31 (K31_NEWS). Teil Z: Übersetzungen T31.\n'
 assert out.count(e_old)==1
 cm=open('cm32.txt',encoding='utf-8').read() if __import__('os').path.exists('cm32.txt') else ''
@@ -17,7 +17,7 @@ assert out.count(m_old)==1
 out=out.replace(m_old,'// Am eigenen Soundsystem (3. Rig) seit 3D-32: PL Early Terror 220 · FR Early Terror 230 · DE Terror 250 · CZ Acid-Terror 260 · NL Speedcore 280 · IT Speedcore 320 BPM (Teil D). Menü/Story/Karte: MCP-Track.')
 t_old='<title>FREETEK FIGHTERS 3D – Stand 3D-31</title>'
 assert out.count(t_old)==1
-out=out.replace(t_old,'<title>FREETEK FIGHTERS 3D – Stand 3D-34</title>')
+out=out.replace(t_old,'<title>FREETEK FIGHTERS 3D – Stand 3D-35</title>')
 # Figuren-Daten (Teil G) als eigene Text-Blöcke vor dem Spiel-Script
 import os,re,json
 CF='/tmp/ftf/bl/out/';FG=[l.strip() for l in open('figs.txt') if l.strip()] if os.path.exists('figs.txt') else []

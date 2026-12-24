@@ -48,3 +48,7 @@
  *                         standardmäßig auf der Nase (BR32, Schlüssel ff34Br). c32Blick: Augen schauen in die Kamera. C32.LID: Lidschluss je Kopf.
  *                         Verdeckung (PP_FS.ao) wird in Nahaufnahmen schwächer, sonst Flecken an Augenwinkeln und Mund. Garderobe GESICHT =
  *                         Nahaufnahme. Porträts in den Helden-Knöpfen (K34, k34Face). Hilfe NEU IN 3D-34 (K34_NEWS).
+ * Stand 3D-35 (p35a–f.js, p35z.js): Zwischensequenzen für den Holzklau (schule … holz, c_flucht als s35flucht). p35a: Bewegungsdaten
+ *                         (Mocap CMU, Grundlage mocap.cs.cmu.edu, NSF EIA-0196217), p35b: Körper-Rig (m35*, r35*), p35c: Bühne S35 und Darsteller Akt35,
+ *                         p35d: Ablauf (Q35, Kamera, Untertitel, Handy-Vollbreite, bei Fehler alte Darstellung), p35e: Schauplätze B35 und
+ *                         Requisiten P35, p35f: Regie R35S[szene][zeile]. Bart der Nebenfiguren vor die Haut gesetzt (p32g). Hilfe K35_NEWS.

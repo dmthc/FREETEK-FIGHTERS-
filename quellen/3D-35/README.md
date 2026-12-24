@@ -1,6 +1,6 @@
-# Quellen zu Stand 3D-34
+# Quellen zu Stand 3D-35
 
-Hier liegen die Bausteine, aus denen Stand 3D-34 entstanden ist. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
+Hier liegen die Bausteine, aus denen Stand 3D-35 entstanden ist. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
 HTML-Datei (siehe Ordner `backup/`).
 
 - `patches/` – die neuen Spielteile (`p32a.js` bis `p32z.js` für 3D-32, `p33.js` für die Sonnenbrillen, `p34.js` für die Porträts im Startbild). `build32.py` hängt sie an Stand 3D-31 (`new31.html`) an, fügt die Figuren-Daten
@@ -20,3 +20,9 @@ Köpfe, Haare, Kleidung, Ausrüstung, Texturen und Skelett sind selbst gebaut.
 Pfade: In den Skripten steht `/tmp/ftf` als Arbeitsordner, bei Bedarf anpassen.
 
 Nie ändern: `SV32_D` und `sv32Pack` in `p32e.js`. Sonst lassen sich alte Spielstand-Codes nicht mehr laden.
+
+## Zwischensequenzen (neu in Stand 3D-35)
+
+- `patches/p35a.js` bis `p35f.js`: Bewegungsdaten, Körper-Rig, Bühne und Darsteller, Ablauf, Schauplätze, Regie je Textzeile
+- `bewegung/`: Skripte, mit denen die Bewegungsausschnitte ausgewählt und verkleinert wurden
+- Grundlage der Bewegungen: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), gefördert durch NSF EIA-0196217
