@@ -1,6 +1,6 @@
 import sys
 src=open('new31.html',encoding='utf-8').read()
-names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p35a.js','p35b.js','p35c.js','p35d.js','p35e.js','p35f.js','p35z.js','p36a.js','p36b.js','p36c.js','p36d.js','p36e.js','p36f.js','p36g.js','p36h.js','p36z.js','p32y.js'] if __import__('os').path.exists(n)]
+names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p35a.js','p35b.js','p35c.js','p35d.js','p35e.js','p35f.js','p35z.js','p36a.js','p36b.js','p36c.js','p36d.js','p36e.js','p36f.js','p36g.js','p36h.js','p36i.js','p36j.js','p36z.js','p32y.js'] if __import__('os').path.exists(n)]
 parts=[open(p,encoding='utf-8').read() for p in names]
 mark='// ---------- Start ----------\nfunction boot(){'
 assert src.count(mark)==1

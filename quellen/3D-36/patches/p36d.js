@@ -91,6 +91,10 @@ function stJetzt36(){const V=TN36.V;if(!V||!AU.ctx)return null;const t=AU.ctx.cu
 const redet36=c=>{const z=stz36();if(z&&TN36.V&&TN36.V.z===z){const j=stJetzt36();return!!j&&j.t<j.d-.08;}if(z&&TN36.wart>0)return false;return S35.ct<c.length*.052+.1;};
 // Dauer eines Untertitels: so lang wie bisher, mit Stimme mindestens bis zum Ende des Satzes
 function dauer36(c){const z=stz36(),b=s35ChT(c);if(!z||!AU.ctx||AU.ctx.state!=='running'||!AU.sOn)return b;const v=TN36.V&&TN36.V.z===z?TN36.V.ab||0:0;return Math.max(b,v+z.d+.32);}
+// Spricht eine Sprachfassung deutlich länger als die Regie plant, werden Einsätze und Schnitte der Zeile gleichmäßig gestreckt (höchstens 30 %)
+function streck36(e,l){S35.zk=1;const q=S35.q;if(!q||!l||!l[1]||l.c||l.fx||!S35.ch||!(q.dur>1))return;const D=TN36.an&&AU.ctx&&AU.ctx.state==='running'&&AU.sOn?TN36.D['st_'+LANG]:null;let g=.35;for(const c of S35.ch){const z=D&&l[0]?D.i.get(l[0]+'|'+c):null;g+=Math.max(s35ChT(c),z?z.d+.36:0);}
+  if(g-q.dur<.6)return;const k=S35.zk=Math.min(1.3,(g-.25)/q.dur);for(const x of q.ev)x.t*=k;for(const x of q.sh)x.t*=k;q.dur*=k;}
+{const _l=s35Line;s35Line=function(e){const k=S35.key;_l.apply(this,arguments);if(S35.key!==k){S35.zk=1;if(S35.q&&S35.lt===0)try{streck36(e,e.S.L[e.li]);}catch(x){S35.zk=1;}}};}
 // ---------- Musik ----------
 // „Schleich-Tekno“: gedämpfte Kick wie durch die Wand, Fingerschnippen, gezupfter Bass, ein kleines Motiv in h-Moll
 function gPizz(sr,n,len){const f=mf(n),N=Math.floor(len*sr),x=new Float32Array(N),D=sr/f,M=Math.ceil(D)+2,d=new Float32Array(M),r=mRng(n*7+3);let lp=0;for(let i=0;i<M;i++){lp+=(r()-lp)*.45;d[i]=lp*(i<D?1:0);}let w=0,y=0,z=0,h=0;const g=Math.pow(.001,1/(f*len*.95)),k=.42;for(let i=0;i<N;i++){let q=w-D;while(q<0)q+=M;const a=q|0,b=(a+1)%M,s=d[a]+(d[b]-d[a])*(q-a);y+=(s-y)*(1-k*.6);const v=i<D?d[Math.min(M-1,i)]:y*g;d[w]=v;w=(w+1)%M;h+=(v-h)*.9;z+=(h-z)*.02;const t=i/sr;x[i]=(h-z*.6+.55*Math.sin(TAU*f*t)*Math.exp(-t*7))*Math.min(1,t*900);}return mPeak(mFade(x,Math.floor(.03*sr)),.9);}
@@ -154,14 +158,15 @@ function ton36Takt(id0){const a=AU.ctx,dt=1/60;if(S35.id!==TN36.sz){TN36.sz=S35.
   if(!a)return;heul36();if(!TN36.szOk)TN36.szOk=szene36(S35.id);if(TN36.D.ger&&!TN36.gv){TN36.gv=1;vor36(Object.keys(TN36.D.ger).map(k=>'ger:'+k));}
   const n=set36();if(n!==TN36.set){TN36.set=n;if(n)hallR36(n);amb36();TN36.ambT=0;}TN36.ambT=(TN36.ambT||0)+dt;if(TN36.ambT>.4){TN36.ambT=0;amb36();}ruf36(dt);
   // Klang-Einsätze der Zeile
-  if(S35.key!==TN36.ck){TN36.ck=S35.key;TN36.cn=(KL36[S35.key]||[]).slice().sort((x,y)=>x[0]-y[0]);}while(TN36.cn&&TN36.cn.length&&TN36.cn[0][0]<=S35.lt){const c=TN36.cn.shift();if(typeof c[1]==='function')try{c[1]();}catch(e){}else ger36(c[1],c[2]);}
+  if(S35.key!==TN36.ck){TN36.ck=S35.key;TN36.cn=(KL36[S35.key]||[]).slice().sort((x,y)=>x[0]-y[0]);}while(TN36.cn&&TN36.cn.length&&TN36.cn[0][0]*(S35.zk||1)<=S35.lt){const c=TN36.cn.shift();if(typeof c[1]==='function')try{c[1]();}catch(e){}else ger36(c[1],c[2]);}
   // Stimme: neue Zeile → alte ausblenden, neue starten, sobald sie entpackt ist (höchstens .9 s warten)
   const k=S35.ch?S35.key+':'+S35.ci+':'+LANG:'';if(k!==TN36.lz){TN36.lz=k;stStop36();const z=stz36();TN36.wart=z&&AU.sOn&&a.state==='running'?.9:0;}
   if(TN36.wart>0){const z=stz36();if(!z)TN36.wart=0;else if(stSpiel36(z)){TN36.V.ab=S35.ct;TN36.wart=0;}else TN36.wart-=dt;}}
 // Ende der Zwischensequenz: alles ausblenden, Musik zurück
 {const _u=updDlg;updDlg=function(){const r=_u.apply(this,arguments);if(TN36.akt&&!(S35.on&&s35Is(ev)))ton36Aus();return r;};}
 function ton36Aus(){if(!TN36.akt)return;TN36.akt=0;TN36.sz='';TN36.al=0;TN36.si=0;TN36.ex={};TN36.alarm=0;stStop36(.12);amb36();if(AU.trk==='s36'||AU.pend&&AU.pend.id==='s36')setMusic('mcp');TN36.mus='';try{if(AU.vd)AU.vd.gain.setTargetAtTime(1,AU.ctx.currentTime,.3);}catch(e){}}
-setInterval(()=>{if(TN36.akt&&performance.now()-TN36.tick>700)ton36Aus();},400);
+// Abschalten erst, wenn drei Prüfungen lang kein Schritt mehr kam (Pause) – ein einzelnes langes Bild darf die Stimme nicht neu starten
+{let lt=0,n=0;setInterval(()=>{if(!TN36.akt){n=0;return;}if(TN36.tick!==lt){lt=TN36.tick;n=0;return;}if(++n>=2){n=0;ton36Aus();}},300);}
 // ---------- Schalter „Stimmen“ ----------
 function setStimme36(on){TN36.an=!!on;try{localStorage.setItem('ff36Stimme',on?'1':'0');}catch(e){}if(!on)stStop36();else ton36Laden();sync36();}
 function sync36(){for(const id of['mStimme','pzStimme']){const b=$(id);if(b){b.textContent=tr(TN36.an?'STIMMEN AN':'STIMMEN AUS');b.classList.toggle('off',!TN36.an);}}}
