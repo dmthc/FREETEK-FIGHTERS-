@@ -31,6 +31,8 @@ function s35Prop(k){const n=k.split('#')[0];let m=S35.P[k];if(!m){m=S35.P[k]=P35
 function s35Hide(m){if(m&&m.parent)m.parent.remove(m);}
 // ---------- Darsteller ----------
 const S35C={jess:{idle:'idB',i0:1.2,ex:'closed'},andi:{idle:'idA',i0:3},dimitri:{idle:'idB',i0:4.5,mir:1},marvin:{idle:'idA',i0:9,mir:1},bassmann:{idle:'idB',i0:0},kalle:{idle:'idA',i0:6},urbex:{idle:'idB',i0:2.5}};
+// Schrittmaß: langsam = kürzere und ruhigere Schritte, schnell = längere (Anteil an der Aufnahme)
+const gang36=a=>{const p=a.path,c=p&&m35Load()[p.c];if(!c||!c.v||!a.o)return 1;return Math.max(.38,Math.min(1.10,Math.sqrt(Math.max(.02,a.v/(c.v*r35Dim(a.o).leg)))));};
 class Akt35{constructor(h){this.h=h;this.o=null;this.x=0;this.z=0;this.y=0;this.yaw=0;this.yT=0;this.F=new Float32Array(59);this.out=new Float32Array(59);this.off=new Float32Array(59);this.U=new Float32Array(59);this.reset();}
   reset(){const c=S35C[this.h]||{idle:'idA',i0:0};this.vis=false;this.path=null;this.v=0;this.gp=Math.random();this.b={c:c.idle,t:c.i0||0,r:1,mir:c.mir};this.up=null;this.uw=0;this.H={R:null,L:null};this.lk=null;this.lw=.85;this.la=[0,0];this.lv=[0,0];this.ex={mouth:'closed'};this.mods={};this.offT=9;this.offD=.45;this.fresh=1;this.talk=0;this.nod=0;this.items=[];this.sc=1;this.tw=0;this.turnV=0;this.stp=0;this.y=0;this.sad=0;this.yOff=0;}
   fig(){if(!this.o||this.o!==S35.F[this.h]){this.o=S35.F[this.h]||(S35.F[this.h]=fig3New(act3Des(this.h),undefined,{face:1}));this.o.mesh.castShadow=true;this.o.mesh.receiveShadow=true;}return this.o;}
@@ -59,22 +61,23 @@ class Akt35{constructor(h){this.h=h;this.o=null;this.x=0;this.z=0;this.y=0;this.
   tick(dt){const p=this.path;if(p){const e=p.p[p.i],dx=e[0]-this.x,dz=e[1]-this.z,d=Math.hypot(dx,dz),last=p.i===p.p.length-1;let rest=d;for(let i=p.i;i<p.p.length-1;i++)rest+=Math.hypot(p.p[i+1][0]-p.p[i][0],p.p[i+1][1]-p.p[i][1]);
       const vT=p.end===undefined&&p.thru?p.v:Math.min(p.v,Math.sqrt(2*p.v*2.2*Math.max(0,rest))+6);this.v+=Math.max(-p.v*5*dt,Math.min(p.v*3.2*dt,vT-this.v));
       const want=Math.atan2(-dz,dx)+(p.back?Math.PI:0),df=s35Ang(want-this.yaw);this.yaw+=Math.max(-7*dt,Math.min(7*dt,df*Math.min(1,dt*9)));const sl=Math.abs(df)>1.2?.25:1,st=Math.min(d,this.v*dt*sl);if(d>.01){this.x+=dx/d*st;this.z+=dz/d*st;}
-      this.gp+=dt*this.v*sl*(p.back?-1:1);if(d<=st+.4){if(last){this.path=null;this.v=0;this.yT=p.yaw===undefined?this.yaw:typeof p.yaw==='number'?p.yaw:this.dir(p.yaw);this.cut(.5);if(p.end)p.end(this);}else p.i++;}}
+      this.gp+=dt*this.v*sl*(p.back?-1:1)/gang36(this);if(d<=st+.4){if(last){this.path=null;this.v=0;this.yT=p.yaw===undefined?this.yaw:typeof p.yaw==='number'?p.yaw:this.dir(p.yaw);this.cut(.5);if(p.end)p.end(this);}else p.i++;}}
     else{const df=s35Ang(this.yT-this.yaw),mx=Math.min(3.4,Math.abs(df)*4.5+.15);const r=Math.sign(df)*mx;this.turnV+=(r-this.turnV)*Math.min(1,dt*9);if(Math.abs(df)<Math.abs(this.turnV)*dt+.002){this.yaw=this.yT;this.turnV=0;}else this.yaw+=this.turnV*dt;if(Math.abs(df)>.22)this.stp=Math.min(1,this.stp+dt*6);else this.stp=Math.max(0,this.stp-dt*4);}
     this.b.t+=dt*this.b.r;if(this.up)this.up.t+=dt*this.up.r;if(this.offT<9)this.offT+=dt;for(const s of['R','L']){const h=this.H[s];if(h){h.t+=dt;h.u=Math.min(1,h.u+dt/h.d);h.w+=Math.max(-dt/h.d,Math.min(dt/h.d,h.wT-h.w));if(h.w<=0&&h.wT===0)this.H[s]=null;}}
     for(const n in this.mods){const m=this.mods[n];m.t+=dt;m.k+=Math.max(-dt/m.d,Math.min(dt/m.d,m.kT-m.k));if(m.k<=0&&m.kT===0)delete this.mods[n];}if(this.talk>0)this.talk-=dt;}
   frame(dt){const o=this.fig(),g=o.grp,F=this.F,D=r35Dim(o),C=m35Load();if(!this.vis){g.visible=false;return;}if(g.parent!==S35.sc)S35.sc.add(g);g.visible=true;
-    if(this.path){const c=C[this.path.c],per=c.d,len=c.v*D.leg*per;m35Cat(c,(((this.gp/len)%1+1)%1)*per,F);const k=this.v/(c.v*D.leg/ per*per);/* langsames Anlaufen: kleinere Schritte */const s=Math.max(.35,Math.min(1.25,k));F[15]*=s;F[18]*=s;}
+    if(this.path){const c=C[this.path.c],per=c.d,len=c.v*D.leg*per;m35Cat(c,(((this.gp/len)%1+1)%1)*per,F);const s=gang36(this);F[15]*=s;F[18]*=s;if(s<1){const u=.45+.55*s;F[16]*=u;F[19]*=u;}}
     else{m35At(this.b.c,this.b.t,F,this.b.seg,this.b.x);if(this.b.mir)m35Mir(F);}
     if(this.up){const u=this.up,L=(u.seg?u.seg[1]-u.seg[0]:C[u.c].d);if(!u.loop&&u.t>L-.05){this.up=null;this.cut(.6);}else{m35At(u.c,u.t,this.U,u.seg,u.loop?.6:0);if(u.mir)m35Mir(this.U);const U=this.U,k=u.k;
         for(const q of[7,55,11]){const kk=q===11?k*u.hd:k*.85;let d=0;for(let i=0;i<4;i++)d+=F[q+i]*U[q+i];const s=d<0?-1:1;for(let i=0;i<4;i++)F[q+i]+=(U[q+i]*s-F[q+i])*kk;}for(let i=31;i<55;i++)F[i]+=(U[i]-F[i])*k;}}
     for(const n in this.mods){const m=this.mods[n];m.fn(F,m.t,s35Ez(m.k),this);}
+    if(this.fresh){this.offT=9;this.ofs=0;}/* harter Schnitt: keine Überblendung aus der alten Haltung */
     // Übergänge: Unterschied zur letzten Haltung klingt ab; versetzte Füße werden dabei angehoben (kleiner Schritt)
     if(this.offT<this.offD&&!this.fresh){if(this.ofs){this.ofs=0;for(const q of M35.Q){let d=0;for(let i=0;i<4;i++)d+=this.off[q+i]*F[q+i];if(d<0)for(let i=0;i<4;i++)this.off[q+i]*=-1;}for(let i=0;i<59;i++)this.off[i]-=F[i];}
-      const u=this.offT/this.offD,k=1-s35Ez(u),kR=1-s35Ez(u/.55),kL=1-s35Ez((u-.45)/.55),O=this.off,dR=Math.hypot(O[15],O[17]),dL=Math.hypot(O[18],O[20]);for(let i=0;i<59;i++){const kk=i>=15&&i<18||i===21||i===22?kR:i>=18&&i<21||i===23||i===24?kL:k;F[i]+=O[i]*kk;}
+      const u=this.offT/this.offD,k=1-s35Ez(u),kR=1-s35Ez(u/.55),kL=this.path?kR:1-s35Ez((u-.45)/.55),O=this.off,dR=Math.hypot(O[15],O[17]),dL=Math.hypot(O[18],O[20]);for(let i=0;i<59;i++){const kk=i>=15&&i<18||i===21||i===22?kR:i>=18&&i<21||i===23||i===24?kL:k;F[i]+=O[i]*kk;}
       if(!this.path){F[16]+=Math.min(.11,dR*.5)*Math.sin(Math.PI*Math.min(1,u/.55));F[19]+=Math.min(.11,dL*.5)*Math.sin(Math.PI*Math.max(0,(u-.45)/.55));}}
-    if(this.stp>0&&!this.path){const w=S35.t*9.5;F[16]+=Math.max(0,Math.sin(w))*.07*this.stp;F[19]+=Math.max(0,-Math.sin(w))*.07*this.stp;}
-    this.fresh=0;this.out.set(F);m35Norm(F);
+    if(this.stp>0&&!this.path&&!this.fuss36){const w=S35.t*9.5;F[16]+=Math.max(0,Math.sin(w))*.07*this.stp;F[19]+=Math.max(0,-Math.sin(w))*.07*this.stp;}
+    if(this.fuss36)this.fuss36(F,D,dt);this.fresh=0;this.out.set(F);m35Norm(F);
     // Blick
     let X={hands:this.H,res:(h,s,Dm)=>this.res(h,s,Dm),lw:0};if(this.lk){const p=s35Pt(this.lk,this),hy=this.y+D.ank+F[1]*D.leg+D.to+D.H*.55,dx=p.x-this.x,dy=p.y-hy,dz=p.z-this.z,c=Math.cos(this.yaw),s=Math.sin(this.yaw),fx=dx*c-dz*s,rz=dx*s+dz*c;let a=Math.atan2(rz,fx),b=Math.atan2(dy,Math.hypot(fx,rz));if(Math.abs(a)>2.4)a=Math.sign(a)*.9;
         const ca=Math.max(-1.25,Math.min(1.25,a)),cb=Math.max(-.7,Math.min(.6,b));for(let i=0;i<2;i++){const T=i?cb:ca,v=this.lv,l=this.la;const w=9;v[i]+=((T-l[i])*w*w-2*w*v[i])*Math.min(dt,.033);l[i]+=v[i]*Math.min(dt,.033);}
@@ -92,7 +95,7 @@ class Akt35{constructor(h){this.h=h;this.o=null;this.x=0;this.z=0;this.y=0;this.
     if(h.sp==='welt'){const c=Math.cos(this.yaw),n=Math.sin(this.yaw),w2l=q=>{const x=q.x,z=q.z;q.x=x*c-z*n;q.z=x*n+z*c;};v.T.x-=this.x;v.T.y-=this.y+this.yOff;v.T.z-=this.z;w2l(v.T);w2l(v.D);w2l(v.N);if(h.src.pw)w2l(v.p);else v.p.z*=s;}
     else{v.T.z*=s;v.D.z*=s;v.N.z*=s;v.p.z*=s;if(h.sp!=='fig')v.T.multiplyScalar(k);if(h.sp==='brust'){v.T.applyQuaternion(R.qc).add(R.H);v.D.applyQuaternion(R.qc);v.N.applyQuaternion(R.qc);v.p.applyQuaternion(R.qc);}else if(h.sp==='huefte'){v.T.applyQuaternion(R.qp).add(R.H);v.D.applyQuaternion(R.qp);v.N.applyQuaternion(R.qp);}
       else if(h.sp==='kopf'){v.T.applyQuaternion(R.qh).add(o.bones[2].position);v.D.applyQuaternion(R.qh);v.N.applyQuaternion(R.qh);}else if(h.sp==='fig'&&h.src.rel)v.T.multiplyScalar(k);}
-    v.D.normalize();v.N.normalize();const f=h.f0,u=s35Ez(h.u);if(f&&u<1){v.T.lerpVectors(f.T,v.T,u);v.D.lerpVectors(f.D,v.D,u).normalize();v.N.lerpVectors(f.N,v.N,u).normalize();v.p.lerpVectors(f.p,v.p,u);}
+    v.D.normalize();v.N.normalize();const f=h.f0,u=s35Ez(Math.pow(h.u,.84));if(f&&u<1){const q=Math.sin(Math.PI*u)*Math.min(6.5,f.T.distanceTo(v.T)*.17);v.T.lerpVectors(f.T,v.T,u);v.T.x+=q*.85;v.T.z+=s*q*.5;v.D.lerpVectors(f.D,v.D,u).normalize();v.N.lerpVectors(f.N,v.N,u).normalize();v.p.lerpVectors(f.p,v.p,u);}
     h.T=h.T||s35V(0,0,0);h.T.copy(v.T);h.Dv=(h.Dv||s35V(0,0,0)).copy(v.D);h.Nv=(h.Nv||s35V(0,0,0)).copy(v.N);h.D=h.Dv;h.N=h.Nv;h.pole=(h.pole&&h.pole.isVector3&&h.pole!==h.src.pole?h.pole:s35V(0,0,0)).copy(v.p);}
   // Welt-Lage von Körperpunkten
   pt(n){const o=this.fig(),v=s35V(0,0,0);if(n==='kopf'){o.bones[2].getWorldPosition(v);const D=r35Dim(o);v.y+=D.H*.55;return v;}const i={R:11,L:14,brust:1,huefte:1,fR:5,fL:8}[n];o.bones[i].getWorldPosition(v);if(n==='brust')v.y+=r35Dim(o).to*.65;return v;}}

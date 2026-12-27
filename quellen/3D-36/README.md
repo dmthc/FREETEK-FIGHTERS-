@@ -1,6 +1,6 @@
-# Quellen zu Stand 3D-35
+# Quellen zu Stand 3D-36
 
-Hier liegen die Bausteine, aus denen Stand 3D-35 entstanden ist. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
+Hier liegen die Bausteine, aus denen Stand 3D-36 entsteht (Zwischenstand, noch nicht im Artefakt). Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
 HTML-Datei (siehe Ordner `backup/`).
 
 - `patches/` – die neuen Spielteile (`p32a.js` bis `p32z.js` für 3D-32, `p33.js` für die Sonnenbrillen, `p34.js` für die Porträts im Startbild). `build32.py` hängt sie an Stand 3D-31 (`new31.html`) an, fügt die Figuren-Daten
@@ -26,3 +26,12 @@ Nie ändern: `SV32_D` und `sv32Pack` in `p32e.js`. Sonst lassen sich alte Spiels
 - `patches/p35a.js` bis `p35f.js`: Bewegungsdaten, Körper-Rig, Bühne und Darsteller, Ablauf, Schauplätze, Regie je Textzeile
 - `bewegung/`: Skripte, mit denen die Bewegungsausschnitte ausgewählt und verkleinert wurden
 - Grundlage der Bewegungen: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), gefördert durch NSF EIA-0196217
+
+## Zwischensequenzen, zweiter Ausbau (Stand 3D-36)
+
+- `patches/p36a.js` bis `p36h.js`: Handformen, Gesichter und Mund, Leben im Körper und Schrittmotor, Ton, Bühnenbild, neue Regie je Textzeile
+- `stimmen/`: Werkstatt für Stimmen und Geräusche, `ton/ger.json` (Geräusche) und `ton/st_<sprache>.json` (gesprochene Sätze)
+- `pruefung/`: Prüfwerkzeuge (Trockenlauf, Standbilder, Bewegungsprüfer, Tonprüfer, Filme)
+- Stimmen: mit dem Sprachmodell Supertonic 3 von Supertone am Rechner erzeugt (Code MIT, Modell OpenRAIL-M). Die Stimmen sind frei
+  zusammengestellt und ahmen keine echte Person nach.
+- Geräusche: CC0, von Kenney, OpenGameArt und Freesound (Freesound-Teil über das Paket `game-sound-effects`, Code MIT)

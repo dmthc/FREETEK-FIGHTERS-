@@ -34,7 +34,6 @@ function r35Pose(o,F,X){const D=r35Dim(o),P=o.P,b=o.bones,R=_r,G=o.c32.G.loc,lg=
   // Kopf: Blickziel, Rest aus der Aufnahme
   if(X.look&&X.lw>0){R.e.set(0,-X.look[0],X.look[1],'YZX');R.s.setFromEuler(R.e);if(X.roll){R.e.set(X.roll,0,0);R.r.setFromEuler(R.e);R.s.multiply(R.r);}R.qh.slerp(R.s,X.lw);}
   b[2].position.set(0,D.to,0).applyQuaternion(R.qc).add(R.H);b[2].quaternion.copy(R.qh);
-  if(X.hands)for(const k of['R','L']){const hd=X.hands[k];if(hd&&hd.w>0&&X.res)X.res(hd,k==='R'?1:-1,D);}
   // Beine
   for(const s of[1,-1]){const i=s>0?3:6,ft=foot(s),kp=s>0?M.kR:M.kL,yw=F[s>0?M.yR:M.yL],pt=F[s>0?M.pR:M.pL],L1=P.thigh,L2=P.shin,S=b[i].position;S.set(0,0,s*D.hz).applyQuaternion(R.qp).add(R.H);
     R.W.set(F[ft]*lg,D.ank+F[ft+1]*lg,F[ft+2]*lg);R.u.copy(R.W).sub(S);let d=R.u.length();R.u.multiplyScalar(1/(d||1));d=Math.max(Math.abs(L1-L2)+.5,Math.min(L1+L2-.02,d));const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));
@@ -43,6 +42,8 @@ function r35Pose(o,F,X){const D=r35Dim(o),P=o.P,b=o.bones,R=_r,G=o.c32.G.loc,lg=
     R.n.crossVectors(R.u,R.p);R.a.copy(b[i+1].position).sub(S).normalize();R.b.copy(b[i+2].position).sub(b[i+1].position).normalize();r35Bas(b[i].quaternion,R.a,R.n);r35Bas(b[i+1].quaternion,R.b,R.n);
     R.e.set(0,yw,-(pt+(P.heel||0)),'YZX');b[i+2].quaternion.setFromEuler(R.e);
     const to=Math.max(0,Math.min(.7,(pt-.12)*.95)),t=s>0?40:41;R.e.set(0,0,to);b[t].quaternion.copy(G[t].q).multiply(R.r.setFromEuler(R.e));}
+  // Handziele erst jetzt: Die Knie dieses Bilds stehen fest
+  if(X.hands)for(const k of['R','L']){const hd=X.hands[k];if(hd&&hd.w>0&&X.res)X.res(hd,k==='R'?1:-1,D);}
   // Arme
   for(const s of[1,-1]){const i=s>0?9:12,u=s>0?M.uR:M.uL,hd=X.hands&&(s>0?X.hands.R:X.hands.L),L1=P.uarm,L2=P.farm,S=b[i].position;
     R.a.fromArray(F,u);R.b.fromArray(F,u+3);let el=Math.max(0,Math.min(1,(R.a.y+.25)/1.1));const w=hd&&hd.T?s35Ez(hd.w||0):0;
@@ -50,7 +51,7 @@ function r35Pose(o,F,X){const D=r35Dim(o),P=o.P,b=o.bones,R=_r,G=o.c32.G.loc,lg=
     S.set(D.sx+(w>0?w*(hd.sh||0):0),D.sy+el*1.8,s*D.sz).applyQuaternion(R.qc).add(R.H);R.e.set(-s*el*.34,0,0);const c=s>0?19:20;b[c].quaternion.copy(G[c].q).premultiply(R.r.setFromEuler(R.e));
     R.E.copy(S).addScaledVector(R.a,L1);R.W.copy(R.E).addScaledVector(R.b,L2);
     let gD=null;R.n.crossVectors(R.a,R.b);R.z.set(0,0,1).applyQuaternion(R.qc);
-    if(w>0){R.p.copy(R.E).addScaledVector(S,-.5).addScaledVector(R.W,-.5);R.p.normalize().multiplyScalar(1-w);R.W.lerp(hd.T,w);if(hd.pole)R.p.addScaledVector(hd.pole,w);R.u.copy(R.W).sub(S);let d=R.u.length();R.u.multiplyScalar(1/(d||1));d=Math.max(Math.abs(L1-L2)+.4,Math.min(L1+L2-.06,d));const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));R.p.addScaledVector(R.u,-R.p.dot(R.u));if(R.p.lengthSq()<1e-4)R.p.set(-.3,-1,s*.4);R.p.normalize();
+    if(w>0){R.p.copy(R.E).addScaledVector(S,-.5).addScaledVector(R.W,-.5);R.p.normalize().multiplyScalar(1-w);{const q=w<1&&hd.wT!==hd.w?Math.sin(Math.PI*w)*Math.min(6,R.W.distanceTo(hd.T)*.15):0;R.W.lerp(hd.T,w);if(q){R.W.x+=q*.85;R.W.z+=s*q*.5;}}if(hd.pole)R.p.addScaledVector(hd.pole,w);R.u.copy(R.W).sub(S);let d=R.u.length();R.u.multiplyScalar(1/(d||1));d=Math.max(Math.abs(L1-L2)+.4,Math.min(L1+L2-.06,d));const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));R.p.addScaledVector(R.u,-R.p.dot(R.u));if(R.p.lengthSq()<1e-4)R.p.set(-.3,-1,s*.4);R.p.normalize();
       R.E.copy(S).addScaledVector(R.u,a).addScaledVector(R.p,h);R.W.copy(S).addScaledVector(R.u,d);R.a.copy(R.E).sub(S).normalize();R.b.copy(R.W).sub(R.E).normalize();R.n.crossVectors(R.a,R.b);}
     const nl=R.n.length();if(nl<.12){R.n.addScaledVector(R.z,.12-nl);}R.n.normalize();
     b[i+1].position.copy(R.E);b[i+2].position.copy(R.W);r35Bas(b[i].quaternion,R.a,R.n);r35Bas(b[i+1].quaternion,R.b,R.n);

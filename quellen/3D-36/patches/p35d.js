@@ -54,14 +54,18 @@ function C32S35(a){_s35b.set(a.x,a.y+60,a.z).sub(S35.C.position);const d=_s35b.l
 {const _pd=ppDofState;ppDofState=function(scene,cam){if(PP.s35){const D=PP.dof,z=S35.fz||300,s=S35.shot||{},w=z*Math.tan(cam.fov*Math.PI/360);D.focus=z;const k=s.dof===undefined?Math.max(0,Math.min(1,(150-w)/110)):s.dof;D.f0=z+26+w*.35;D.f1=D.f0+110+w*3.2;D.k=PP.useDof?k:0;return;}return _pd(scene,cam);};}
 // ---------- Ablauf ----------
 function s35Begin(e){if(S35.cur===e)return;const l=S35.cur;S35.cur=e;{buildStoryBG();s35Init();S35.q=null;S35.id=e.id;S35.key='';S35.t=S35.t||0;for(const h in S35.A){const a=S35.A[h];for(const m of a.items)s35Hide(m);a.reset();if(a.o)a.o.grp.visible=false;}S35.tk=[];S35.upd=null;S35.xl=null;S35.rec=0;S35.fx={};S35.fk=.55;S35.shot=null;S35.fade=1;S35.fadeV=-1.9;S35.black=0;S35.shake=0;const R=R35S[e.id];if(R.set)s35Set(R.set);if(R.init)R.init();}}
+// Umbauten kurz vor einem Schnitt geschehen genau im Schnitt – sonst zucken die Figuren noch im alten Bild
+function schnitt36(q){let n=0;for(const s of q.sh)if(s.t>.09)for(const e of q.ev)if(e.t<s.t&&e.t>=s.t-.12){e.t=s.t;n=1;}if(n)q.ev.sort((a,b)=>a.t-b.t);}
+// vor dem Schnitt alle Haltungen einmal berechnen, damit die Kamera die neuen Orte kennt
+function probe36(){for(const h in S35.A){const a=S35.A[h];a.gl36=null;if(a.vis)a.frame(0);}if(S35.upd)S35.upd(S35.t,0);for(const f of S35.tk||[])if(!f.x)f(S35.t,0);}
 function s35Line(e){const l=e.S.L[e.li],k=l&&l.fxShow?'fx':e.id+':'+e.li;if(k===S35.key)return;s35Flush();S35.key=k;S35.lt=0;S35.ci=0;S35.ct=0;S35.ch=null;if(!l)return;if(l[1]){const t=lineText(l);S35.ch=s35Chunk(t);}
-  if(k==='fx')return;const R=R35S[e.id],fn=R[e.li];S35.q=new Q35();if(fn)try{fn(S35.q,l,e);}catch(err){console.warn('Regie '+k,err);}S35.q.ev.sort((a,b)=>a.t-b.t);}
+  if(k==='fx')return;const R=R35S[e.id],fn=R[e.li];S35.q=new Q35();if(fn)try{fn(S35.q,l,e);}catch(err){console.warn('Regie '+k,err);}S35.q.ev.sort((a,b)=>a.t-b.t);schnitt36(S35.q);}
 function s35Tick(){const e=ev,dt=1/60;s35Begin(e);s35Line(e);S35.t+=dt;S35.lt+=dt;e.t++;const l=e.S.L[e.li],q=S35.q;
   if(S35.fade>0||S35.fadeV>0){S35.fade=Math.max(0,Math.min(1,S35.fade+S35.fadeV*dt));}
-  if(q){for(const x of q.ev)if(!x.x&&x.t<=S35.lt){x.x=1;try{x.fn();}catch(err){console.warn('Regie',err);}}while(q.n<q.sh.length&&q.sh[q.n].t<=S35.lt){s35Shot(q.sh[q.n].s);q.n++;}}
-  for(const h in S35.A){const a=S35.A[h];if(a.vis)a.tick(dt);}
+  if(q){for(const x of q.ev)if(!x.x&&x.t<=S35.lt){x.x=1;try{x.fn();}catch(err){console.warn('Regie',err);}}const neu=q.n<q.sh.length&&q.sh[q.n].t<=S35.lt;if(neu){for(const h in S35.A){const a=S35.A[h];if(a.vis)a.tick(dt);}try{probe36();}catch(err){console.warn('Regie',err);}while(q.n<q.sh.length&&q.sh[q.n].t<=S35.lt){s35Shot(q.sh[q.n].s);q.n++;}q.tk=1;}else q.tk=0;}
+  if(!q||!q.tk)for(const h in S35.A){const a=S35.A[h];if(a.vis)a.tick(dt);}
   // Untertitel und Mundbewegung
-  let done=true;if(S35.ch){S35.ct+=dt;const c=S35.ch[S35.ci],T0=s35ChT(c);const sp=l[0];if(sp!=='n'&&S35.ct<c.length*.052+.1){const a=S35.A[sp];if(a)a.talk=.1;}
+  let done=true;if(S35.ch){S35.ct+=dt;const c=S35.ch[S35.ci],T0=dauer36(c);const sp=l[0];if(sp!=='n'&&redet36(c)){const a=S35.A[sp];if(a)a.talk=.1;}
     if(S35.ct>T0){if(S35.ci<S35.ch.length-1){S35.ci++;S35.ct=0;}}done=S35.ci===S35.ch.length-1&&S35.ct>T0+.35;e.ch=S35.ci===S35.ch.length-1?9999:0;}
   if(e.act){e.act.t++;if(S35.lt>=Math.max(q?q.dur:0,1)+.05){const A=ACTS[e.act.n];if(A&&A.end)A.end(e);e.act=null;dlgNext();}return;}
   if(l&&!l.c&&!l.fx&&!l.fxShow&&l[1]&&done&&S35.lt>=(q?q.dur:0)&&!S35.halt)dlgNext();

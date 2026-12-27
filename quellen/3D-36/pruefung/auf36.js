@@ -1,0 +1,6 @@
+// gemeinsamer Start für Prüfwerkzeuge: Spiel laden, nur nötige Figuren abwarten
+const { chromium } = require('playwright');
+exports.auf=async(file,o)=>{o=o||{};const W=o.W||844,H=o.H||390;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+ const page=await(await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true})).newPage();const logs=[];page.on('pageerror',e=>logs.push('PAGEERROR: '+e.message+' '+(e.stack||'').split('\n').slice(0,4).join(' | ')));page.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&!/GPU stall|GL Driver|GroupMarker/.test(m.text())))logs.push(m.type()+': '+m.text().slice(0,400));if(m.type()==='log'&&/^~/.test(m.text()))console.log(m.text().slice(1));});
+ await page.goto('file://'+process.cwd()+'/'+file);await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&typeof C32N!=='undefined'&&!!C32N.L,null,{timeout:90000});
+ await page.evaluate(([q])=>{for(const k of['rm'])c32Load(k);C32N.L=[];C32N.rest=0;if(q)try{setQ3&&setQ3(q);}catch(e){}hero='andi';startTour(false);},[o.Q||'']);await page.waitForTimeout(350);await page.evaluate(()=>{window.requestAnimationFrame=()=>0;ev=null;STA.lastT=undefined;});return{b,page,logs};};

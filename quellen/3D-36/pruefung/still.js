@@ -1,0 +1,20 @@
+// Einzelbilder groß: node still.js <out.png> "<szene>:<zeile>@<sek>[#kennung=Code]" … ; Umgebung: B Breite, SP Spalten, FLAGS
+const { chromium } = require('playwright');const fs=require('fs');const {execFileSync}=require('child_process');
+(async()=>{const T0=Date.now(),[,,out,...L]=process.argv,br=+(process.env.B||700),sp=+(process.env.SP||3);const W=844,H=390;
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await(await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:Math.max(1,br/844)})).newPage();const logs=[];page.on('pageerror',e=>logs.push('PAGEERROR: '+e.message));page.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&!/GPU stall|GL Driver|GroupMarker/.test(m.text())))logs.push(m.text().slice(0,300));});
+ await page.goto('file://'+process.cwd()+'/new32.html');await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&(typeof C32N==='undefined'||!(C32N.rest>0)),null,{timeout:90000});await page.evaluate(()=>{hero='andi';startTour(false);});await page.waitForTimeout(300);
+ await page.evaluate(([ff,br])=>{window.requestAnimationFrame=()=>0;if(ff)for(const k of ff.split(','))STORY.flags[k]=1;window.__gr=g3Render;window.__leer=()=>{};const A=document.createElement('canvas');A.width=br;A.height=Math.round(br*innerHeight/innerWidth);
+  window.__shot=()=>{const c=A.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,A.width,A.height);for(const i of['g3d','c']){const q=document.getElementById(i),r=q.getBoundingClientRect(),k=A.width/innerWidth;c.drawImage(q,r.left*k,r.top*k,r.width*k,r.height*k);}return A.toDataURL('image/jpeg',.93);};
+  window.__zu=(id,li,s)=>{if(!window.__e||window.__id!==id||ev!==window.__e||ev.li>li||(ev.li===li&&S35.lt>s)){g3Render=__gr;ev=null;DLGA={};STA.lastT=undefined;startDlg(id==='s35flucht'?'c_flucht':id);window.__e=ev;window.__id=id;S35.lt=0;step();}let n=0;for(;n<7000&&ev===__e;n++){if(ev.li>li||(ev.li===li&&(S35.key===id+':'+li||S35.key==='fx')&&S35.lt>=s-.01))break;const l=ev.S.L[ev.li];if(l&&l.c&&S35.lt>30)break;step();if(S35.fo&&!S35.fo.cv){g3Render=__gr;render();}else if(n%4===0){g3Render=__leer;try{render();}finally{g3Render=__gr;}}}g3Render=__gr;render();window.__img=__shot();return[ev&&ev.li,S35.lt,n,ev===__e];};},[process.env.FLAGS||'',br]);
+ const F=[];let i=0;for(const q of L){const m=q.match(/^([a-z0-9]+):(\d+)@([\d.]+)(?:#([^=]*)=([\s\S]*))?$/);if(!m){console.log('?',q);continue;}{const r=await page.evaluate(([a,l,s])=>__zu(a,l,s),[m[1],+m[2],+m[3]]);if(process.env.V)console.log(q.slice(0,20),JSON.stringify(r));}if(m[5]){const r=await page.evaluate(c=>{try{const v=(0,eval)('(()=>{'+c+'})()');g3Render=__leer;for(let i=0;i<14;i++){S35.t+=1/60;for(const h in S35.A){const a=S35.A[h];if(a.vis)a.tick(1/60);}render();}g3Render=__gr;render();window.__img=__shot();return v===undefined?'':JSON.stringify(v);}catch(e){return'FEHLER '+e.message;}},m[5]);if(r)console.log(m[4],r);}
+  const f=out.replace(/\.png$/,'')+'_q'+String(i++).padStart(2,'0')+'.jpg';fs.writeFileSync(f,Buffer.from((await page.evaluate(()=>__img)).split(',')[1],'base64'));F.push([f,m[4]||(m[1]+' '+m[2]+' · '+m[3])]);if(Date.now()-T0>100000){console.log('Zeit um');break;}}
+ await b.close();fs.writeFileSync(out+'.json',JSON.stringify(F));execFileSync('../bl/venv/bin/python',['-c',`
+import json,sys
+from PIL import Image,ImageDraw,ImageFont
+F=json.load(open(sys.argv[1]+'.json'));sp=int(sys.argv[2]);I=[Image.open(f) for f,_ in F];w,h=I[0].size;z=(len(I)+sp-1)//sp;B=Image.new('RGB',(w*sp,h*z),(255,0,255));D=ImageDraw.Draw(B)
+try: T=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',16)
+except Exception: T=None
+for i,(q,(f,n)) in enumerate(zip(I,F)):
+    x=i%sp*w;y=i//sp*h;B.paste(q,(x,y));D.rectangle((x,y,x+12*len(n)+8,y+22),fill=(0,0,0));D.text((x+4,y+2),n,fill=(255,255,0),font=T)
+B.save(sys.argv[1])
+`,out,String(sp)]);console.log(out,F.length,((Date.now()-T0)/1000).toFixed(0)+' s',logs.slice(0,4).join('\n')||'ohne Fehler');})();
