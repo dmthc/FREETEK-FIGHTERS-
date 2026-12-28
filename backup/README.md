@@ -12,7 +12,8 @@
 | `FREETEK-FIGHTERS-3D_Stand-3D-32.html` | 3D-32 | 1798030933-95f5 (23.12.2026, 13:02 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-33 im Artefakt (hier als eine einzige Datei): neue Figuren, Startbild und Garderobe, Splatter und Hinrichtungen im Rig-Sturm, neue Gegner, Händler-Aufträge, Rig-DJ, härtere Musik am eigenen Soundsystem, Belohnungen bis Crew-Ruf 50, Spielstand-Sicherung, neue Preise |
 | `FREETEK-FIGHTERS-3D_Stand-3D-33.html` | 3D-33 | 1798051303-0038 (23.12.2026, 18:41 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-34 im Artefakt (hier als eine einzige Datei): neue Gesichter und Haare für Jess, Andi, Dimitri, Geo und den Schakal, Sonnenbrille in der Garderobe auf- und absetzbar |
 | `FREETEK-FIGHTERS-3D_Stand-3D-34.html` | 3D-34 | 1798072105-738f (24.12.2026, 00:28 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-35 im Artefakt (hier als eine einzige Datei): Gesichter von Jess, Andi, Dimitri, Geo und dem Schakal noch einmal komplett neu gebaut, Dimitri wieder mit seiner Stachelfrisur aus Stand 3D-32, Sonnenbrillen von Jess und Dimitri ab Start auf der Nase, echte Nahaufnahme in der Garderobe, Porträts in den Helden-Knöpfen |
-| `FREETEK-FIGHTERS-3D_Stand-3D-35.html` | 3D-35 | 1798153884-9bf1 (24.12.2026, 23:11 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-35“ (hier als eine einzige Datei, im Artefakt liegen die Figuren daneben): Holzklau-Szenen der Story samt Flucht als Zwischensequenzen in der Spielgrafik (aufgezeichnete menschliche Bewegungen, greifende Hände, Kameraschnitte, sechs Schauplätze) |
+| `FREETEK-FIGHTERS-3D_Stand-3D-35.html` | 3D-35 | 1798153884-9bf1 (24.12.2026, 23:11 UTC) | Vorgänger, bis zum Überschreiben mit Stand 3D-36 im Artefakt (hier als eine einzige Datei): Holzklau-Szenen der Story samt Flucht als Zwischensequenzen in der Spielgrafik (aufgezeichnete menschliche Bewegungen, greifende Hände, Kameraschnitte, sechs Schauplätze) |
+| `FREETEK-FIGHTERS-3D_Stand-3D-36.html` | 3D-36 | 1798420037-74bf (28.12.2026, 01:07 UTC) | aktueller Stand des Artefakts „FREETEK FIGHTERS 3D – Stand 3D-36“ (hier als eine einzige Datei, im Artefakt liegen Figuren, Geräusche und Stimmen daneben): Holzklau-Szenen neu inszeniert (alle handeln und reagieren, neue Kameraarbeit, neue Kulissen mit Wald, Pfützen und Licht), Stimmen in sieben Sprachen mit Mundbewegung, Geräusche und eigene Schleich-Musik, schwingende Haare und Kleidung, Ladebalken statt Standbild. Die Einzeldatei enthält nur die deutschen Stimmen |
 
 Jede Datei ist vollständig und läuft direkt im Browser (einfach öffnen).
 Spielstände und Highscores liegen im Browser (localStorage) bzw. in der
@@ -30,3 +31,4 @@ SHA-256:
 - 3D-33: 0b8492b045d6ad190599daa16af81fc05bb7eacc3c71269a59835add559395dd
 - 3D-34: 26ff17256f83bb4ee186114b21053c1d476dd28f8c44d2a602e717160549eed2
 - 3D-35: 39d39e04a077d69948dbb997482d8b7101b99f8ab07d1f7fb772a66b66dd5c7f
+- 3D-36: d90d3c64989e34574e3f981ded5459f926acee1fee0ae69f22d6d57fe3fb8660
