@@ -1,7 +1,7 @@
 // ================= Stand 3D-36 · Zwischensequenzen, Teil 10: VORBAU (Kulissen, Figuren und Grafikprogramme entstehen vor der Szene, nicht mitten im Bild) =================
 // Früher fror das Bild beim ersten Szenenbeginn ein, weil alles auf einmal gemalt, gebaut und übersetzt wurde. Jetzt läuft das in kleinen
 // Häppchen: für die erste Szene direkt nach dem Start der Tour (mit Ladebalken), für spätere Szenen kurz vor dem Aufblenden.
-const VB36={on:!(typeof window!=='undefined'&&window.OHNE_VORBAU),f:{},L:[],W:0,d:0,an:0,id:null,t0:0,el:null,K:new Set(),rt:null,cam:null,warm:0};
+const VB36={on:!(typeof window!=='undefined'&&window.OHNE_VORBAU),f:{},L:[],W:0,d:0,an:0,id:null,t0:0,el:null,K:new Set(),m:[],rt:null,cam:null,warm:0};
 const SZ36={schule:{s:['saal','hof'],f:['andi','jess','dimitri','marvin','bassmann'],p:['lampe','schluessel','latte','span']},
   urbex:{s:['zaun'],f:['jess','andi','dimitri','marvin','bassmann','urbex'],p:['rucksack','stirn','kamera','pfahl36','dose36','laub']},
   plan:{s:['haus','hof'],f:['jess','andi','dimitri','marvin','bassmann','kalle'],p:['flasche']},
@@ -16,7 +16,7 @@ const TX36={saal:['dielen','beton','putz','paneel'],hof:['asphalt','ziegel','fli
 // ---------- Aufwärmen der Grafikkarte: winzige Probebilder, je Grafikprogramm eins ----------
 const vb36Mat=o=>Array.isArray(o.material)?o.material:[o.material];
 function vb36Key(o,m){let k='';try{k=m.customProgramCacheKey?m.customProgramCacheKey():'';}catch(e){}return[m.type,k.length>90?k.length+k.slice(0,60):k,m.map?1:0,m.normalMap?1:0,m.envMap?1:0,m.alphaMap?1:0,m.side,m.transparent?1:0,m.alphaTest>0?1:0,m.vertexColors?1:0,m.fog?1:0,m.blending,m.flatShading?1:0,o.isInstancedMesh?1:0,o.isSkinnedMesh?1:0,o.isSprite?1:0,o.isPoints?1:0,o.castShadow?1:0,m.isShaderMaterial?m.fragmentShader.length:0].join('|');}
-function vb36Bild(obj,L){if(!L.length)return;const R=G3.R,S=S35.sc,B=1<<30;if(!VB36.rt){VB36.rt=ppRT(8,8,PP.hdr?T3.HalfFloatType:T3.UnsignedByteType,{depthBuffer:true});VB36.cam=new T3.PerspectiveCamera(60,1,1,9000);VB36.cam.position.set(0,120,700);VB36.cam.layers.mask=B;VB36.cam.updateMatrixWorld();}
+function vb36Bild(obj,L){if(!L.length)return;const R=G3.R,S=S35.sc,B=1<<30;if(!VB36.rt){const z=PP.rt,t=VB36.rt=ppRT(8,8,z?z.texture.type:PP.hdr?T3.HalfFloatType:T3.UnsignedByteType,{depthBuffer:true});if(z&&z.depthTexture){const d=t.depthTexture=new T3.DepthTexture(8,8);d.type=z.depthTexture.type;d.minFilter=d.magFilter=T3.NearestFilter;}VB36.cam=new T3.PerspectiveCamera(60,1,1,9000);VB36.cam.position.set(0,120,700);VB36.cam.layers.mask=B;VB36.cam.updateMatrixWorld();}
   const fremd=!obj.parent;if(fremd)S.add(obj);const zu=[];const alt=[],li=[];S.traverse(o=>{if(o.isLight){li.push([o,o.layers.mask]);o.layers.mask|=B;}});
   for(const o of L){alt.push([o,o.layers.mask,o.frustumCulled,o.isInstancedMesh?o.count:-1]);o.layers.mask=B;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1;for(let q=o;q&&q!==S;q=q.parent)if(!q.visible){zu.push(q);q.visible=true;}}
   const tg=R.getRenderTarget(),sm=R.shadowMap,au=sm.autoUpdate,ac=R.autoClear;try{sm.autoUpdate=false;sm.needsUpdate=true;R.autoClear=true;R.setRenderTarget(VB36.rt);R.render(S,VB36.cam);}finally{R.autoClear=ac;sm.autoUpdate=au;R.setRenderTarget(tg);for(const[o,m,f,n]of alt){o.layers.mask=m;o.frustumCulled=f;if(n>=0)o.count=n;}for(const[o,m]of li)o.layers.mask=m;for(const q of zu)q.visible=false;if(fremd)S.remove(obj);}}
@@ -35,12 +35,18 @@ function vb36Liste(id){const Z=SZ36[id];VB36.L=[];VB36.W=0;VB36.d=0;if(!Z)return
   if(!low)for(const n of Z.s.slice().reverse())vb36Plus(2,()=>{s35Set(n);});}
 function vb36Start(id){if(!VB36.on||VB36.f[id]||!SZ36[id]||!T3||!G3.on||!G3.ok||!G3.R||!S35.on||!C32.on||(VB36.an&&VB36.id===id))return;VB36.id=id;VB36.an=1;VB36.neu=1;VB36.t0=performance.now();VB36.hi=0;}
 function vb36Ende(){VB36.an=0;VB36.L=[];if(VB36.id)VB36.f[VB36.id]=1;VB36.warm=1;if(VB36.el){VB36.el.remove();VB36.el=null;}if(typeof STA!=='undefined'&&STA)STA.lastT=undefined;}
-// Ein Bild lang bauen (höchstens etwa 30 ms, mindestens eine Aufgabe)
-function vb36Zug(){const t0=performance.now();if(VB36.neu){VB36.neu=0;vb36Liste(VB36.id);}
-  while(VB36.L.length){const q=VB36.L.shift();let A=null;try{A=q.f();}catch(e){console.warn('Vorbau 3D-36',e);}if(Array.isArray(A)&&A.length){const w=q.w/A.length;VB36.L.unshift(...A.map(f=>({w,f})));}else VB36.d+=q.w;if(performance.now()-t0>30)break;}
-  if(!VB36.L.length){vb36Ende();return;}
-  if(performance.now()-VB36.t0<260&&!VB36.el)return;let d=VB36.el;if(!d){d=VB36.el=document.createElement('div');d.id='load32';d.className='vb36';d.innerHTML='<div><b></b><div class="lbar"><i></i></div><span></span></div>';d.querySelector('b').textContent='FREETEK FIGHTERS 3D';d.querySelector('i').style.animation='none';document.body.appendChild(d);}
+// Rückmeldung der Grafikkarte: höchstens zwei Häppchen Vorsprung, sonst staut sich alles und das erste Szenenbild friert ein
+function vb36Marke(){const g=G3.R&&G3.R.getContext();if(!g||!G3.R.capabilities.isWebGL2||!g.fenceSync)return;try{const m=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);if(m){g.flush();VB36.m.push([m,performance.now()]);}}catch(e){}}
+function vb36Offen(){const g=G3.R&&G3.R.getContext();while(VB36.m.length){const[m,t]=VB36.m[0];let f=true;try{f=g.getSyncParameter(m,g.SYNC_STATUS)===g.SIGNALED||performance.now()-t>6000;if(f)g.deleteSync(m);}catch(e){f=true;}if(!f)break;VB36.m.shift();}return VB36.m.length;}
+function vb36Balken(){let d=VB36.el;if(!d){d=VB36.el=document.createElement('div');d.id='load32';d.className='vb36';d.innerHTML='<div><b></b><div class="lbar"><i></i></div><span></span></div>';d.querySelector('b').textContent='FREETEK FIGHTERS 3D';d.querySelector('i').style.animation='none';document.body.appendChild(d);}
   VB36.hi=Math.max(VB36.hi||0,VB36.d/(VB36.W||1));d.querySelector('i').style.width=Math.round(4+96*VB36.hi)+'%';d.querySelector('span').textContent=tr('DIE KULISSE WIRD AUFGEBAUT')+' … '+Math.round(100*VB36.hi)+' %';}
+// Ein Bild lang bauen (höchstens etwa 30 ms, mindestens eine Aufgabe)
+function vb36Zug(){const t0=performance.now();if(VB36.neu){if(VB36.neu===1&&!S35.sc){VB36.neu=2;VB36.d=0;VB36.W=1;vb36Balken();return;}VB36.neu=0;vb36Liste(VB36.id);}
+  const offen=vb36Offen();if(VB36.L.length&&offen<3){
+    while(VB36.L.length){const q=VB36.L.shift();let A=null;try{A=q.f();}catch(e){console.warn('Vorbau 3D-36',e);}if(Array.isArray(A)&&A.length){const w=q.w/A.length;VB36.L.unshift(...A.map(f=>({w,f})));}else VB36.d+=q.w;if(performance.now()-t0>30)break;}
+    vb36Marke();}
+  if(!VB36.L.length&&!vb36Offen()){vb36Ende();return;}
+  if(performance.now()-VB36.t0>=260||VB36.el)vb36Balken();}
 {const _s=step;step=function(){if(VB36.an)return;return _s.apply(this,arguments);};}
 {const _r=render;render=function(){if(VB36.an){if(state!=='PLAY'){vb36Ende();VB36.f[VB36.id]=0;}else{vb36Zug();if(VB36.an)return;}}return _r.apply(this,arguments);};}
 {const _d=startDlg;startDlg=function(){const r=_d.apply(this,arguments);if(typeof ev!=='undefined'&&ev&&ev.type==='dlg'&&s35Is(ev))vb36Start(ev.id);return r;};}

@@ -70,7 +70,7 @@ class Akt35{constructor(h){this.h=h;this.o=null;this.x=0;this.z=0;this.y=0;this.
     else{m35At(this.b.c,this.b.t,F,this.b.seg,this.b.x);if(this.b.mir)m35Mir(F);}
     if(this.up){const u=this.up,L=(u.seg?u.seg[1]-u.seg[0]:C[u.c].d);if(!u.loop&&u.t>L-.05){this.up=null;this.cut(.6);}else{m35At(u.c,u.t,this.U,u.seg,u.loop?.6:0);if(u.mir)m35Mir(this.U);const U=this.U,k=u.k;
         for(const q of[7,55,11]){const kk=q===11?k*u.hd:k*.85;let d=0;for(let i=0;i<4;i++)d+=F[q+i]*U[q+i];const s=d<0?-1:1;for(let i=0;i<4;i++)F[q+i]+=(U[q+i]*s-F[q+i])*kk;}for(let i=31;i<55;i++)F[i]+=(U[i]-F[i])*k;}}
-    for(const n in this.mods){const m=this.mods[n];m.fn(F,m.t,s35Ez(m.k),this);}
+    for(const n in this.mods){const m=this.mods[n];m.fn(F,m.t,s35Ez(m.k),this);}if(typeof atem36==='function')atem36(this,F,dt);
     if(this.fresh){this.offT=9;this.ofs=0;}/* harter Schnitt: keine Überblendung aus der alten Haltung */
     // Übergänge: Unterschied zur letzten Haltung klingt ab; versetzte Füße werden dabei angehoben (kleiner Schritt)
     if(this.offT<this.offD&&!this.fresh){if(this.ofs){this.ofs=0;for(const q of M35.Q){let d=0;for(let i=0;i<4;i++)d+=this.off[q+i]*F[q+i];if(d<0)for(let i=0;i<4;i++)this.off[q+i]*=-1;}for(let i=0;i<59;i++)this.off[i]-=F[i];}

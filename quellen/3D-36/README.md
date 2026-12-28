@@ -30,6 +30,7 @@ Nie ändern: `SV32_D` und `sv32Pack` in `p32e.js`. Sonst lassen sich alte Spiels
 ## Zwischensequenzen, zweiter Ausbau (Stand 3D-36)
 
 - `patches/p36a.js` bis `p36h.js`: Handformen, Gesichter und Mund, Leben im Körper und Schrittmotor, Ton, Bühnenbild, neue Regie je Textzeile
+- `patches/p36i.js` bis `p36k.js`: schwingende Haare und Kleidung, Vorbau der Kulissen vor der Szene, Reaktionen der Mitspieler; `p36z.js`: Hilfe-Text
 - `stimmen/`: Werkstatt für Stimmen und Geräusche, `ton/ger.json` (Geräusche) und `ton/st_<sprache>.json` (gesprochene Sätze)
 - `pruefung/`: Prüfwerkzeuge (Trockenlauf, Standbilder, Bewegungsprüfer, Tonprüfer, Filme)
 - Stimmen: mit dem Sprachmodell Supertonic 3 von Supertone am Rechner erzeugt (Code MIT, Modell OpenRAIL-M). Die Stimmen sind frei

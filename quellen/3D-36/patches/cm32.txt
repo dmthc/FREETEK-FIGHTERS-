@@ -52,3 +52,13 @@
  *                         (Mocap CMU, Grundlage mocap.cs.cmu.edu, NSF EIA-0196217), p35b: Körper-Rig (m35*, r35*), p35c: Bühne S35 und Darsteller Akt35,
  *                         p35d: Ablauf (Q35, Kamera, Untertitel, Handy-Vollbreite, bei Fehler alte Darstellung), p35e: Schauplätze B35 und
  *                         Requisiten P35, p35f: Regie R35S[szene][zeile]. Bart der Nebenfiguren vor die Haut gesetzt (p32g). Hilfe K35_NEWS.
+ * Stand 3D-36 (p36a–k.js, p36z.js, Änderungen in p35c–f): die Holzklau-Szenen neu gedreht, mit Ton.
+ *                         p36a: feine Fassung der Darsteller (f36Bau: einzelne Finger, eigenes Netz) und Handhaltungen G36. p36b: Haarsträhnen, Mund und
+ *                         Mimik, Bärte. p36c: Leben (leben36, Ruhehaltungen RUHE36), Schritte mit festen Füßen (gang36, fuss36, schwung36), Teilchen.
+ *                         p36d: Ton (TN36): Stimmen, Schritte, Geräusche, Räume, Filmmusik TRACKS.s36; Knopf STIMMEN im Menü und in der Pause.
+ *                         p36e: Bühnenbild (Oberflächen, Wald, Himmel, Dunst, Spiegelung env36). p36f–h: Regie R35S (f: schule, urbex · g: plan, kalle,
+ *                         einbruch, keller · h: zaun, versteck, holz, s35flucht). p36i: Haare und Stoff schwingen nach (SW36). p36j: Vorbau der Kulissen in
+ *                         kleinen Schritten vor der Szene (VB36). p36k: Atmen und Reaktionen der Mitspieler (atem36, plus36). p36z: Hilfe K36_NEWS.
+ *                         Tondaten: ton/ger.json (Geräusche) und ton/st_<Sprache>.json (Stimmen), im Artefakt eigene Dateien, in der Ein-Datei-Fassung
+ *                         Textblöcke ton-NAME (nur ger und st_de). Stimmen künstlich erzeugt (Supertonic 3, Supertone, OpenRAIL-M), sie ahmen keine
+ *                         echte Person nach. Geräusche: Kenney, OpenGameArt, Freesound (alle CC0).
