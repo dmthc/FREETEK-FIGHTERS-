@@ -24,6 +24,9 @@ out=out.replace(w2,'    if(PP.s35&&PP.useDep)tiefe36(rt,pe,hw,hh);\n'+w2)
 t_old='<title>FREETEK FIGHTERS 3D – Stand 3D-31</title>'
 assert out.count(t_old)==1
 out=out.replace(t_old,'<title>FREETEK FIGHTERS 3D – Stand 3D-36</title>')
+s_old='Mit Story-Tour, Arcade-Endlosmodus'
+assert out.count(s_old)==1
+out=out.replace(s_old,'Mit Story-Tour samt gesprochenen 3D-Zwischensequenzen, Arcade-Endlosmodus')
 # Figuren-Daten (Teil G) als eigene Text-Blöcke vor dem Spiel-Script
 import os,re,json
 CF='/tmp/ftf/bl/out/';FG=[l.strip() for l in open('figs.txt') if l.strip()] if os.path.exists('figs.txt') else []

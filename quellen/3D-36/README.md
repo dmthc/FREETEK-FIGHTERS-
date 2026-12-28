@@ -1,10 +1,11 @@
 # Quellen zu Stand 3D-36
 
-Hier liegen die Bausteine, aus denen Stand 3D-36 entsteht (Zwischenstand, noch nicht im Artefakt). Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
+Hier liegen die Bausteine, aus denen Stand 3D-36 entsteht. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
 HTML-Datei (siehe Ordner `backup/`).
 
 - `patches/` – die neuen Spielteile (`p32a.js` bis `p32z.js` für 3D-32, `p33.js` für die Sonnenbrillen, `p34.js` für die Porträts im Startbild). `build32.py` hängt sie an Stand 3D-31 (`new31.html`) an, fügt die Figuren-Daten
-  ein und schreibt zwei Fassungen: `new32.html` (alles in einer Datei) und `pub/` (Artefakt: `index.html` plus `fig/NAME.json` je Figur).
+  ein und schreibt zwei Fassungen: `new32.html` (alles in einer Datei, mit Geräuschen und deutschen Stimmen) und `pub/` (Artefakt: `index.html`
+  plus `fig/NAME.json` je Figur und `ton/…json` mit Geräuschen und Stimmen in sieben Sprachen).
   Was in welchem Teil steckt, steht in `cm32.txt` und im Kopf des Spiel-Scripts.
 - `patches/tr32/` – Übersetzungen (Deutsch, Englisch, Polnisch, Französisch, Tschechisch, Niederländisch, Italienisch), `mk32z.py` macht daraus `p32z.js`.
 - `figuren/` – die Werkstatt für die neuen 3D-Figuren (Blender als Python-Modul). `mk.sh <figur> <Texturgröße>` baut eine Figur,

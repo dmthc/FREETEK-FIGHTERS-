@@ -84,7 +84,7 @@ function stStop36(t){const V=TN36.V;if(!V)return;TN36.V=null;try{const x=AU.ctx.
 function stSpiel36(z){const a=AU.ctx,B=bus36(),b=buf36('st_'+LANG+':'+z.n);if(!a||!B||!b||a.state!=='running'||!AU.sOn)return false;const n=S35.lsp==='n';let p=0,f=1;if(!n){const m=S35.A[S35.lsp];if(m&&m.vis){const o=ort36([m.x,m.y+60,m.z]);p=o[0]*.55;f=.62+.38*o[1];}}
   try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=f*(n?1.02:1);s.connect(g);let y=g;if(a.createStereoPanner&&Math.abs(p)>.02){y=a.createStereoPanner();y.pan.value=p;g.connect(y);}y.connect(B.st);let e=null;if(!n){e=a.createGain();e.gain.value=(B.w||.1)*.8;y.connect(e);e.connect(B.hi);}const t0=a.currentTime+.015;s.start(t0);if(e)disc(s,g,y,e);else disc(s,g,y);TN36.V={s,g,z,t0,d:b.duration,h:S35.lsp};
     // Musik beim Sprechen deutlich zurücknehmen
-    if(AU.vd){const v=AU.vd.gain;v.cancelScheduledValues(t0);v.setTargetAtTime(.50,t0,.06);v.setTargetAtTime(TN36.akt?.82:1,t0+b.duration,.35);}return true;}catch(e){return false;}}
+    if(AU.vd){const v=AU.vd.gain;v.cancelScheduledValues(t0);v.setTargetAtTime(.36,t0,.06);v.setTargetAtTime(TN36.akt?.82:1,t0+b.duration,.35);}return true;}catch(e){return false;}}
 // Stelle im gesprochenen Text [Buchstabe, Lautstärke] zur laufenden Stimme
 function stJetzt36(){const V=TN36.V;if(!V||!AU.ctx)return null;const t=AU.ctx.currentTime-V.t0-Math.min(.2,auLat());if(t>V.d+.12)return null;const A=V.z.a;let p=0;if(t<=A[0][0])p=A[0][1]-1.5;else{p=A[A.length-1][1]+1.5;for(let i=1;i<A.length;i++)if(t<A[i][0]){const u=(t-A[i-1][0])/Math.max(.01,A[i][0]-A[i-1][0]);p=A[i-1][1]+(A[i][1]-A[i-1][1])*u;break;}}
   const e=V.z.e,k=e?(e[Math.max(0,Math.min(e.length-1,Math.floor(t*50)))]*.6+e[Math.max(0,Math.min(e.length-1,Math.floor(t*50)+1))]*.4):.6;return{p,e:t<0?0:Math.min(1,k*1.5),s:V.z.s,t,d:V.d};}
@@ -164,9 +164,11 @@ function ton36Takt(id0){const a=AU.ctx,dt=1/60;if(S35.id!==TN36.sz){TN36.sz=S35.
   if(TN36.wart>0){const z=stz36();if(!z)TN36.wart=0;else if(stSpiel36(z)){TN36.V.ab=S35.ct;TN36.wart=0;}else TN36.wart-=dt;}}
 // Ende der Zwischensequenz: alles ausblenden, Musik zurück
 {const _u=updDlg;updDlg=function(){const r=_u.apply(this,arguments);if(TN36.akt&&!(S35.on&&s35Is(ev)))ton36Aus();return r;};}
+{const _s=showMenu;showMenu=function(){const r=_s.apply(this,arguments);if(TN36.akt)ton36Aus();return r;};}
 function ton36Aus(){if(!TN36.akt)return;TN36.akt=0;TN36.sz='';TN36.al=0;TN36.si=0;TN36.ex={};TN36.alarm=0;stStop36(.12);amb36();if(AU.trk==='s36'||AU.pend&&AU.pend.id==='s36')setMusic('mcp');TN36.mus='';try{if(AU.vd)AU.vd.gain.setTargetAtTime(1,AU.ctx.currentTime,.3);}catch(e){}}
-// Abschalten erst, wenn drei Prüfungen lang kein Schritt mehr kam (Pause) – ein einzelnes langes Bild darf die Stimme nicht neu starten
-{let lt=0,n=0;setInterval(()=>{if(!TN36.akt){n=0;return;}if(TN36.tick!==lt){lt=TN36.tick;n=0;return;}if(++n>=2){n=0;ton36Aus();}},300);}
+// Pause: der Ton steht samt Stimme still (Tonausgabe angehalten) und spricht danach an derselben Stelle weiter.
+// Abschalten erst, wenn drei Prüfungen lang kein Schritt mehr kam und keine Pause ist – ein einzelnes langes Bild darf die Stimme nicht neu starten
+{let lt=0,n=0;const pz=()=>typeof PZ26!=='undefined'&&PZ26.on||document.hidden;setInterval(()=>{if(!TN36.akt||pz()){n=0;return;}if(TN36.tick!==lt){lt=TN36.tick;n=0;return;}if(++n>=2){n=0;ton36Aus();}},300);}
 // ---------- Schalter „Stimmen“ ----------
 function setStimme36(on){TN36.an=!!on;try{localStorage.setItem('ff36Stimme',on?'1':'0');}catch(e){}if(!on)stStop36();else ton36Laden();sync36();}
 function sync36(){for(const id of['mStimme','pzStimme']){const b=$(id);if(b){b.textContent=tr(TN36.an?'STIMMEN AN':'STIMMEN AUS');b.classList.toggle('off',!TN36.an);}}}
