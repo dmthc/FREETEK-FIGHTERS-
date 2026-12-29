@@ -1,0 +1,13 @@
+// Alle Waffen von der Seite mit Raster (1 Kästchen = 5 Einheiten, Kreuz = Griffpunkt): node waffen37.js aus.png
+const { chromium } = require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await(await b.newContext({viewport:{width:844,height:390}})).newPage();page.on('pageerror',e=>console.log('ERR',e.message));
+ await page.addInitScript(()=>{window.OHNE_VORBAU=1;window.PRUEF36=1;localStorage.setItem('tdf3d_q','niedrig');});
+ await page.goto('file://'+process.cwd()+'/new32.html');await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&!(C32N.rest>0),null,{timeout:90000});
+ const r=await page.evaluate(()=>{window.requestAnimationFrame=()=>0;const L=['jess','andi','dimitri','gio','cop','baton','shield','gren','L_SCHROTFLINTE','L_UZI','L_FLAMMENWERFER','L_TASER-GEWEHR','L_GRANATWERFER','L_RAKETENWERFER','L_MINIGUN','L_INFRASCHALL-WUMME','L_HÄCKSLER','L_BASS-BAZOOKA','L_DISCO-GRANATE','L_PFEFFER-KANONE','L_RAKETEN-EINKAUFSWAGEN','L_ELEKTRO-KLOBÜRSTE','dildoA','andi_nd'];
+  const S=new T3.Scene();S.overrideMaterial=new T3.MeshNormalMaterial();S.background=new T3.Color(0x8890a0);S.add(new T3.AmbientLight(0xffffff,.7));const d=new T3.DirectionalLight(0xffffff,.9);d.position.set(1,2,3);S.add(d);const cam=new T3.OrthographicCamera(-28,28,18,-18,-100,100);
+  const R=G3.R,w=280,h=180,rt=new T3.WebGLRenderTarget(w,h),A=document.createElement('canvas');A.width=w*6;A.height=h*Math.ceil(L.length/6);const c=A.getContext('2d');c.font='bold 12px sans-serif';
+  L.forEach((k,i)=>{const m=weapInst(k);if(!m)return;m.visible=true;S.add(m);if(m.userData.ink)m.userData.ink.visible=false;R.setPixelRatio(1);R.setRenderTarget(rt);R.render(S,cam);const px=new Uint8Array(w*h*4);R.readRenderTargetPixels(rt,0,0,w,h,px);R.setRenderTarget(null);S.remove(m);
+   const I=c.createImageData(w,h);for(let y=0;y<h;y++)I.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);const x0=i%6*w,y0=(i/6|0)*h;c.putImageData(I,x0,y0);c.strokeStyle='rgba(0,0,0,.25)';for(let g=-25;g<=25;g+=5){c.beginPath();c.moveTo(x0+(g+28)*5,y0);c.lineTo(x0+(g+28)*5,y0+h);c.stroke();if(Math.abs(g)<18){c.beginPath();c.moveTo(x0,y0+(18-g)*5);c.lineTo(x0+w,y0+(18-g)*5);c.stroke();}}
+   c.strokeStyle='#f00';c.beginPath();c.moveTo(x0+130,y0+90);c.lineTo(x0+150,y0+90);c.moveTo(x0+140,y0+80);c.lineTo(x0+140,y0+100);c.stroke();c.fillStyle='#ff0';c.fillText(k,x0+4,y0+14);});
+  return A.toDataURL('image/png');});
+ fs.writeFileSync(process.argv[2],Buffer.from(r.split(',')[1],'base64'));await b.close();console.log('ok');})();

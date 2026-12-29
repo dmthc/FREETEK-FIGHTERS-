@@ -1,0 +1,7 @@
+enemies=[];const ty=["cop","shield","gren","brute"],L=[];for(let i=0;i<8;i++){const e=spawnEnemy(ty[i%4],false);e.x=P.x+60+i*24;e.cool=900;e.hp=e.maxHp=9e5;L.push(e);}
+for(let i=0;i<4;i++){__go(6);render();}
+const how=["fall","head","rip","half","gas","burn","trip","blown"],Z={n:0,wach:0,hoch:0,steil:0,maxV:0},schl=[];
+for(let n=0;n<320;n++){const e=L[n%8],o=g3E.map.get(e),K=o.k37;e.how=how[(n/8|0)%8];e.kdir=n%3?1:-1;e.kb=e.kdir*(1+Math.random()*6);e.bvx=e.kdir*(8+Math.random()*5);e.bvy=-7-Math.random()*4;e.dead=true;K.jT=T;K.jN=1;
+ const R=rd37(o,K,e);let ruh=0,spaet=0,vmax=0,tr=0,hoch0=0;for(let s=0;s<600;s++){rdSchritt37(R,1/120);R.t+=1/120;let v=0;for(let i=0;i<45;i++)v=Math.max(v,Math.abs(R.p[i]-R.q[i]));v*=120;vmax=Math.max(vmax,v);ruh=v<9?ruh+1/120:0;if(!tr&&ruh>.35)tr=R.t;if(R.t>1.6)spaet=Math.max(spaet,R.p[1]);}
+ Z.n++;const g=R.p[1]+R.oy,kopf=R.p[7]+R.oy;if(!tr)Z.wach++;const kn=Math.max(R.p[31],R.p[34],R.p[40],R.p[43])+R.oy;if(spaet+R.oy>17||kn>30||kopf>20){Z.hoch++;schl.push([e.type,e.how,n,"H",g.toFixed(0),"K",kopf.toFixed(0),"Knie/Fuß",kn.toFixed(0),"ruht",tr.toFixed(1)].join(" "));}Z.maxV=Math.max(Z.maxV,vmax);Z.tr=(Z.tr||0)+tr;}
+Z.trm=(Z.tr/Z.n).toFixed(2);return JSON.stringify(Z)+"\n"+schl.slice(0,24).join("\n");

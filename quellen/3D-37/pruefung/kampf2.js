@@ -1,0 +1,22 @@
+// Rig-Sturm komplett mit echten Tasten durchkämpfen: E = Nahkampf, J = Schießen (Dach), Griff-Brawl = Backpfeifen links/rechts
+// node kampf2.js <file> <land> <held> [jedes n-te Bild rendern, 0 = gar nicht] [qualität]
+const { chromium } = require('playwright');
+(async()=>{const[,,file,L,H,R='0',Q='niedrig']=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await b.newPage({viewport:{width:480,height:270}}),logs=new Map();const add=s=>logs.set(s,(logs.get(s)||0)+1);page.on('pageerror',e=>add('PAGEERROR: '+e.message+' '+(e.stack||'').split('\n').slice(0,3).join(' | ')));page.on('console',m=>{if(m.type()==='error')add('error: '+m.text().slice(0,200));});
+  await page.addInitScript(q=>{localStorage.setItem('tdf3d_q',q);let s=77;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};},Q);
+  await page.goto('file://'+process.cwd()+'/'+file);await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&(typeof C32N==='undefined'||!(C32N.rest>0)),null,{timeout:90000});
+  const r=await page.evaluate(async([L,h,RR])=>{hero=h;AQ26.on=false;if(typeof DJ32!=='undefined')DJ32.off=true;startTour(false);startLevelFromPick(+L);ev=null;await new Promise(r=>setTimeout(r,200));window.requestAnimationFrame=()=>0;const go=n=>{for(let i=0;i<n;i++){P.hp=P.maxHp;P.inv=0;step();}};go(20);enemies=[];P.x=rigs[0].x-20;let g=0;while(!(rsAct()&&ev.ph==='fight')&&g++<900)go(1);
+    const dn=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})),up=k=>window.dispatchEvent(new KeyboardEvent('keyup',{key:k,bubbles:true}));const held={};const hold=(k,on)=>{if(!!held[k]===!!on)return;held[k]=!!on;(on?dn:up)(k);};
+    const HOW_={};{const K=killEnemy;killEnemy=function(e,how){const w=e&&!e.dead,r=K.apply(this,arguments);if(w&&e.dead){const h=(X32.allow?'x32:':'')+how+(P.mv?'/'+P.mv.k:'');HOW_[h]=(HOW_[h]||0)+1;}return r;};}const out=[];let RR_n=0,dump=null;let n=0,slaps=0,brawls=0,lastT='';const t0=performance.now();let kills=0;const K=killEnemy;killEnemy=function(e){const w=e&&!e.dead,r=K.apply(this,arguments);if(w&&e.dead)kills++;return r;};
+    let maxParts=0,exe=0,lastEx=null;
+    for(;n<16000&&RS.on&&performance.now()-t0<(RR?240000:85000);n++){const T=ev&&ev.type;if(T!==lastT){if(T==='olleslap')brawls++;lastT=T;for(const k in held)hold(k,0);}
+      if(T==='olleslap'){if(n%14===0){const s=ev.st==='guardL'?'d':ev.st==='guardR'?'a':(slaps&1)?'a':'d';dn(s);up(s);slaps++;}if(ev&&ev.phase==='res'&&n%30===0){dn(' ');up(' ');}go(1);if(RR&&n%RR===0)render();continue;}
+      let e=null,bd=1e9;for(const q of enemies)if(q.rs&&!q.dead&&!q.gone&&!q.roof){const d=Math.hypot(q.x-P.x,(q.rz||0)-RS.hz);if(d<bd){bd=d;e=q;}}
+      const roof=ev&&ev.ph==='roof';
+      if(e&&!roof){const dx=e.x-P.x,dz=(e.rz||0)-RS.hz;hold('d',dx>40);hold('a',dx<-40);hold('s',dz>14);hold('w',dz<-14);hold('j',bd>150&&bd<420);if(n%9===0&&bd<90)dn('e');if(n%9===4)up('e');}
+      else{hold('d',0);hold('a',0);hold('s',0);hold('w',0);up('e');hold('j',roof);}
+      if(typeof X32!=='undefined'){const x=typeof x32Busy==='function'&&x32Busy();if(x&&!lastEx)exe++;lastEx=x;}
+      go(1);if(RR&&n%RR===0)render();
+      if(roof){RR_n++;if(RR_n===1500){dump={Px:Math.round(P.x-rigs[0].x),hz:Math.round(RS.hz),w:P.weapon,cd:P.fireCD,rel:P.rel,am:P.ammo,meleeT:P.meleeT,hurtT:P.hurtT,fire:keys.fire,tgt:RS.tgt&&{x:Math.round(RS.tgt.x-rigs[0].x),roof:!!RS.tgt.roof},bul:RS.bul.map(b=>[b.k,Math.round(b.x-rigs[0].x),Math.round(b.h),Math.round(b.z),b.life,b.roof32]).slice(0,5),yaw:RS.yaw,mv:P.mv&&JSON.parse(JSON.stringify(P.mv,(k,v)=>typeof v==='object'&&v&&k!==''&&(v.isObject3D||v.type&&v.hp!==undefined)?'OBJ '+v.type+' dead='+v.dead+' gone='+v.gone:v)),busy:!!x32Busy(),sn:AFF.sn,met:AFF.met,ex:X32.ex&&1,grab:P.grab&&1,aimUp,rest:enemies.filter(q=>q.rs&&!q.dead).map(q=>({t:q.type,x:Math.round(q.x-rigs[0].x),ry:Math.round(q.ry||0),y:Math.round(q.y-GROUND),rz:Math.round(q.rz||0),hp:q.hp,roof:!!q.roof,st:q.st}))};break;}}else RR_n=0;
+      if(n%1000===0)out.push([n,ev&&ev.ph,kills,enemies.filter(q=>q.rs&&!q.dead).length]);}
+    return{n,sek:Math.round(n/60),rsOn:RS.on,typ:ev&&ev.type,cap:!!rigs[0].cap,kills,brawls,slaps,exe,x32:X32.n,cnt:X32.cnt,how:HOW_,out,dump};},[L,H,+R]);
+  console.log(file,L,H,Q,JSON.stringify(r).slice(0,3500),[...logs].slice(0,4));await b.close();})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,500));process.exit(1);});

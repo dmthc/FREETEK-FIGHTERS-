@@ -1,0 +1,12 @@
+// Prüft je Schritt, ob Figuren ungültige Zahlen enthalten. node nan37.js <held> "<ablauf>" [Schritte]
+const { chromium } = require('playwright');(async()=>{const [,,H,plan,N='60']=process.argv,E=process.env;
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await(await b.newContext({viewport:{width:500,height:240}})).newPage();page.on('pageerror',e=>console.log('PAGEERROR',e.message,(e.stack||'').split('\n').slice(0,4).join(' | ')));page.on('console',m=>{if(m.type()==='error')console.log('ERR',m.text().slice(0,300));});
+ await page.addInitScript(()=>{window.OHNE_VORBAU=1;window.PRUEF36=1;localStorage.setItem('tdf3d_q','niedrig');let s=77;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};});
+ await page.goto('file://'+process.cwd()+'/new32.html');await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&!(C32N.rest>0),null,{timeout:90000});
+ const r=await page.evaluate(async([h,plan,N])=>{hero=h;AQ26.on=false;DJ32.off=true;startTour(false);startLevelFromPick(0);ev=null;await new Promise(r=>setTimeout(r,250));window.requestAnimationFrame=()=>0;const O=[];
+   const dn=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})),up=k=>window.dispatchEvent(new KeyboardEvent('keyup',{key:k,bubbles:true}));const ab=plan.split(',').map(q=>{const m=q.match(/^(\d+):([+-]?)(.+)$/);return[+m[1],m[2],m[3]==='leer'?' ':m[3]];});let los=[];
+   for(let i=0;i<20;i++){enemies=[];step();}render();
+   for(let n=0;n<+N;n++){for(const[t,z,k]of ab)if(t===n){if(z==='+')dn(k);else if(z==='-')up(k);else{dn(k);los.push([n+4,k]);}}for(const q of los)if(q[0]===n)up(q[1]);P.hp=P.maxHp;enemies=enemies.filter(e=>e.dead);step();render();
+     const o=g3E.map.get(P),K=o.k37;const bad=[];for(let i=0;i<59;i++)if(!isFinite(K.F[i]))bad.push(i);const bb=[];o.bones.forEach((q,i)=>{if(!isFinite(q.position.x+q.position.y+q.position.z+q.quaternion.x+q.quaternion.w))bb.push(i);});
+     O.push(n+' '+(P.mv?P.mv.k+P.mv.t:'-')+' src='+K.src+' vis='+o.grp.visible+' pos='+[o.grp.position.x,o.grp.position.y,o.grp.position.z].map(v=>v.toFixed(1))+' rot='+[o.grp.rotation.x,o.grp.rotation.y,o.grp.rotation.z].map(v=>v.toFixed(2))+' sc='+o.grp.scale.x.toFixed(2)+' F'+bad.length+' B'+bb.join(',')+' off='+(K.off?Array.from(K.off).filter(v=>!isFinite(v)).length:'-')+' yaw='+K.yaw);}
+   return O;},[H,plan,N]);console.log(r.join('\n'));await b.close();})();
