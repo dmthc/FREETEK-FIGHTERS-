@@ -39,3 +39,13 @@ TSF_C.H=352;TSF_C.D=322;TSF_C.AZ=44;
 
 // Startbild und Garderobe: kein Gras direkt vor der Linse
 {const _m=m32Draw;m32Draw=function(){if(WE37.vorn)WE37.vorn.visible=false;return _m.apply(this,arguments);};}
+
+// Fahrerhaus des Laster-Rigs: Profil mit Frontscheibe, Tür, Spiegel, Stoßstange, Scheinwerfern (vorher ein glatter Klotz mit blauem Viereck)
+function kabine11(F,X,Y,G0,col){const x=v=>X(v),z=-29.5,dk='#16161b',gl='#0c121c',ch='#5e626b';const P=a=>a.map(p=>[x(p[0]),p[1]]);
+  F.add(0,profil37(P([[1,20],[1,52],[4,64],[13,91],[18,95],[41,95],[44,92],[44,20]]),58,3),col,{p:[0,0,z]});
+  F.add(0,profil37(P([[2.2,64],[11,90],[12.6,90],[3.8,63.4]]),48,.4),gl,{p:[0,0,z],g:.95});
+  for(const s of[1,-1]){const zz=z+s*28.7;F.add(0,profil37(P([[8,64],[16,88],[34,88],[34,64]]),1.2,.3),gl,{p:[0,0,zz],g:.9});F.add(0,gBox(.8,60,.8),shadeHex(col,.5),{p:[x(36.5),58,z+s*29.2]});F.add(0,gBox(.8,44,.8),shadeHex(col,.5),{p:[x(6.5),44,z+s*29.2]});F.add(0,gRBox(5,1.6,1.4,.6),dk,{p:[x(32),55,z+s*29.5]});F.add(0,gRBox(4,13,7,1.6),dk,{p:[x(4),76,z+s*34]});stab37(F,[x(6),82,z+s*29],[x(4),80,z+s*34],.7,dk,{n:5});
+    F.add(0,gRBox(2.4,7,11,1.4),'#f4ecd0',{p:[x(.6),33,z+s*19],e:1.5});F.add(0,gRBox(2,3,6,1),'#ff9a2a',{p:[x(.6),26,z+s*21],e:1.1});F.add(0,gBox(30,3,2),ch,{p:[x(26),21,z+s*28]});}
+  F.add(0,gRBox(4,10,58,2),dk,{p:[x(.6),20,z]});for(let i=0;i<5;i++)F.add(0,gBox(1,1.6,34),dk,{p:[x(-.6),36+i*4,z]});F.add(0,gRBox(1,5,17,.6),'#c8ccd2',{p:[x(-1.6),20,z],e:.12});for(let i=0;i<4;i++)F.add(0,gCyl(1.2,1.2,2.6,8),'#ffb040',{p:[x(22),97,z-18+i*12],e:1.5});
+  for(const wx of[23,84,204])for(const s of[1,-1]){F.add(0,gCyl(14,14,3,16),'#08080a',{p:[x(wx),14,z+s*27],r:[Math.PI/2,0,0]});rad37(F,x(wx),12,z+s*25.4,11.6,s);}
+  F.add(0,gBox(192,5,50),'#1a1a1f',{p:[x(139),18,z]});for(const q of[1,-1])F.add(0,gRBox(3,7,7,1.2),'#a01818',{p:[x(234),24,z+q*22],e:.7});}

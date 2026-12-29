@@ -21,6 +21,19 @@ out=out.replace(w1,'split=dofOn||aoOn||!!(PP.s35&&PP.useDep);')
 w2='    cam.layers.mask=2;R.setRenderTarget(rt);R.render(scene,cam);R.autoClear=true;cam.layers.mask=3;}'
 assert out.count(w2)==1
 out=out.replace(w2,'    if(PP.s35&&PP.useDep)tiefe36(rt,pe,hw,hh);\n'+w2)
+# 3D-37: Laster-Rig bekommt ein richtiges Fahrerhaus
+k_a="const cg=new T3.ExtrudeGeometry(s,{depth:58,bevelEnabled:true,bevelSize:1.2,bevelThickness:1.2,bevelSegments:2});cg.translate(0,0,-59);F.add(0,cg,bodyCol);"
+assert out.count(k_a)==1
+out=out.replace(k_a,"if(typeof kabine11==='function')kabine11(F,X,Y,G0,bodyCol);else{"+k_a)
+k_b="F.add(0,gBox(4,3,2),'#fff6c0',{p:[X(6),Y(G0-38),.6],e:2});"
+assert out.count(k_b)==1
+out=out.replace(k_b,k_b+'}')
+k_c="for(const wx of[24,bx+40,bx+bw-30]){F.add("
+assert out.count(k_c)==1
+out=out.replace(k_c,"for(const wx of typeof kabine11==='function'?[]:[24,bx+40,bx+bw-30]){F.add(")
+k_d="white:'#d8dce4',grey:'#44444c'"
+assert out.count(k_d)==1
+out=out.replace(k_d,"white:'#8f949c',grey:'#44444c'")
 t_old='<title>FREETEK FIGHTERS 3D – Stand 3D-31</title>'
 assert out.count(t_old)==1
 out=out.replace(t_old,'<title>FREETEK FIGHTERS 3D – Stand 3D-37</title>')

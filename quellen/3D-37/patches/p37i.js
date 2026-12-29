@@ -242,7 +242,7 @@ function boss8(b){if(V8.vb!==b){aus8();V8.vb=b;if(BAU8[b.k]){V8.v=hol8(b.k,BS37[
   v.t0=undefined;b._v8=v;LB8[b.k](v,b,b.dead?Math.max(1,b.dT):0);if(b.dead)tod8(v,b,Math.max(1,b.dT));}
 {const _ov=g3BossOverlay,_cl=g3BossClear;g3BossClear=function(){_cl.apply(this,arguments);aus8();};
  g3BossOverlay=function(){if(!V8.an)return _ov.apply(this,arguments);tick8();const b=boss;if(!b){// nach dem Sieg bleibt das Wrack (oder der umgefallene Riese) liegen, bis die Reise weitergeht
-    const w=V8.vb;if(w&&w.dead&&ev&&ev.type==='card'&&ev.kind!=='intro'){if(V8.rT!==T){V8.rT=T;w.dT=(w.dT||0)+1;}try{boss8(w);}catch(e){fehl8(e,'Wrack');}}else if(w)aus8();}else try{boss8(b);}catch(e){fehl8(e,'Endgegner');}
+    const w=V8.vb;if(w&&w.dead&&(V8.sieg||ev&&ev.type==='card'&&ev.kind!=='intro')){if(V8.rT!==T){V8.rT=T;w.dT=(w.dT||0)+1;}try{boss8(w);}catch(e){fehl8(e,'Wrack');}}else if(w)aus8();}else try{boss8(b);}catch(e){fehl8(e,'Endgegner');}
   try{teile8();marken8();wellen8();}catch(e){fehl8(e,'Marken');}};}
 // Umriss des Fahrzeugs als schmale Rechtecke: getroffen wird, was man sieht
 function prof8(v){if(v.prof)return v.prof;const A=v.huelle.geometry.attributes.position.array,N=26;let a=1e9,z=-1e9;for(let i=0;i<A.length;i+=3){a=Math.min(a,A[i]);z=Math.max(z,A[i]);}const w=(z-a)/N,L=[];for(let i=0;i<N;i++)L.push([a+i*w,a+(i+1)*w,-1e9,1e9]);

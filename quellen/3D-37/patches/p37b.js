@@ -92,6 +92,7 @@ function arme37(o,K,hd,s,D){const b=o.bones,H=b[1].position,q=b[1].quaternion,W=
   return it;};}
 // ---------- Held: Gangart, Stand, Sprung, Ausweichen ----------
 // l Schritt-Aufnahmen nach Tempo · r Stand (Aufnahme, Abschnitt) · d Ausweichen · br Standbreite · sp Doppelsprung (salto oder strampeln) · ar Armschwung beim Laufen
+const SG37={jess:[11,3],andi:[2,11],dimitri:[11,0],gio:[2,1]};// Jubel nach dem Sieg (Tanzstile)
 const ST37={jess:{l:['wlkB','jog','run','spr'],r:['idB'],d:'blitz',br:.05,ti:.035,sp:1,of:.40},andi:{l:['wlk','jogB'],r:['idA'],d:'ramme',br:.12,ti:.05,sp:0,of:.42},dimitri:{l:['wlk','jog','run'],r:['idD',[2,30]],d:'rolle',br:.09,ti:.05,sp:1,of:.42},gio:{l:['wlkC','jogB','runB'],r:['idC',[4,40]],d:'rolle',br:.08,ti:.045,sp:0,of:.44}};
 // Lauf-Haltung für Tempo u (Beinlängen je Sekunde), rueck = rückwärts
 function lauf37(K,S,u,dt,rueck,F){const C=S.l;let i=0;while(i<C.length-2&&u>zyk37(C[i+1]).v)i++;const a=zyk37(C[i]),b=C[i+1]?zyk37(C[i+1]):a,w=b===a?0:kl37((u-a.v)/(b.v-a.v),0,1),L=a.L+(b.L-a.L)*w,r=kl37(u/L,.35,2.5);
@@ -126,12 +127,13 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   const feuer=P.aimLock>0||P.muzzle>0||(keys.fire&&!site);if(feuer&&!P.mv)K.fz=46;else if(K.fz>0)K.fz-=df;let nah=false;if(!site)for(const e of enemies)if(!e.dead&&Math.abs(e.x-P.x)<420){nah=true;break;}if(boss&&boss.on&&!boss.dead)nah=true;
   K.be=(K.be===undefined?0:K.be)+((nah||K.fz>0?1:0)-(K.be||0))*Math.min(1,df*.10);
   // ---- Welche Bewegung?
-  const hf=K37.hf,alt=!!(P.grab||P.nade||P.grabT>0||(P.dance&&site)||(hf&&(hf.melee!==undefined||hf.grabI!==undefined||hf.nade||hf.orkan)));
+  const sg=typeof UI11!=='undefined'&&!rs&&!site&&UI11.sieg?UI11.sieg:null,hf=K37.hf,alt=!sg&&!!(P.grab||P.nade||P.grabT>0||(P.dance&&site)||(hf&&(hf.melee!==undefined||hf.grabI!==undefined||hf.nade||hf.orkan)));
   if(P.dashT>0&&!K.dA){K.dA=1;K.dt=0;K.dn=1;K.dl=!P.onG;let a=0;if(rs)a=wk37(Math.atan2(-RS.dz,RS.dx)-psi);K.dy=a;}if(!(P.dashT>0))K.dA=0;
-  let src;if(alt)src='alt';else if(K.dn&&(P.onG||K.dl)&&!hurt)src='dash';else if(!P.onG)src='luft';else if(u>.42)src='lauf';else src='steh';
+  let src;if(alt)src='alt';else if(K.dn&&(P.onG||K.dl)&&!hurt)src='dash';else if(!P.onG)src='luft';else if(sg&&sg.t>20)src='sieg';else if(u>.42)src='lauf';else src='steh';
   if(K.dn&&src!=='dash'){K.dn=0;}
   const st0=K.src;
   if(src==='alt')lies37(o,F);
+  else if(src==='sieg'){const L=SG37[hero]||SG37.andi;tanz37(K,F,L[Math.floor(Math.max(0,sg.t-20)/190)%L.length],0,1.1);}
   else if(src==='dash'){K.dt+=df;const E=dash37(K,S,F,K.dt,K.dl,u);if(K.dt>=E||(K.dl&&P.onG&&K.dt>3)){K.dn=0;}if(K.dy)dreh37(F,K.dy*(1-ss37((K.dt-14)/10)));}
   else if(src==='luft')luft37(K,S,F,P.vy,u,dt);
   else if(src==='lauf')lauf37(K,S,u,dt,rueck,F);
@@ -150,7 +152,7 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   // ---- Hüfte zeigt in Laufrichtung
   const hz=src==='lauf'&&u>.6?kl37(be,-1.25,1.25):0;K.hy+=wk37(hz-K.hy)*Math.min(1,df*.16);if(Math.abs(K.hy)>.01)huft37(F,-K.hy);
   // ---- Waffe, Zielen
-  const wk=site?'':WPN[P.weapon]?'L_'+P.weapon:hero;if(K.wk!==wk){K.wk=wk;K.W=W37[wk]||null;K.gh=0;}const W=K.W,frei=src==='alt'||P.mv,ziel=!frei&&!site&&(K.fz>0)&&!hurt&&!(src==='dash'&&!K.dl);
+  const wk=site?'':WPN[P.weapon]?'L_'+P.weapon:hero;if(K.wk!==wk){K.wk=wk;K.W=W37[wk]||null;K.gh=0;}const W=K.W,frei=src==='alt'||src==='sieg'||P.mv,ziel=!frei&&!site&&(K.fz>0)&&!hurt&&!(src==='dash'&&!K.dl);
   K.az=kl37(K.az+(ziel?df*.22:-df*(frei||hurt?.3:.065)),0,1);const th=rlAimTh(P.aimLock>0||K.fz>0?P.aimTh:0);K.th+=(th-K.th)*Math.min(1,df*.55);
   K.gh=kl37((K.gh||0)+(W&&!frei&&!(src==='dash'&&!K.dl&&S.d!=='ramme')&&!(K.sl>0&&S.sp&&K.az<.4)?df*.14:-df*.25),0,1);K.lk=(K.lk||0)+((src==='dash'?1:src==='lauf'?ss37((u-1)/1.6):0)-(K.lk||0))*Math.min(1,df*.12);
   // Rückstoß je Schuss (Mündungsfeuer springt hoch)
@@ -158,9 +160,9 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
     if(W&&W.c==='pp'&&P.alt)K.rl.v+=95*g;else K.rk.v+=(h>.9?115:120)*g;K.ra.v+=5.2*g*(h>.9?.8:1);K.zug=0;K.sr=(K.sr||0);K.rs=(K.rs||{x:0,v:0});K.rs.v+=1.5*g*h;}
   K.mu=P.muzzle;K.rc=P.recoil;fed37(K.rk,0,24,.72,dt);fed37(K.rl,0,24,.72,dt);fed37(K.ra,0,20,.75,dt);if(K.rs)fed37(K.rs,0,18,.7,dt);if(K.zug!==undefined)K.zug=Math.min(1,K.zug+df*.05);
   // ---- Drehung (echte Drehung statt Spiegelung): offen zur Kamera
-  let yg;if(rs||site){yg=psi;K.yaw=psi;K.yv=0;}else{const lang=W&&W.c==='l',of=S.of*(P.face<0&&lang&&K.az>.3?.45:1)+(src==='dash'?-.1:0);yg=P.face<0?-(Math.PI-of):-of;if(K.yaw===null||K.yaw<-Math.PI-.4||K.yaw>.6||df>12){K.yaw=yg;K.yv=0;}const f={x:K.yaw,v:K.yv||0};fed37(f,yg,24,.86,dt);K.yaw=kl37(f.x,-Math.PI-.25,.25);K.yv=f.v;}
+  let yg;if(rs||site){yg=psi;K.yaw=psi;K.yv=0;}else{const lang=W&&W.c==='l',of=S.of*(P.face<0&&lang&&K.az>.3?.45:1)+(src==='dash'?-.1:0);yg=P.face<0?-(Math.PI-of):-of;if(sg&&sg.t>14)yg=P.face<0?-(Math.PI-1.28):-1.28;if(K.yaw===null||K.yaw<-Math.PI-.4||K.yaw>.6||df>12){K.yaw=yg;K.yv=0;}const f={x:K.yaw,v:K.yv||0};fed37(f,yg,sg?8:24,.86,dt);K.yaw=kl37(f.x,-Math.PI-.25,.25);K.yv=f.v;}
   // Ziel-Richtung in Figur-Koordinaten
-  const ct=Math.cos(K.th),wx=cs*ct,wy=-Math.sin(K.th),wz=-sn*ct,yc=Math.cos(K.yaw),ys=Math.sin(K.yaw),ox=(rs||site)&&W&&W.c==='l'?.42*K.az:0;K.ziel=K.ziel||new T3.Vector3();K.ziel.set(wx*yc-wz*ys,wy,wx*ys+wz*yc).normalize();
+  const ct=Math.cos(K.th),wx=sg?.20*(P.face||1):cs*ct,wy=sg?.05:-Math.sin(K.th),wz=sg?.98:-sn*ct,yc=Math.cos(K.yaw),ys=Math.sin(K.yaw),ox=(rs||site)&&W&&W.c==='l'?.42*K.az:0;K.ziel=K.ziel||new T3.Vector3();K.ziel.set(wx*yc-wz*ys,wy,wx*ys+wz*yc).normalize();
   if(ox){dreh37(F,-ox);}
   // Oberkörper zum Ziel
   if(K.az>0&&W){const w=ss37(K.az),az=Math.atan2(K.ziel.z,K.ziel.x),el=Math.asin(kl37(K.ziel.y,-1,1)),off=W.c==='l'?.50:W.c==='z'?(K.zs>0?-.75:.75):W.c==='s'?.25:.06,rest=-(az+off)+(ox?ox:0);// + = nach links drehen
@@ -170,10 +172,10 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   if(!rs&&!site&&P.onG&&typeof terr!=='undefined'&&terr){for(const f of[15,18]){const fx=P.x+(F[f]*yc+F[f+2]*ys)*lg,d=(P.y-groundAt(fx))/lg;F[f+1]+=kl37(d,-.22,.22);}}
   if(P.onG||src==='dash'){let mi=Math.min(F[16],F[19]);if(mi<-.02&&(rs||site)){F[16]-=mi;F[19]-=mi;F[1]-=mi;}}
   // ---- Blick
-  const X=K.X||(K.X={hands:{R:K.hR,L:K.hL},look:[0,0],lw:0,res:(h,s,D)=>arme37(o,K,h,s,D),g:.42});const la=Math.atan2(K.ziel.z,K.ziel.x);X.look[0]=kl37(la,-1.1,1.1);X.look[1]=kl37(Math.asin(kl37(K.ziel.y,-1,1))*.7,-.5,.7);X.lw=src==='alt'||(K.sl>0&&S.sp)||src==='dash'?0:Math.max(.35*(site?.3:1),ss37(K.az)*.9)*(1-kl37(Math.abs(K.hv.x)*2,0,.8));
+  const X=K.X||(K.X={hands:{R:K.hR,L:K.hL},look:[0,0],lw:0,res:(h,s,D)=>arme37(o,K,h,s,D),g:.42});const la=Math.atan2(K.ziel.z,K.ziel.x);X.look[0]=kl37(la,-1.1,1.1);X.look[1]=kl37(Math.asin(kl37(K.ziel.y,-1,1))*.7,-.5,.7);X.lw=src==='sieg'?.55:src==='alt'||(K.sl>0&&S.sp)||src==='dash'?0:Math.max(.35*(site?.3:1),ss37(K.az)*.9)*(1-kl37(Math.abs(K.hv.x)*2,0,.8));
   const hw=W&&!frei?1:0;K.hR.w=hw?.01:0;K.hL.w=hw?.01:0;K.hR.T.set(0,0,0);if(!hw){K.hR.g=undefined;K.hL.g=undefined;}X.hands.R=hw?K.hR:null;X.hands.L=hw?K.hL:null;X.g=src==='lauf'?.62:src==='luft'?.35:.40;
   if(src==='alt'){X.g=undefined;if(o.c32){const g=o.c32;X.g=undefined;}}
-  r35Pose(o,F,X);if(src==='alt')haende37(o);schwung37(o,K,dt,K.yaw);
+  r35Pose(o,F,X);if(src==='alt')haende37(o);else if(src==='sieg'){r35Hand(o,1,W?.9:K.gR,.5);r35Hand(o,-1,K.gL,.5);}schwung37(o,K,dt,K.yaw);
   K.f=G3.frame;K.on=true;}
 // Haare und Stoff (Zusatzknochen 15/16): Pendel an Kopf und Rumpf – Schwerkraft, Beschleunigung und Fahrtwind
 const _h37=T3?{p:new T3.Vector3(),v:new T3.Vector3(),a:new T3.Vector3(),g:new T3.Vector3(),q:new T3.Quaternion(),w:new T3.Quaternion(),e:new T3.Euler()}:null;

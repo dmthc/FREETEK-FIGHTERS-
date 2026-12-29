@@ -16,7 +16,7 @@ const { chromium } = require('playwright');const fs=require('fs');const {execFil
       if(art==='sturm'){if(e){const dx=e.x-P.x,dz=(e.rz||0)-RS.hz;hold('d',dx>30);hold('a',dx<-30);hold('s',dz>14);hold('w',dz<-14);if(n%9===0&&bd<100)dn('e');if(n%9===4)up('e');}}
       else if(art==='site'){hold('d',n%160<70);hold('s',n%160>=50&&n%160<100);hold('a',n%160>=100&&n%160<130);}
       else if(art==='boss'){hold('j',n%120<80);hold('d',n%200<40);hold('a',n%200>=100&&n%200<140);if(n%90===60){dn(' ');}if(n%90===64)up(' ');}
-      __go(1);if(q<m-1)__still();}render();return[n,ev?ev.type+':'+(ev.ph||''):'',P.mv?P.mv.k:'',boss&&boss.on?'boss '+boss.st:''].join(' ');};},[H,L,ART]);
+      __go(1);if(q<m-1)__still();}render();syncPad();return[n,ev?ev.type+':'+(ev.ph||''):'',P.mv?P.mv.k:'',boss&&boss.on?'boss '+boss.st:''].join(' ');};},[H,L,ART]);
   if(E.VOR)await page.evaluate(E.VOR);
   for(let i=0;i<+N;i++){const s=await page.evaluate(([m,a])=>window.lauf(m,a),[dt,ART]);await shot(i,s);if(Date.now()-T0>112000){console.log('Zeit um',i);break;}}}
  await b.close();fs.writeFileSync(out+'.json',JSON.stringify(F));execFileSync('../bl/venv/bin/python',['-c',`
