@@ -11,9 +11,10 @@ const { chromium } = require('playwright');const fs=require('fs');const {execFil
    window.__go=n=>{for(let i=0;i<n;i++){P.hp=Math.max(P.hp,P.maxHp*.6);step();}};__go(20);
    if(art==='sturm'){enemies=[];P.x=rigs[0].x-20;let g=0;while(!(rsAct()&&ev.ph==='fight')&&g++<900){__go(1);if(g%80===0)render();}}
    if(art==='boss'){enemies=[];P.x=LV_LEN-300;for(let i=0;i<400&&!(boss&&boss.on);i++){__go(1);enemies=enemies.filter(e=>false);}}
-   if(art==='site'){try{site22Go?0:0;}catch(e){}}
+   if(art==='site'){tsStart(+l-1);__go(40);site22Go(ev,true);__go(30);}
    let n=0;window.lauf=(m,art)=>{for(let q=0;q<m;q++,n++){let e=null,bd=1e9;for(const o of enemies)if(!o.dead&&!o.gone&&!o.roof){const d=Math.hypot(o.x-P.x,art==='sturm'?((o.rz||0)-RS.hz):0);if(d<bd){bd=d;e=o;}}
       if(art==='sturm'){if(e){const dx=e.x-P.x,dz=(e.rz||0)-RS.hz;hold('d',dx>30);hold('a',dx<-30);hold('s',dz>14);hold('w',dz<-14);if(n%9===0&&bd<100)dn('e');if(n%9===4)up('e');}}
+      else if(art==='site'){hold('d',n%160<70);hold('s',n%160>=50&&n%160<100);hold('a',n%160>=100&&n%160<130);}
       else if(art==='boss'){hold('j',n%120<80);hold('d',n%200<40);hold('a',n%200>=100&&n%200<140);if(n%90===60){dn(' ');}if(n%90===64)up(' ');}
       __go(1);}for(let i=0;i<2;i++)render();return[n,ev?ev.type+':'+(ev.ph||''):'',P.mv?P.mv.k:'',boss&&boss.on?'boss '+boss.st:''].join(' ');};},[H,L,ART]);
   if(E.VOR)await page.evaluate(E.VOR);

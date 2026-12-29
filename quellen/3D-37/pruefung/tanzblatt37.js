@@ -1,0 +1,14 @@
+// Tanzstile auf der echten Raver-Figur ansehen: node tanzblatt37.js aus.png <m|w> stil:n … (ein Bild je Achtel-Schritt)
+// abgeleitet von clip37.js: node clip37.js aus.png <figur> clip:t0:t1:n[:yaw] ...   (Seitenansicht, Blick nach rechts = Ziel)
+const { chromium } = require('playwright');const fs=require('fs');
+(async()=>{const [,,out,fig,...L]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await(await b.newContext({viewport:{width:844,height:390}})).newPage();page.on('pageerror',e=>console.log('ERR',e.message));
+ await page.addInitScript(()=>{window.OHNE_VORBAU=1;window.PRUEF36=1;localStorage.setItem('tdf3d_q','niedrig');});
+ await page.goto('file://'+process.cwd()+'/new32.html');await page.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&!(C32N.rest>0),null,{timeout:90000});
+ const r=await page.evaluate(([fig,L])=>{window.requestAnimationFrame=()=>0;const S=new T3.Scene();S.background=new T3.Color(0x59606e);S.add(new T3.AmbientLight(0xffffff,1.0));const d=new T3.DirectionalLight(0xffffff,1.4);d.position.set(1,2,3);S.add(d);
+  const g=new T3.GridHelper(400,40,0x222222,0x3c424e);S.add(g);const cam=new T3.PerspectiveCamera(24,1,1,2000);cam.position.set(20,62,330);cam.lookAt(0,44,0);const R=G3.R,w=132,h=150,rt=new T3.WebGLRenderTarget(w*2,h*2);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const N=16;const A=document.createElement('canvas');A.width=w*N;A.height=h*L.length;const c=A.getContext('2d');c.font='bold 11px sans-serif';const B=document.createElement('canvas');B.width=w*2;B.height=h*2;const bc=B.getContext('2d');
+  const o=fig3New(tekDes(fig==='w'?1:0),undefined,{lod:1});c32Rave(o,c32Crowd(o.c32.n,fig==='w'?5:9));o.grp.traverse(q=>{if(q.isMesh||q.isSkinnedMesh)q.frustumCulled=false;});S.add(o.grp);let bp=0;const ent={};takt37=()=>bp;hitstop=0;
+  L.forEach((q,row)=>{const st=+q;for(let i=0;i<N;i++){bp=100+i/4;T=1000+row*1000+i*8;G3.frame++;o.grp.position.set(0,0,0);o.grp.rotation.set(0,-Math.PI/2+.55,0);o.grp.scale.set(1,1,1);o.grp.visible=true;npc37(o,ent,{art:'tanz',stil:st,ph:0,amp:1,becher:st===7});
+    R.setPixelRatio(1);R.setRenderTarget(rt);R.clear();R.render(S,cam);const px=new Uint8Array(w*h*16);R.readRenderTargetPixels(rt,0,0,w*2,h*2,px);R.setRenderTarget(null);const I=bc.createImageData(w*2,h*2);for(let y=0;y<h*2;y++)I.data.set(px.subarray((h*2-1-y)*w*8,(h*2-y)*w*8),y*w*8);for(let k=3;k<I.data.length;k+=4)I.data[k]=255;bc.putImageData(I,0,0);c.drawImage(B,i*w,row*h,w,h);c.fillStyle='#ff0';c.fillText((i?'':'Stil '+st+' ')+(i/4).toFixed(2),i*w+3,row*h+12);}});
+  return A.toDataURL('image/png');},[fig,L]);
+ fs.writeFileSync(out,Buffer.from(r.split(',')[1],'base64'));await b.close();console.log('ok',out);})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,500));process.exit(1);});
