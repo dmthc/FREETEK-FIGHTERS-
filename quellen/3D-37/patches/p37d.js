@@ -56,7 +56,7 @@ function npc37(o,ent,q){if(!o||!o.c32||o.c32.rigid)return null;const K=zu37(o,en
   else if(q.handy){K.nR={w:.95,T:[17,D.sy+6,3],D:[.1,.92,-.35],N:[-1,.1,0],p:[.1,-1,.6],g:.55,th:.7};K.nL={w:.9,T:[16,D.sy+3,-1],D:[.1,.75,.6],N:[-1,.1,0],p:[.1,-1,-.6],g:.4,th:.6};}
   if(q.zR)K.nR=q.zR;if(q.zL)K.nL=q.zL;X.hands.R=K.nR?K.hR:null;X.hands.L=K.nL?K.hL:null;K.hR.w=K.hL.w=.01;K.hR.T.set(0,0,0);K.hL.T.set(0,0,0);
   if(q.blick){const y=o.grp.rotation.y,dx=q.blick[0]-o.grp.position.x,dz=q.blick[2]-o.grp.position.z,dy=q.blick[1]-(o.grp.position.y+76),lx=dx*Math.cos(y)-dz*Math.sin(y),lz=dx*Math.sin(y)+dz*Math.cos(y),an=Math.atan2(lz,lx);X.lw=(Math.abs(an)<1.9?.85:0)*(q.bw===undefined?1:q.bw);X.look[0]=kl37(an,-1.15,1.15);X.look[1]=kl37(Math.atan2(dy,Math.hypot(dx,dz)),-.4,.5);}else X.lw=0;
-  const h2=o.bones[2].scale.x,d0=K37.drin;K37.drin=true;try{r35Pose(o,F,X);if(!K.nR)r35Hand(o,1,K.gR,.5);if(!K.nL)r35Hand(o,-1,K.gL,.5);}finally{K37.drin=d0;}o.bones[2].scale.setScalar(h2);schwung37(o,K,dt,q.yaw===undefined?o.grp.rotation.y:q.yaw);
+  const h2=o.bones[2].scale.x,d0=K37.drin;K37.drin=true;X.gR=K.nR?undefined:K.gR;X.gL=K.nL?undefined:K.gL;try{pose37(o,F,X);}finally{K37.drin=d0;}o.bones[2].scale.setScalar(h2);schwung37(o,K,dt,q.yaw===undefined?o.grp.rotation.y:q.yaw);
   if(q.ding!==undefined){if(!q.ding)fig3HideItems(o);else{const it=fig3Item(o,'n37',q.ding,'hdF',q.ding==='becher37'||q.ding==='flasche37'?(K.tr||0)*1.0:0);if(it&&o.items.n37k!==undefined);}}
   K.f=G3.frame;K.on=false;return K;}
 // ---------- Die Menge ----------

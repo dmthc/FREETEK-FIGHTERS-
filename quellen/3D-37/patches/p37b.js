@@ -73,7 +73,7 @@ function arme37(o,K,hd,s,D){const b=o.bones,H=b[1].position,q=b[1].quaternion,W=
   if(W.c==='z'){// Zwille: vordere Hand hält die Gabel, hintere zieht das Band bis zur Wange
     const vorn=K.zs||-1,w=K.az;hd.w=hd.wT=w;if(w<=0){hd.g=s===vorn?.85:.5;return;}const zug=K.zug===undefined?1:K.zug,S=vorn>0?_k.SR:_k.SL;
     if(s===vorn){hd.D.copy(A);hd.N.copy(Z).multiplyScalar(-s);hd.T.copy(S).addScaledVector(A,L*.93-4).addScaledVector(U,1.5);hd.g=.86;hd.th=.5;hd.pole.copy(U).multiplyScalar(-1).addScaledVector(Z,s*.4);}
-    else{const M=_k.O.copy(b[2].position).addScaledVector(_k.Y,5.2).addScaledVector(A,3.5+(1-zug)*9).addScaledVector(Z,s*2.2);hd.D.copy(A).multiplyScalar(.95).addScaledVector(Z,-s*.3).normalize();hd.N.copy(Z).multiplyScalar(-s);hd.N.addScaledVector(hd.D,-hd.N.dot(hd.D)).normalize();hd.T.copy(M).addScaledVector(hd.D,-3.4);hd.g=.8;hd.th=.8;hd.pole.copy(A).multiplyScalar(-1).addScaledVector(U,.15).addScaledVector(Z,s*.5);}
+    else{const M=_k.O.copy(b[2].position).addScaledVector(_k.Y,1.4).addScaledVector(A,2.2+(1-zug)*9).addScaledVector(Z,s*4.2);hd.D.copy(A).multiplyScalar(.95).addScaledVector(Z,-s*.3).normalize();hd.N.copy(Z).multiplyScalar(-s);hd.N.addScaledVector(hd.D,-hd.N.dot(hd.D)).normalize();hd.T.copy(M).addScaledVector(hd.D,-3.4);hd.g=.8;hd.th=.8;hd.pole.copy(A).multiplyScalar(-1).addScaledVector(U,-.2).addScaledVector(Z,s*.9);}
     return;}
   // lange Waffen: beide Hände folgen der Waffe
   const G=K.gW,Zg=_k.Z.crossVectors(G.A,G.U);hd.w=hd.wT=K.gh===undefined?1:K.gh;if(s>0){const n=.30;hd.D.copy(G.A).multiplyScalar(Math.cos(n)).addScaledVector(G.U,-Math.sin(n));hd.N.copy(Zg).multiplyScalar(-1);
@@ -175,7 +175,7 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   const X=K.X||(K.X={hands:{R:K.hR,L:K.hL},look:[0,0],lw:0,res:(h,s,D)=>arme37(o,K,h,s,D),g:.42});const la=Math.atan2(K.ziel.z,K.ziel.x);X.look[0]=kl37(la,-1.1,1.1);X.look[1]=kl37(Math.asin(kl37(K.ziel.y,-1,1))*.7,-.5,.7);X.lw=src==='sieg'?.55:src==='alt'||(K.sl>0&&S.sp)||src==='dash'?0:Math.max(.35*(site?.3:1),ss37(K.az)*.9)*(1-kl37(Math.abs(K.hv.x)*2,0,.8));
   const hw=W&&!frei?1:0;K.hR.w=hw?.01:0;K.hL.w=hw?.01:0;K.hR.T.set(0,0,0);if(!hw){K.hR.g=undefined;K.hL.g=undefined;}X.hands.R=hw?K.hR:null;X.hands.L=hw?K.hL:null;X.g=src==='lauf'?.62:src==='luft'?.35:.40;
   if(src==='alt'){X.g=undefined;if(o.c32){const g=o.c32;X.g=undefined;}}
-  r35Pose(o,F,X);if(src==='alt')haende37(o);else if(src==='sieg'){r35Hand(o,1,W?.9:K.gR,.5);r35Hand(o,-1,K.gL,.5);}schwung37(o,K,dt,K.yaw);
+  X.gR=X.gL=undefined;if(src==='alt')griff37(o,X);else if(src==='sieg'){X.gR=W?.9:K.gR;X.gL=K.gL;}pose37(o,F,X);schwung37(o,K,dt,K.yaw);
   K.f=G3.frame;K.on=true;}
 // Haare und Stoff (Zusatzknochen 15/16): Pendel an Kopf und Rumpf – Schwerkraft, Beschleunigung und Fahrtwind
 const _h37=T3?{p:new T3.Vector3(),v:new T3.Vector3(),a:new T3.Vector3(),g:new T3.Vector3(),q:new T3.Quaternion(),w:new T3.Quaternion(),e:new T3.Euler()}:null;
@@ -185,8 +185,11 @@ function pendel37(o,K,Z,bi,zi,piv,w,z,mx,wind,dt,gk){const b=o.bones,B=b[bi],h=_
     const n=Math.max(1,Math.ceil(dt*90)),d=dt/n;for(let i=0;i<n;i++){Z.vx+=(-w*w*(Z.x-tx)-2*z*w*Z.vx)*d;Z.x+=Z.vx*d;Z.vz+=(-w*w*(Z.z-tz)-2*z*w*Z.vz)*d;Z.z+=Z.vz*d;}Z.x=kl37(Z.x,-mx*1.3,mx*1.3);Z.z=kl37(Z.z,-mx*1.3,mx*1.3);}
   h.e.set(-Z.z,0,Z.x);h.q.setFromEuler(h.e);b[zi].quaternion.copy(B.quaternion).multiply(h.q);h.p.set(piv[0],piv[1],0);h.v.copy(h.p).applyQuaternion(h.q);h.p.sub(h.v).applyQuaternion(B.quaternion);b[zi].position.copy(B.position).add(h.p);b[zi].scale.copy(B.scale);}
 function schwung37(o,K,dt,yaw){const Z=K.ph1||(K.ph1={h:{},c:{}});Z.h.yw=Z.c.yw=yaw;pendel37(o,K,Z.h,2,15,o.piv.hair||[0,8],13,.32,.62,.45,dt,.85);pendel37(o,K,Z.c,1,16,o.piv.cloth||[0,2],15,.42,.42,.50,dt,.60);}
-// Hände wie in der alten Pose (Griff um Gegenstände)
-function haende37(o){const b=o.bones;let r=.34,l=.34;for(const s in o.items){const it=o.items[s];if(!it.visible)continue;if(it.parent===b[11])r=.88;else if(it.parent===b[14])l=.88;}r35Hand(o,1,r,r>.5?.5:.3);r35Hand(o,-1,l,l>.5?.5:.3);}
+// Griff im laufenden Spiel: Finger schließen sich wirklich um Waffe, Schlagstock und Becher, Faust im Nahkampf, offene Hand beim Jubeln
+const GRF37={an:0};function pose37(o,F,X){const a=GRF37.an;GRF37.an=1;try{r35Pose(o,F,X);}finally{GRF37.an=a;}}
+{const _rh=r35Hand;r35Hand=function(o,s,g){const c=o.c32;if(!GRF37.an||!c||!c.G.f36)return _rh.apply(this,arguments);const f=c.frei36;c.frei36=g===undefined?.30:Math.max(.01,Math.min(1,g));try{return _rh.apply(this,arguments);}finally{c.frei36=f;}};}
+// Gegenstand in der Hand: Faust darum, sonst locker
+function griff37(o,X){const b=o.bones;let r=.34,l=.34;for(const s in o.items){const it=o.items[s];if(!it.visible)continue;if(it.parent===b[11])r=.88;else if(it.parent===b[14])l=.88;}X.gR=r;X.gL=l;}
 // ---------- Nahkampf: Aufnahme statt Schlüsselposen, wo es eine gibt (Teil 4 füllt MV37) ----------
 const MV37={b1:{n:'box',K:[[0,1.01],[4,1.20],[7,1.35],[10,1.44],[20,1.86]]},b2:{n:'boxB',K:[[0,.30],[4,.44],[9,.70],[13,.84],[24,1.30]]},
   k1:{n:'kikF',K:[[0,.14],[3,.29],[6,.40],[9,.46],[12,.54],[18,.70]]},k2:{n:'kikR',K:[[0,.28],[5,.54],[9,.70],[12,.76],[22,1.13]],yaw:t=>.87*ss37((t-1)/7)*(1-ss37((t-13)/8))},
@@ -197,7 +200,7 @@ function schlag37(o,K,mv){const D=r35Dim(o),F=K.F,tt=T+(hitstop>0?0:G3.sub||0);l
     m35Cat(m35Load()[m.n],c,F);m35Norm(F);if(m.mir)m35Mir(F);if(m.f)m.f(F,t,mv,K);}else lies37(o,F);
   if(K.src!==id){if(K.src)ueb37(K,F,.085);else K.off=null;K.src=id;}ausk37(K,F,dt);m35Norm(F);K.D.set(F);
   K.az=Math.max(0,K.az-df*.3);K.gh=Math.max(0,(K.gh||0)-df*.25);fed37(K.le,0,17,.8,dt);fed37(K.sq,0,19,.62,dt);fed37(K.hv,0,15,.42,dt);fed37(K.hr,0,14,.45,dt);fed37(K.hd,0,16,.42,dt);fed37(K.rk,0,24,.72,dt);K.lv=P.onG?1:0;K.vp=P.vy;K.vf=0;K.u=0;K.dn=0;
-  const X=K.Xm||(K.Xm={g:.9});r35Pose(o,F,X);haende37(o);if(m){r35Hand(o,1,.95,.8);r35Hand(o,-1,.95,.8);}
+  const X=K.Xm||(K.Xm={g:.9});if(m)X.gR=X.gL=.96;else griff37(o,X);pose37(o,F,X);
   if(!rsAct()){const S=ST37[hero]||ST37.dimitri,yg=P.face<0?-(Math.PI-S.of):-S.of;if(K.yaw===null)K.yaw=yg;const f={x:K.yaw,v:K.yv||0};fed37(f,yg,24,.86,dt);K.yaw=f.x;K.yv=f.v;}else K.yaw=RS.yaw;schwung37(o,K,dt,K.yaw+(o._mvYaw||0));
   K.f=G3.frame;K.on=true;}
 {const _mp=mvPose3;mvPose3=function(o,k,tt,onG,key){const r=_mp.apply(this,arguments),K=o.k37;if(K&&K.on&&K.f===G3.frame&&MV37[k]){o.grp.rotation.y-=o._mvYaw*(o.face<0?-1:1);o._mvYaw=0;if(MV37[k].yaw){const y=MV37[k].yaw(tt);o.grp.rotation.y+=y;}}return r;};}

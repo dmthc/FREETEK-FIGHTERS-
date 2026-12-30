@@ -16,7 +16,7 @@ function armB37(o,K,hd,s,D){const b=o.bones,z=s>0?K.zR:K.zL;
   if(K.sch&&s<0){_k.A.set(1,0,0).applyQuaternion(K.sQ);_k.U.set(0,1,0).applyQuaternion(K.sQ);_k.Z.set(0,0,1).applyQuaternion(K.sQ);hd.D.copy(_k.Z).addScaledVector(_k.U,.22).normalize();hd.N.copy(_k.A);hd.T.copy(K.sO).addScaledVector(_k.A,-3.2).addScaledVector(_k.U,1).addScaledVector(hd.D,-3.4);hd.w=hd.wT=1;hd.g=.92;hd.th=.7;hd.pole.copy(_k.Y).multiplyScalar(-.8).addScaledVector(_k.Z,-.6);return;}
   if(z&&z.w>0){brust37(o,hd,z);return;}
   if(K.W&&(K.W.c==='l'||K.W.c==='p'&&K.az>0)){arme37(o,K,hd,s,D);return;}
-  hd.w=0;hd.g=z&&z.g!==undefined?z.g:K.W&&s>0?.85:.35;hd.th=.4;}
+  hd.w=0;hd.g=z&&z.g!==undefined?z.g:K.W&&s>0?.85:K.gX===undefined?.35:K.gX;hd.th=.4;}
 // Schild liegt in der linken Hand, Ausrichtung nach dem Körper
 {const _fi=fig3Item;fig3Item=function(o,slot,k,bone,ang,dx,dy){const K=o&&o.k37,an=K&&K.on&&K.bul&&K.f===G3.frame&&o.c32;if(!an)return _fi.apply(this,arguments);
   if(slot==='sh'){bone='hdB';const it0=o.items.sh,B=o.bones[14];if(it0&&it0.parent!==B)B.add(it0);const it=_fi.call(this,o,slot,k,bone,ang,dx,dy);if(it&&K.sch&&K.sQ){const B=o.bones[14];_k.q.copy(B.quaternion).invert();it.quaternion.copy(_k.q).multiply(K.sQ);it.position.copy(K.sO).sub(B.position).applyQuaternion(_k.q);}return it;}
@@ -102,7 +102,7 @@ function bulle37(o,K,C,pp,gnd,aim,opt){const e=C.e,D=r35Dim(o),lg=D.leg,rs=!!e.r
   // ---- Blick zum Helden
   const X=K.Xb||(K.Xb={hands:{R:K.hR,L:K.hL},look:[0,0],lw:0,res:(h,s,D)=>armB37(o,K,h,s,D)});const la=Math.atan2(K.blk.z,K.blk.x);X.look[0]=kl37(la,-1.1,1.1);X.look[1]=kl37(Math.asin(kl37(K.blk.y,-1,1))*.8,-.5,.6);X.lw=(src==='lauf'||src==='steh'||src==='hieb'||src==='wurf'?.8:src==='droh'?.45:0)*(1-kl37(Math.abs(K.hv.x)*2,0,.85));
   if(e.zR37)zR=e.zR37;if(e.zL37)zL=e.zL37;K.zR=zR;K.zL=zL;X.g=K.gH!==undefined?K.gH:big?.72:.38;K.gH=undefined;const frei=src==='alt';X.hands.R=frei?null:K.hR;X.hands.L=frei?null:K.hL;K.hR.w=K.hL.w=.01;K.hR.T.set(0,0,0);
-  const h2=o.bones[2].scale.x;r35Pose(o,F,X);o.bones[2].scale.setScalar(h2);if(src==='alt')haende37(o);schwung37(o,K,dt,K.yaw);
+  K.gX=X.g;X.gR=X.gL=undefined;if(frei)griff37(o,X);const h2=o.bones[2].scale.x;pose37(o,F,X);o.bones[2].scale.setScalar(h2);schwung37(o,K,dt,K.yaw);
   K.ja=K.ja||new Float32Array(45);K.jb=K.jb||new Float32Array(45);if(T!==K.jT){const q=K.ja;K.ja=K.jb;K.jb=q;K.jN=T-(K.jT===undefined?T-1:K.jT);K.jT=T;}gel37(o,K.jb);K.gx=e.x;K.gy=rs?GROUND-e.y:GROUND-e.y;K.gz=rs?(e.rz||0):z37(e);K.gw=K.yaw;K.jg=K.jg||[0,0,0,0];
   K.f=G3.frame;K.on=true;}
 function z37(e){return e.z37!==undefined?e.z37:((e.id||0)%5-2)*6;}
@@ -154,7 +154,7 @@ function tot37(o,K,e,dt,kopf){let R=K.rd;if(!R||R.e!==e){R=K.rd=rd37(o,K,e);R.e=
   const b=o.bones,h2=b[2].scale.x,h15=b[15].scale.x;
   if(!R.b){R.ak=Math.min(R.ak+dt,.1);const h=1/120;let n=0;while(R.ak>=h&&n<12){rdSchritt37(R,h);R.ak-=h;R.t+=h;n++;}
     if(n){let v=0;for(let i=0;i<45;i++)v=Math.max(v,Math.abs(R.p[i]-R.q[i]));R.ruh=v*120<9?R.ruh+n*h:0;}
-    if(!K.Fz)K.Fz=new Float32Array(59);rdHaltung37(o,K,R);m35Norm(K.F);const X=K.Xt||(K.Xt={g:.32});r35Pose(o,K.F,X);
+    if(!K.Fz)K.Fz=new Float32Array(59);rdHaltung37(o,K,R);m35Norm(K.F);const X=K.Xt||(K.Xt={g:.24});pose37(o,K.F,X);
     // Füße hängen locker am Unterschenkel, Zehen zeigen weg vom Schienbein
     for(const i of[5,8]){_k.r.setFromAxisAngle(_k.Q,-.30);b[i].quaternion.copy(b[i-1].quaternion).multiply(_k.r);const f=_k.a.set(8,0,0).applyQuaternion(b[i].quaternion).add(b[i].position),gy=-R.oy+1.2;if(f.y<gy){_k.r.setFromAxisAngle(_k.Q,-.30+Math.min(1.1,(gy-f.y)/8));b[i].quaternion.copy(b[i-1].quaternion).multiply(_k.r);}}
     schwung37(o,K,dt,R.yaw);

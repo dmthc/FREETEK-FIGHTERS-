@@ -64,7 +64,7 @@ function r35Pose(o,F,X){const D=r35Dim(o),P=o.P,b=o.bones,R=_r,G=o.c32.G.loc,lg=
     // Verdrehung über Ober- und Unterarm verteilen
     R.a.copy(b[i+1].position).sub(S).normalize();R.r.setFromUnitVectors(R.x.set(0,-1,0).applyQuaternion(R.qc),R.a).multiply(R.qc);R.s.copy(R.r).invert().multiply(b[i].quaternion);b[s>0?38:39].quaternion.setFromAxisAngle(R.Y,-r35Tw(R.s)*.6);
     R.s.copy(b[i+1].quaternion).invert().multiply(b[i+2].quaternion);b[s>0?36:37].quaternion.setFromAxisAngle(R.Y,r35Tw(R.s)*.6);
-    r35Hand(o,s,hd&&hd.g!==undefined?hd.g:X.g===undefined?.30:X.g,hd&&hd.th,hd&&hd.gw);}
+    const gS=s>0?X.gR:X.gL;r35Hand(o,s,hd&&hd.g!==undefined?hd.g:gS!==undefined?gS:X.g===undefined?.30:X.g,hd&&hd.th,hd&&hd.gw);}
   if(X.eyes)o.c32.look=X.eyes;}
 let _r35h=null;
 // Finger: g 0 gestreckt … 1 Faust; th = Daumen (−1 abgespreizt/hoch … 1 eingeschlagen); weiche Übergänge
