@@ -186,7 +186,7 @@ g3BuildWorld=function(){const C=LV,key=C.k+'|'+(LV_LEN|0)+'|'+G3.q+'|'+lvl;if(g3
   const LL=LV_LEN+2600,luft=[];{const r=rigRng(lvl*7+5);for(let x=-900;x<LV_LEN+1300;x+=1100+r()*700)luft.push([x,x+300+r()*220]);}// Lichtungen: Blick auf Himmel und Kulisse
   // Waldreihen mit Lichtungen: an den Rändern niedriger, in der Lichtung nur Gebüsch
   const reihe=(z0,z1,d,h0,h1,weit)=>{const B=[];let a=-1500;const L2=luft.map(q=>[q[0]-weit*.5,q[1]+weit*.5]);for(const[l0,l1]of[...L2,[LL-900,LL]]){if(l0>a)B.push([a,l0,z0,z1,Math.max(1,Math.round((l0-a)/d)),h0,h1]);if(l1<LL)B.push([l0-30,l1+30,z0,z1,Math.max(2,Math.round((l1-l0)/110)),h0*.30,h1*.40]);a=l1;}return B;};
-  W3.add(wald37([...reihe(-640,-545,74,235,360,0),...reihe(-820,-660,60,270,390,60),...reihe(-1120,-840,58,290,440,150)],lvl*3+7,A.b[0],A.b[1]));
+  W3.add(wald37([...reihe(-640,-545,74,235,360,0),...reihe(-820,-660,60,270,390,60),...reihe(-1120,-840,58,290,440,150),...reihe(-1290,-1150,40,95,210,20)],lvl*3+7,A.b[0],A.b[1]));
   // Boden hinten flach, vorne die Spielspur
   const gt=T36.erde37().c;const back=g3World.back=new T3.Mesh(new T3.PlaneGeometry(LV_LEN+6000,430,1,1),boden37(0xdcd4d8,{}));back.rotation.x=-Math.PI/2;back.position.set(LV_LEN/2,0,-82-215);{const u=back.geometry.attributes.uv,p=back.geometry.attributes.position;for(let i=0;i<u.count;i++){const x=p.getX(i)+LV_LEN/2,z=-p.getY(i)-297;u.setXY(i,x/300,-z/300);}}back.receiveShadow=true;W3.add(back);
   g3BuildLane(W3);

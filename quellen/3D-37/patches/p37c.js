@@ -196,7 +196,7 @@ function fallen37(){const n=B37.falt;if(!n.length)return;const tt=T+(hitstop>0?0
   return r;};}
 // ---------- Helden: Treffer als kurzes Aufleuchten, Unverwundbarkeit als weicher Schimmer statt Blinken ----------
 {const _gp=g3Player;g3Player=function(){const i0=P.inv,bl=i0>0&&P.hurtT<=0;if(bl)P.inv=Math.floor(i0/6)*6+3;let r;try{r=_gp.apply(this,arguments);}finally{P.inv=i0;}
-  const o=g3E.map.get(P);if(!o||!o.mat)return r;const u=o.mat.userData.u;if(P.flash>0)fig3Flash(o,Math.min(.17,.05*P.flash),[1,.66,.58]);
+  const o=g3E.map.get(P);if(!o||!o.mat)return r;const u=o.mat.userData.u;if(P.flash>0)fig3Flash(o,Math.min(.40,.11*P.flash),[1,.42,.34]);
   if(bl){const k=.5+.5*Math.sin(T*.30),w=Math.min(1,i0/20);if(!(P.gasT>0||P.tripT>0))fig3Tint(o,(.10+.16*k)*w,[1.15,1.25,1.6]);if(u.uRimB)u.uRimB.value*=1+(.25+.75*k)*w;}
   return r;};}
 // Farbsäume nur noch angedeutet (Bass-Drop, Zeitlupe); bei Lachgas und Trip bleiben sie sichtbar
