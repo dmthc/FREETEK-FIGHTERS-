@@ -77,7 +77,7 @@ class Akt35{constructor(h){this.h=h;this.o=null;this.x=0;this.z=0;this.y=0;this.
       const u=this.offT/this.offD,k=1-s35Ez(u),kR=1-s35Ez(u/.55),kL=this.path?kR:1-s35Ez((u-.45)/.55),O=this.off,dR=Math.hypot(O[15],O[17]),dL=Math.hypot(O[18],O[20]);for(let i=0;i<59;i++){const kk=i>=15&&i<18||i===21||i===22?kR:i>=18&&i<21||i===23||i===24?kL:k;F[i]+=O[i]*kk;}
       if(!this.path){F[16]+=Math.min(.11,dR*.5)*Math.sin(Math.PI*Math.min(1,u/.55));F[19]+=Math.min(.11,dL*.5)*Math.sin(Math.PI*Math.max(0,(u-.45)/.55));}}
     if(this.stp>0&&!this.path&&!this.fuss36){const w=S35.t*9.5;F[16]+=Math.max(0,Math.sin(w))*.07*this.stp;F[19]+=Math.max(0,-Math.sin(w))*.07*this.stp;}
-    if(this.fuss36)this.fuss36(F,D,dt);this.fresh=0;this.out.set(F);m35Norm(F);
+    this.out.set(F);/* vor der Fußtechnik merken, sonst zählt ein Haltungswechsel mitten im Schritt das Anheben doppelt */if(this.fuss36)this.fuss36(F,D,dt);this.fresh=0;m35Norm(F);
     // Blick
     let X={hands:this.H,res:(h,s,Dm)=>this.res(h,s,Dm),lw:0};if(this.lk){const p=s35Pt(this.lk,this),hy=this.y+D.ank+F[1]*D.leg+D.to+D.H*.55,dx=p.x-this.x,dy=p.y-hy,dz=p.z-this.z,c=Math.cos(this.yaw),s=Math.sin(this.yaw),fx=dx*c-dz*s,rz=dx*s+dz*c;let a=Math.atan2(rz,fx),b=Math.atan2(dy,Math.hypot(fx,rz));if(Math.abs(a)>2.4)a=Math.sign(a)*.9;
         const ca=Math.max(-1.25,Math.min(1.25,a)),cb=Math.max(-.7,Math.min(.6,b));for(let i=0;i<2;i++){const T=i?cb:ca,v=this.lv,l=this.la;const w=9;v[i]+=((T-l[i])*w*w-2*w*v[i])*Math.min(dt,.033);l[i]+=v[i]*Math.min(dt,.033);}

@@ -120,14 +120,14 @@ Akt35.prototype.fuss36=function(F,D,dt){this.schwung36(F,dt);if((this.sc||1)!==1
   const T=S35.t,neu=this.fresh||this.fuT===undefined||T-this.fuT>.2||T<this.fuT;let frei=false;if(!neu&&dt>0){const v=Math.hypot(this.x-this.fuX,this.z-this.fuZ)/dt,w=Math.abs(Y-this.fuY)/dt;this.fuV=(this.fuV||0)+(Math.min(400,v)-(this.fuV||0))*Math.min(1,dt*12);this.fuW=(this.fuW||0)+(Math.min(400,w)-(this.fuW||0))*Math.min(1,dt*14);frei=this.fuW>9||(!g&&this.fuV>75);}else{this.fuV=0;this.fuW=0;}
   this.fuT=T;this.fuX=this.x;this.fuZ=this.z;this.fuY=Y;
   for(let i=0;i<2;i++){const q=Q[i],o=Q[1-i],a=15+i*3,yi=21+i*2,ki=25+i*3,fx=F[a]*L,fz=F[a+2]*L,h=F[a+1],X=this.x+fx*c+fz*s,Z=this.z-fx*s+fz*c,W=this.yaw+F[yi];
-    const v=neu||!dt?0:Math.hypot(X-q.X,Z-q.Z)/dt;q.X=X;q.Z=Z;let px=X,pz=Z,pw=W,lift=0;const hoch=h>.05||frei;
-    if(neu){q.t=-1;q.l=!hoch&&!g;q.x=X;q.z=Z;q.w=W;q.ox=q.oz=q.ow=0;}
-    else if(q.t>=0){q.t+=dt/q.d;const u=Math.min(1,q.t),e=s35Ez(u);px=q.sx+(X-q.sx)*e;pz=q.sz+(Z-q.sz)*e;pw=q.sw+s35Ang(W-q.sw)*e;lift=q.h*Math.sin(Math.PI*Math.pow(u,.85));if(u>=1){q.t=-1;q.l=1;q.x=X;q.z=Z;q.w=W;}else if(hoch){q.t=-1;q.l=0;q.ox=px-X;q.oz=pz-Z;q.ow=s35Ang(pw-W);}}
+    const v=neu||!dt?0:Math.hypot(X-q.X,Z-q.Z)/dt;q.X=X;q.Z=Z;let px=X,pz=Z,pw=W,lift=0;const hoch=h>.05||frei||(g&&this.path.back&&v>Math.max(45,this.v*1.2));/* rückwärts hebt der Fuß in der Aufnahme kaum ab: am Tempo erkennen */
+    if(neu){q.t=-1;q.oh=0;q.l=!hoch&&!g;q.x=X;q.z=Z;q.w=W;q.ox=q.oz=q.ow=0;}
+    else if(q.t>=0){q.t+=dt/q.d;const u=Math.min(1,q.t),e=s35Ez(u);px=q.sx+(X-q.sx)*e;pz=q.sz+(Z-q.sz)*e;pw=q.sw+s35Ang(W-q.sw)*e;lift=q.h*Math.sin(Math.PI*Math.pow(u,.85));if(u>=1){q.t=-1;q.l=1;q.x=X;q.z=Z;q.w=W;}else if(hoch){q.t=-1;q.l=0;q.ox=px-X;q.oz=pz-Z;q.ow=s35Ang(pw-W);q.oh=lift;}}
     else if(q.l){const ex=q.x-X,ez=q.z-Z,er=Math.hypot(ex,ez)/L,ew=s35Ang(q.w-W);
       if(er>.95){q.x=X;q.z=Z;q.w=W;}
       else if(hoch||(g&&(er>.42||Math.abs(ew)>.9))){q.l=0;q.ox=ex;q.oz=ez;q.ow=ew;px=q.x;pz=q.z;pw=q.w;}
       else{px=q.x;pz=q.z;pw=q.w;if(!g&&(er>.12||Math.abs(ew)>.42)&&(o.t<0||o.t>.62)&&(er+Math.abs(ew)*.25>=(o.l?Math.hypot(o.x-o.X,o.z-o.Z)/L*.8:0))){const k=Math.min(1,er/.5+Math.abs(ew)/2.4);q.t=0;q.d=.30-.09*k;q.h=.055+.085*k;q.sx=q.x;q.sz=q.z;q.sw=q.w;}}}
-    else{const k=Math.exp(-dt/.10);q.ox*=k;q.oz*=k;q.ow*=k;px=X+q.ox;pz=Z+q.oz;pw=W+q.ow;if(!frei&&h<.032&&v<(g?Math.max(26,this.v*.42):44)){q.l=1;q.x=px;q.z=pz;q.w=pw;}}
+    else{const k=Math.exp(-dt/.10);q.ox*=k;q.oz*=k;q.ow*=k;q.oh=(q.oh||0)*k;lift=q.oh<.002?0:q.oh;px=X+q.ox;pz=Z+q.oz;pw=W+q.ow;if(!frei&&h<.032&&v<(g?Math.max(26,this.v*.42):44)){q.l=1;q.x=px;q.z=pz;q.w=pw;}}
     let lx=((px-this.x)*c-(pz-this.z)*s)/L,lz=((px-this.x)*s+(pz-this.z)*c)/L;F[a+1]+=lift;
     // Beinlänge: Bleibt der Fuß hinter dem Körper zurück, hebt sich erst die Ferse, dann löst er sich
     {const hx=F[0],hz=F[2]+(i?-1:1)*D.hz/L,dx=lx-hx,dz=lz-hz,d=Math.hypot(dx,dz),R=.985,v=F[1]-F[a+1];if(d*d+v*v>R*R&&!frei){let r=d;const hi=dx<.05,bk=g&&this.path.back,hm=hi||bk?.17:.03,nat=Math.hypot(F[a]-hx,F[a+2]-hz);
