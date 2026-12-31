@@ -115,12 +115,14 @@ function rd37(o,K,e){const D=r35Dim(o),P0=o.P,rs=!!e.rs,R={p:new Float32Array(45
   if(kn){R.ox=K.gx;R.oz=K.gz;R.oy=K.gy;}else R.oy=GROUND-e.y;const yc=Math.cos(R.yaw),ys=Math.sin(R.yaw),p=R.p;p.set(K.jb);
   // Schwung: eigene Bewegung + Treffer. Welt → Figur-Koordinaten
   const lok=(x,z)=>[x*yc-z*ys,x*ys+z*yc],V=new Float32Array(45),dn=Math.max(1,K.jN||1)/60;if(kn&&K.ja&&K.jN<4)for(let i=0;i<45;i++)V[i]=kl37((p[i]-K.ja[i])/dn,-160,160)*.6;
-  const [ex,ez]=lok((K.vx||0)*60,(K.vz||0)*60),dir=e.kdir||1;let dx=dir,dz=0;if(e.ri37){dx=e.ri37[0];dz=e.ri37[1];}else if(rs){const l=Math.hypot(e.kb||0,e.kbz||0);if(l>.3){dx=(e.kb||0)/l;dz=(e.kbz||0)/l;}else{const a=Math.atan2((e.rz||0)-RS.hz,e.x-P.x);dx=Math.cos(a);dz=Math.sin(a);}}
+  const [ex,ez]=lok((K.vx||0)*60,(K.vz||0)*60),dir=e.kdir||1;let dx=dir,dz=0;if(e.ri37){dx=e.ri37[0];dz=e.ri37[1];}else if(!rs){const w=(((e.id||0)*7919%13)/12-.5)*1.5+(Math.random()-.5)*.5;dx=dir*Math.cos(w);dz=Math.sin(w);}// nicht alle in einer Reihe: jeder kippt etwas anders in die Tiefe
+  else if(rs){const l=Math.hypot(e.kb||0,e.kbz||0);if(l>.3){dx=(e.kb||0)/l;dz=(e.kbz||0)/l;}else{const a=Math.atan2((e.rz||0)-RS.hz,e.x-P.x);dx=Math.cos(a);dz=Math.sin(a);}}
   const hw=e.how,pw={fall:1,head:.85,rip:.9,half:1.05,burn:.12,gas:.10,dildo:.85,trip:.35,x32:.35}[hw],kraft=(pw===undefined?1:pw)*(e.type==='brute'?.62:1),kb=Math.min(9,Math.hypot(e.kb||0,rs?e.kbz||0:0)),[lx,lz]=lok(dx,dz),r=()=>Math.random()-.5;let hoch=0,weit=kraft*(95+kb*26);
   if(e.mvVy!==undefined&&e.mvVy<0){hoch=-e.mvVy*46;weit+=60;}if(rs&&(e.avy||0)>0)hoch=e.avy*46;if(hw==='blown'){weit=Math.abs(e.bvx||9)*34;hoch=-(e.bvy||-8)*46;}
   const G=[.62,1.25,1.45,1.25,1.05,.9,1.25,1.05,.9,.5,.28,.10,.5,.28,.10],dreh=r()*170*kraft,tw=r();
   for(let i=0;i<15;i++){const g=hoch>60?.75+.35*G[i]:G[i],k=weit*g;V[i*3]+=ex*.8+lx*k+r()*22*kraft;V[i*3+1]+=hoch+(i<9?26:4)*kraft+r()*16*kraft;V[i*3+2]+=ez*.8+lz*k+r()*26*kraft;}
   for(const i of[3,4,5]){V[i*3]+=dreh*.8;V[i*3+2]+=tw*40;}for(const i of[6,7,8]){V[i*3]-=dreh*.8;V[i*3+2]+=tw*40;}
+  if(kraft>.2){const w=r()*7*(rs?.6:1),ox=p[0],oz=p[2];for(let i=0;i<15;i++){const x=p[i*3]-ox,z=p[i*3+2]-oz;V[i*3]+=w*z;V[i*3+2]-=w*x;}}// Drall um die Hochachse
   if(hoch<60){for(const i of[10,13])V[i*3]+=70+40*Math.random();V[1]-=36;V[9*3+1]-=36;V[12*3+1]-=36;if(kraft<.2){V[3]+=34;V[6]+=46;}}
   const h=1/120;for(let i=0;i<45;i++)R.q[i]=p[i]-V[i]*h;
   // feste Längen und Grenzen

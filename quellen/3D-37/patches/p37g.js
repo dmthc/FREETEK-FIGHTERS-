@@ -21,7 +21,7 @@ function gelBaum37(t){const r=rigRng(t.seed),L=[],F=new FigGeo(),nad=la37().b[0]
 tsfBuild=function(){if(TSF.grp||!TSF.on)return;const G=TSF.grp=new T3.Group();G3.scene.add(G);for(const t of TSF.trees){const me=gelBaum37(t);me.position.set(t.x,0,t.z);G.add(me);t.m=me;t.a=1;}
   for(const d of TSF.deco){const me=tsfDecoMesh(d);me.position.set(d.x,0,d.z);me.rotation.y=d.rot||0;G.add(me);d.m=me;}
   const A=la37(),low=G3.q==='niedrig'||G3.q==='test',frei=(x,z)=>{for(const c of TSF.cl)if(!c.tree&&Math.hypot(x-c.x,z-c.z)<c.r+8)return false;for(const b of TSF.bx)if(x>b.x0-6&&x<b.x1+6&&z>b.z0-6&&z<b.z1+6)return false;return true;};
-  gras37(G,TSF.X0-300,TSF.X1+300,low?120:420,(r,x)=>{const z=TSF.Z0-60+r()*(TSF.Z1-TSF.Z0+260);return frei(x,z)?z:null;},20,15,lvl+71,A.gras);};
+  gras37(G,TSF.X0-300,TSF.X1+300,low?120:420,(r,x)=>{const z=TSF.Z0-60+r()*(TSF.Z1-TSF.Z0+260);return frei(x,z)?z:null;},20,15,lvl+71,A.gras);folge37(G);};
 // Zelte und Camper überall aus denselben Bauplänen
 {const _d=tsfDecoMesh;tsfDecoMesh=function(d){if(d.k!=='tent')return _d.apply(this,arguments);const F=new FigGeo(),k=(d.r|0)%3;if(k===0)tunnel37(F,92,42,56,{licht:d.r>29?1:0});else kuppel37(F,k===1?52:58,46,k===1?56:48,{licht:d.r>30?1:0});const m=v35Mesh(F);m.material=v35Mat({side:T3.DoubleSide}).clone();const v=v35Mat({side:T3.DoubleSide});m.material.onBeforeCompile=v.onBeforeCompile;m.material.customProgramCacheKey=v.customProgramCacheKey;{const h={};m.material.color=new T3.Color(d.c);m.material.color.getHSL(h);m.material.color.setHSL(h.h,h.s*.48,h.l*.74+.04);}m.scale.setScalar(d.r/40);return m;};}
 // fertige Baugruppe einfärben (weißer Lack/Stoff wird zur Farbe c) und verkleinert einsetzen
