@@ -119,10 +119,13 @@ function rd37(o,K,e){const D=r35Dim(o),P0=o.P,rs=!!e.rs,R={p:new Float32Array(45
   else if(rs){const l=Math.hypot(e.kb||0,e.kbz||0);if(l>.3){dx=(e.kb||0)/l;dz=(e.kbz||0)/l;}else{const a=Math.atan2((e.rz||0)-RS.hz,e.x-P.x);dx=Math.cos(a);dz=Math.sin(a);}}
   const hw=e.how,pw={fall:1,head:.85,rip:.9,half:1.05,burn:.12,gas:.10,dildo:.85,trip:.35,x32:.35}[hw],kraft=(pw===undefined?1:pw)*(e.type==='brute'?.62:1),kb=Math.min(9,Math.hypot(e.kb||0,rs?e.kbz||0:0)),[lx,lz]=lok(dx,dz),r=()=>Math.random()-.5;let hoch=0,weit=kraft*(95+kb*26);
   if(e.mvVy!==undefined&&e.mvVy<0){hoch=-e.mvVy*46;weit+=60;}if(rs&&(e.avy||0)>0)hoch=e.avy*46;if(hw==='blown'){weit=Math.abs(e.bvx||9)*34;hoch=-(e.bvy||-8)*46;}
+  // Nicht jeder kippt gleich: nach hinten geworfen / sackt in sich zusammen / dreht sich weg / fällt nach vorn auf den Bauch
+  const art=!rs&&hoch<60&&kraft>.5&&(hw===undefined||hw==='fall')?(R.art=e.art37!==undefined?e.art37:(rd37.n=((rd37.n||0)+1+(Math.random()<.4?1:0))%4)):0;let knick=0,spin=0;if(art===1){weit*=.30;knick=1;}else if(art===2){weit*=.62;spin=(Math.random()<.5?-1:1)*(5+Math.random()*3);}else if(art===3){weit*=-.22;knick=1.25;}
   const G=[.62,1.25,1.45,1.25,1.05,.9,1.25,1.05,.9,.5,.28,.10,.5,.28,.10],dreh=r()*170*kraft,tw=r();
   for(let i=0;i<15;i++){const g=hoch>60?.75+.35*G[i]:G[i],k=weit*g;V[i*3]+=ex*.8+lx*k+r()*22*kraft;V[i*3+1]+=hoch+(i<9?26:4)*kraft+r()*16*kraft;V[i*3+2]+=ez*.8+lz*k+r()*26*kraft;}
   for(const i of[3,4,5]){V[i*3]+=dreh*.8;V[i*3+2]+=tw*40;}for(const i of[6,7,8]){V[i*3]-=dreh*.8;V[i*3+2]+=tw*40;}
-  if(kraft>.2){const w=r()*7*(rs?.6:1),ox=p[0],oz=p[2];for(let i=0;i<15;i++){const x=p[i*3]-ox,z=p[i*3+2]-oz;V[i*3]+=w*z;V[i*3+2]-=w*x;}}// Drall um die Hochachse
+  if(knick){const s=r()*30;for(const i of[10,13])V[i*3]+=70*knick;V[1]-=70*knick;V[2]+=s;V[28]-=60*knick;V[37]-=60*knick;for(const i of[1,2,3,6])V[i*3]+=(art===3?74:22)*knick;V[5]+=s*2;V[8]+=s*2.4;}
+  if(kraft>.2){const w=spin||r()*7*(rs?.6:1),ox=p[0],oz=p[2];for(let i=0;i<15;i++){const x=p[i*3]-ox,z=p[i*3+2]-oz;V[i*3]+=w*z;V[i*3+2]-=w*x;}}// Drall um die Hochachse
   if(hoch<60){for(const i of[10,13])V[i*3]+=70+40*Math.random();V[1]-=36;V[9*3+1]-=36;V[12*3+1]-=36;if(kraft<.2){V[3]+=34;V[6]+=46;}}
   const h=1/120;for(let i=0;i<45;i++)R.q[i]=p[i]-V[i]*h;
   // feste Längen und Grenzen
