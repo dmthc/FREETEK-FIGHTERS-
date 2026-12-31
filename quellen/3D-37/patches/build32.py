@@ -1,6 +1,6 @@
 import sys
 src=open('new31.html',encoding='utf-8').read()
-names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p35a.js','p35b.js','p35c.js','p35d.js','p35e.js','p35f.js','p35z.js','p36a.js','p36b.js','p36c.js','p36d.js','p36e.js','p36f.js','p36g.js','p36h.js','p36i.js','p36j.js','p36k.js','p36z.js','p37a.js','p37b.js','p37c.js','p37d.js','p37e.js','p37f.js','p37g.js','p37h.js','p37i.js','p37j.js','p37k.js','p37l.js','p37m.js','p37n.js','p37o.js','p37p.js','p37q.js','p37r.js','p37s.js','p37td.js','p37t.js','p37u.js','p37v.js','p37z.js','p32y.js'] if __import__('os').path.exists(n)]
+names=[n for n in ['p32a.js','p32b.js','p32c.js','p32d.js','p32g.js','p32h.js','p32i.js','p32j.js','p32k.js','p32e.js','p32m.js','p32z.js','p33.js','p34.js','p35a.js','p35b.js','p35c.js','p35d.js','p35e.js','p35f.js','p35z.js','p36a.js','p36b.js','p36c.js','p36d.js','p36e.js','p36f.js','p36g.js','p36h.js','p36i.js','p36j.js','p36k.js','p36z.js','p37a.js','p37b.js','p37c.js','p37d.js','p37e.js','p37f.js','p37g.js','p37h.js','p37i.js','p37j.js','p37k.js','p37l.js','p37m.js','p37n.js','p37o.js','p37p.js','p37q.js','p37r.js','p37s.js','p37td.js','p37t.js','p37u.js','p37v.js','p37w.js','p37z.js','p32y.js'] if __import__('os').path.exists(n)]
 parts=[open(p,encoding='utf-8').read() for p in names]
 mark='// ---------- Start ----------\nfunction boot(){'
 assert src.count(mark)==1
@@ -66,7 +66,7 @@ print(names,len(src),'->',len(out))
 
 # Ton-Dateien (Geräusche, Stimmen je Sprache): in der Ein-Datei-Fassung als Textblöcke, im Artefakt als eigene Dateien ton/NAME.json
 TD='/tmp/ftf/tts/ton/';TN=[f[:-5] for f in sorted(os.listdir(TD)) if f.endswith('.json')] if os.path.isdir(TD) else []
-EIN=os.environ.get('EIN','ger,st_de').split(',')
+EIN=os.environ.get('EIN','ger,st_de,kmp,rf1,rf2,rf3,rf4,rf5,rf6').split(',')
 i_=out.index('<script type="application/json" id="c32-');tb=''.join('<script type="application/json" id="ton-%s">%s</script>\n'%(n,open(TD+n+'.json',encoding='utf-8').read()) for n in TN if n in EIN);out=out[:i_]+tb+out[i_:]
 open('new32.html','w',encoding='utf-8').write(out);print('Ton',TN,'in der Ein-Datei-Fassung',EIN,round(len(tb)/1e6,2),'MB')
 # Fassung für das Artefakt: index.html ohne Figur-Daten, Figuren als eigene Dateien fig/NAME.json
