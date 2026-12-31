@@ -122,17 +122,21 @@ const LB8={},DS8=20.2;// Schulterhöhe über dem Brustknochen
 LB8.taran=(v,b,tot)=>{const S=v.S,st=b.st,t=b.stT,G=v.T,anl=st==='charge'&&t<34,hp=b.hp/b.maxHp;
   bewe8(v,b.x,GROUND-b.y,{tot,blitz:b.flash,hp,nick:b.lift?-.095:anl?-.03+.012*Math.sin(t*.9):0,hub:b.lift?7:0,last:anl||st==='charge'?3:1,roll:v.m.lahm?.055:0});if(tot)return;
   const wirkt=st==='spray'&&t>14&&b.ix!==undefined,sch=st==='shell';let el=sch?(b.el8||.35):st==='drop'?.02:.07+.02*Math.sin(v.uhr*.8),dr=st==='idle'?Math.sin(v.uhr*.6)*.10:0;
-  if(wirkt){welt8(G.rohr,-58,0,0,O8.e);strR8(O8.e,O8.c.set(b.ix,2,4),13,O8.d);dr=kl37(Math.atan2(O8.d.z,-O8.d.x),-.7,.7);el=Math.asin(kl37(O8.d.y,-.6,.6));}
+  if(wirkt){welt8(G.rohr,-58,0,0,O8.e);strE8(v,'s',b.ix,4,v.m.sE||(v.m.sE=new T3.Vector3()),(v.m.jt||0)>9);strR8(O8.e,v.m.sE,13,O8.d);dr=kl37(Math.atan2(O8.d.z,-O8.d.x),-.7,.7);el=Math.asin(kl37(O8.d.y,-.6,.6));}
   G.turm.rotation.y=fe8(v,'tu',dr,7,.8);G.rohr.rotation.z=-fe8(v,'el',el,9,.75);if(sch&&b.shots>(v.m.sh||0)){fe8(v,'rk',0,20,.5);v.F.rk.v+=330;v.f.ni.v-=1.0;v.f.he.v-=14;v.m.fx=1;}v.m.sh=sch?b.shots:0;G.rohrM.position.x=kl37(fe8(v,'rk',0,17,.6),-2,16);
   G.turm.updateMatrixWorld(true);welt8(G.rohr,-59,0,0,O8.e);merk8(v,b,'rohr',O8.e);if(v.m.fx){v.m.fx=0;muend8(O8.e.x,O8.e.y,O8.e.z,1.25);}
-  if(wirkt){v.m.jt=(v.m.jt||0)+V8.df;O8.c.set(b.ix,2,4);strahl37('b0',O8.e.clone(),O8.c.clone(),13,{r0:3.4,r1:16,lg:Math.min(1,v.m.jt/9)});}else v.m.jt=0;
+  if(wirkt){v.m.jt=(v.m.jt||0)+V8.df;strahl37('b0',O8.e.clone(),v.m.sE,13,{r0:3.4,r1:16,lg:Math.min(1,v.m.jt/9)});}else v.m.jt=0;
   const auf=b.hatch||!b.on?0:1;G.luke.rotation.z=-1.78*fe8(v,'lu',auf,9,.62);const zeig=sch&&t<70;mann8(v,b,'kopf',{x:32.5,y:117.5,z:0,yaw:Math.PI+.34,hoch:auf,zR:rand8(DS8,1,12),zL:zeig?{w:1,T:[21-3*Math.max(0,Math.sin(t*.3)),DS8+2,-6],D:[1,.05,-.05],N:[0,-1,0],p:[-.3,-.8,-.6],g:.75}:rand8(DS8,-1,12),blick:blick8()});
   G.tuer.rotation.y=fe8(v,'td',st==='drop'&&t>5&&t<98?2.0:0,8.5,.55);warn8(v,-104,42,34,anl);
   if(st==='charge'&&t>=34||Math.abs(v.vx)>2.4){if(V8.df>0){staub8(b.x+54*S,-10,1);if(T%2)staub8(b.x-50*S,-10,1);}}
   if(v.m.lift&&!b.lift){for(let i=0;i<5;i++)staub8(b.x-70*S,-12+i*4,2,{vx:rnd(-2.2,.4)});}v.m.lift=b.lift;ausp8(v,st==='charge'?1:.2);scha8(v,hp,[[60,86,2],[-34,66,0]]);};
 // Wasserwerfer-Türme: J = [[Turm,Kopf,Aufprall oder null],…]
+// Trifft der Strahl den Helden, wandert sein Ende vom Boden an den Körper; NASS8 lässt den Helden dagegenstemmen (p37b)
+const NASS8={t:-99,d:1};
+function strE8(v,k,x,z,B,da){const tr=da&&state==='PLAY'&&P.hp>0&&Math.abs(P.x-x)<30&&P.y>GROUND-60,n='h'+k,h=v.m[n]=(v.m[n]||0)+((tr?1:0)-(v.m[n]||0))*Math.min(1,V8.df*.16);if(tr){NASS8.t=T;NASS8.d=v.grp.position.x>P.x?-1:1;}
+  return B.set(x+(P.x-NASS8.d*11-x)*h,2+(GROUND-P.y+42)*h,z+(-1-z)*h);}
 function tuerm8(v,b,J,yaw0){const G=v.T;J.forEach(([n,kn,j,hh],i)=>{hh=hh||15;const g=G[n],r=G[n+'r'],an=j!==null&&j!==undefined;if(!g.visible)return;let th=(v.m.ruh||0)+.22*Math.sin(v.uhr*.55+i*2),el=.10+.05*Math.sin(v.uhr*.8+i);const B=v.m['B'+i]||(v.m['B'+i]=new T3.Vector3()),A=v.m['A'+i]||(v.m['A'+i]=new T3.Vector3());
-    if(an){B.set(j,2,4+i*-5);strR8(A,B,hh,O8.d);if(yaw0>1.5){O8.d.x*=-1;O8.d.z*=-1;}th=Math.atan2(O8.d.z,-O8.d.x);el=Math.asin(kl37(O8.d.y,-.7,.74));}
+    if(an){strE8(v,i,j,4+i*-5,B,(v.m['t'+i]||0)>10);strR8(A,B,hh,O8.d);if(yaw0>1.5){O8.d.x*=-1;O8.d.z*=-1;}th=Math.atan2(O8.d.z,-O8.d.x);el=Math.asin(kl37(O8.d.y,-.7,.74));}
     g.rotation.y=fe8(v,n+'y',th,an?11:3.5,.85);r.rotation.z=-fe8(v,n+'e',el,an?11:4,.85);g.updateMatrixWorld(true);welt8(r,-39,0,0,A);
     if(an&&v.pT!==undefined){v.m['t'+i]=(v.m['t'+i]||0)+V8.df;strahl37((b.type||'b')+(b.id||0)+n,A,B,hh,{r0:3.4*v.S/1.3,r1:15,lg:Math.min(1,v.m['t'+i]/10)});r.children[0]&&(r.children[0].position.x=Math.sin(v.uhr*70)*.35);}else v.m['t'+i]=0;
     if(kn)mann8(v,b,kn,{t:g,x:5.5,y:27,z:0,yaw:Math.PI+yaw0+g.rotation.y+.12,sc:Math.min(1,v.S/1.15),zR:{w:1,T:[10,DS8-4,6.4],D:[.92,.10,-.32],N:[0,-.75,-.6],p:[-.4,-.7,1],g:.8},zL:{w:1,T:[10,DS8-4,-6.4],D:[.92,.10,.32],N:[0,-.75,.6],p:[-.4,-.7,-1],g:.8},blick:blick8()});});}
@@ -281,7 +285,9 @@ function heli8(v,e){if(e.dead){if(!v.tote){v.tote=1;v.y0=v.yaw||0;v.T.kegel.visi
 function wasser8(v,e){const S=v.S;if(v.dr0===undefined){v.dr0=e.face<0?0:Math.PI;v.T.t2.visible=false;v.hid.push(v.T.t2);}const yaw=v.dr0,vorn=yaw>1.5?1:-1,hp=e.hp/(e.maxHp||e.hp);
   if(e.dead){const k=Math.min(1,e.dT/26),g=e.gone2||0;if(!v.tote){v.tote=1;if(v.F.h_kopf)v.F.h_kopf.x=0;welt8(v.kar,-30,100,0,O8.a);knall8(O8.a.x,O8.a.y,O8.a.z,1.1);weg8(v,v.T.t1,rnd(-1,1)+e.kdir,8,.8,.12,8);weg8(v,v.T.ramme,vorn*2.2,3.2,.6,.06,12);weg8(v,v.raeder[1].m,-vorn*1.6,5,1.6,.2,16);}
     bewe8(v,e.x,GROUND-e.y+(e.hopY||0)-(g>0&&g<60?(60-g)*1.5:0),{tot:Math.max(1,e.dT),yaw,kipp:(e.tilt||0)*k*.5,roll:.03});if(g>40)brand8(v,BR8.wawe,Math.min(1,.4+e.dT*.01));return;}
-  bewe8(v,e.x,GROUND-e.y,{blitz:e.flash,hp,yaw,z:-v.hz*S-26,last:1});const q=V8.wb||(V8.wb={});q.type='wasser';q.id=e.id||0;q.x=e.x;q.y=e.y;q.flash=e.flash;const an=e.spray>0,ix=e.x+e.face*(58*WAS_S+250);
+  bewe8(v,e.x,GROUND-e.y,{blitz:e.flash,hp,yaw,z:-v.hz*S-26,last:1});const q=V8.wb||(V8.wb={});q.type='wasser';q.id=e.id||0;q.x=e.x;q.y=e.y;q.flash=e.flash;const an=e.spray>0,n0=58*WAS_S;
+  // der Strahl folgt dem Helden (getroffen wird wie bisher überall vor der Düse)
+  if(an){const d=kl37((P.x-e.x)*e.face,n0+30,n0+250);v.m.ix=v.m.ix===undefined?d+26:v.m.ix+kl37(d-v.m.ix,-4.5*V8.df,4.5*V8.df);}else v.m.ix=undefined;const ix=e.x+e.face*(v.m.ix||0);
   if(!an){const t=v.T.t1,z=e.face===vorn?0:Math.PI;v.m.ruh=z;}tuerm8(v,q,[['t1','kopf',an?ix:null]],yaw);ausp8(v,.25);scha8(v,hp,[[70,100,0],[-80,92,0]]);}
 {const _gv=g3Vehicle,_vs=g3VehSweep;g3Vehicle=function(e){if(!V8.an)return _gv.apply(this,arguments);if(e.gone)return;if(e.x<G3.view.x0-330||e.x>G3.view.x0+G3.view.w+330)return;let v=V8.wag.get(e);try{if(!v){const h=e.type==='heli';v=hol8(h?'sky':'wawe',h?.65:.87);v.dr0=undefined;v.side=0;if(h){v.dr=e.face<0?0:1;v.yaw=v.dr*Math.PI;v.F.yaw={x:v.yaw,v:0};}V8.wag.set(e,v);}v.used=G3.frame;tick8();if(e.type==='heli')heli8(v,e);else wasser8(v,e);}catch(x){fehl8(x,'Wagen');}};
  g3VehSweep=function(){_vs.apply(this,arguments);for(const[e,v]of V8.wag)if(v.used!==G3.frame){leg8(v);V8.wag.delete(e);}};}

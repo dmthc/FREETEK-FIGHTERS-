@@ -197,7 +197,7 @@ function fallen37(){const n=B37.falt;if(!n.length)return;const tt=T+(hitstop>0?0
     // sichtbare Waffen merken (fallen beim Tod aus der Hand)
     if(T!==K.sT){K.sT=T;K.sicht=null;for(const s of['gn','sh','bt','gr']){const it=o.items[s];if(it&&it.visible){if(!K.sicht){K.sicht={};g.updateMatrixWorld(true);}const M=(K.sm||(K.sm={}))[s]||(K.sm[s]={p:new T3.Vector3(),q:new T3.Quaternion()});it.getWorldPosition(M.p);it.getWorldQuaternion(M.q);K.sicht[s]=M;}}}}
   // Treffer: kurzes Aufleuchten statt weißer Schablone · Anlauf: roter Schimmer statt roter Schablone
-  if(e.flash>0)fig3Flash(o,Math.min(.42,.12*e.flash),[1,.93,.86]);else if(e.st==='tell'&&!e.dead){const k=.5+.5*Math.sin(T*.42);fig3Tint(o,.10+.16*k,[2.1,.16,.22]);}
+  if(e.flash>0)fig3Flash(o,Math.min(.42,.12*e.flash),[1,.93,.86]);else if(e.st==='tell'&&!e.dead){const k=.5+.5*Math.sin(T*.42);fig3Tint(o,0);fig3Flash(o,.20+.32*k,[2.1,.14,.20]);}
   return r;};}
 // ---------- Helden: Treffer als kurzes Aufleuchten, Unverwundbarkeit als weicher Schimmer statt Blinken ----------
 {const _gp=g3Player;g3Player=function(){const i0=P.inv,bl=i0>0&&P.hurtT<=0;if(bl)P.inv=Math.floor(i0/6)*6+3;let r;try{r=_gp.apply(this,arguments);}finally{P.inv=i0;}

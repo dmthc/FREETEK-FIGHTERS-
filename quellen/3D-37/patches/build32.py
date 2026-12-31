@@ -34,6 +34,18 @@ out=out.replace(k_c,"for(const wx of typeof kabine11==='function'?[]:[24,bx+40,b
 k_d="white:'#d8dce4',grey:'#44444c'"
 assert out.count(k_d)==1
 out=out.replace(k_d,"white:'#8f949c',grey:'#44444c'")
+# 3D-37: Anzeige auf dem Tek-Gelände (Aufgaben schmal am rechten Rand, Hinweise als Schildchen, Karte am linken Rand), Vordach wird durchsichtig
+i0=out.index("  // Aufgabenliste\n  const x0=928,y0=96,qh=34;if(!busy){");i1=out.index("  // Markierungen über den Techies\n",i0)
+assert out.count("  // Aufgabenliste\n  const x0=928,y0=96,qh=34;if(!busy){")==1 and i1-i0<2600
+out=out[:i0]+"  aufg37(e,busy);\n"+out[i1:]
+for a_,b_ in [
+ ("if(e.msgT>0&&!busy){ctx.globalAlpha=Math.min(1,e.msgT/14);txt(e.msg,640,140,12,'#fff200');ctx.globalAlpha=1;}","if(e.msgT>0&&!busy)hin37(e.msg,Math.min(1,e.msgT/14));"),
+ ("mx=isTouch?28:640-mw/2,my=isTouch?70:720-mh-16;","mx=isTouch?UI11.xl+24:640-mw/2,my=isTouch?76:720-mh-16;"),
+ ("ctx.globalAlpha=.82;ctx.fillStyle='rgba(10,4,18,.72)';ctx.fillRect(mx-4,my-4,mw+8,mh+8);ctx.strokeStyle='rgba(0,229,255,.55)';ctx.lineWidth=2;ctx.strokeRect(mx-4,my-4,mw+8,mh+8);","ctx.globalAlpha=.86;rrPath(ctx,mx-7,my-7,mw+14,mh+14,11);ctx.fillStyle='rgba(8,3,18,.62)';ctx.fill();ctx.strokeStyle='rgba(0,229,255,.38)';ctx.lineWidth=1.2;ctx.stroke();"),
+ ("const occ=p.z>hz+4&&p.z-dep<hz+150&&Math.abs(p.x-hx)<hw+36,a=occ?.34:1;","const occ=(p.z>hz+4&&p.z-dep<hz+150&&Math.abs(p.x-hx)<hw+36)||(p.k==='van'&&dach37(p,hx,hz)),a=occ?.34:1;"),
+]:
+    assert out.count(a_)==(2 if a_.startswith('mx=isTouch') else 1),a_[:80]
+    out=out.replace(a_,b_)
 t_old='<title>FREETEK FIGHTERS 3D – Stand 3D-31</title>'
 assert out.count(t_old)==1
 out=out.replace(t_old,'<title>FREETEK FIGHTERS 3D – Stand 3D-37</title>')

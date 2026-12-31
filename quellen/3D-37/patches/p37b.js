@@ -149,6 +149,8 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   if(P.onG&&!K.lv&&st0){K.sq.v+=Math.min(3.4,Math.max(0,K.vp)*.30);}K.lv=P.onG?1:0;if(!P.onG)K.vp=P.vy;fed37(K.sq,0,19,.62,dt);
   if(hurt&&!(K.hA>0)){const s=(P.vx*(P.face||1)<0||rs)?-1:1,r=Math.random()-.5;K.hv.v+=s*7.5;K.hr.v+=r*9;K.hd.v+=(Math.random()<.5?-1:1)*6;K.sq.v+=1.2;}K.hA=hurt?1:0;fed37(K.hv,0,15,.42,dt);fed37(K.hr,0,14,.45,dt);fed37(K.hd,0,16,.42,dt);
   if(src!=='alt'&&src!=='dash'){const sq=kl37(K.sq.x,-.05,.34);F[1]-=sq*.95;rumpf37(F,K.le.x+sq*.75+K.hv.x*.55,K.hd.x*.45,K.hr.x*.35,.35);if(Math.abs(K.hv.x)>.01||Math.abs(K.hr.x)>.01){const a=kl37(Math.abs(K.hv.x)*1.3,0,.7);for(const[i,s]of[[31,1],[43,-1]]){F[i]+=-K.hv.x*.5*a;F[i+1]+=a*.9;F[i+2]+=s*a*.8;F[i+3]+=a*.3;F[i+4]+=a*.5;F[i+5]+=s*a*.5;}_k.q.setFromAxisAngle(_k.Q,-K.hv.x*.8);dq37(F,11,_k.q);m35Norm(F);}}
+  // ---- Wasserstrahl: dagegenstemmen (mit dem Gesicht zum Strahl nach vorn, sonst stolpernd), bebend unter dem Druck
+  {const wn=typeof NASS8!=='undefined'&&T-NASS8.t<4&&T>=NASS8.t&&!rs?1:0;K.na=(K.na||0)+(wn-(K.na||0))*Math.min(1,df*(wn?.16:.09));if(K.na>.01&&src!=='alt'&&src!=='dash'){const vo=NASS8.d*(P.face||1)<0?1:-1,bb=Math.sin(K.uhr*37)*.022+Math.sin(K.uhr*23)*.02;F[1]-=.075*K.na;rumpf37(F,K.na*((vo>0?.40:-.10)+bb),K.na*(vo>0?-.30:.25),K.na*bb,K.na*(vo>0?-.10:.25));m35Norm(F);}}
   // ---- Hüfte zeigt in Laufrichtung
   const hz=src==='lauf'&&u>.6?kl37(be,-1.25,1.25):0;K.hy+=wk37(hz-K.hy)*Math.min(1,df*.16);if(Math.abs(K.hy)>.01)huft37(F,-K.hy);
   // ---- Waffe, Zielen

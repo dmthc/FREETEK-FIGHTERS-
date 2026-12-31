@@ -41,7 +41,7 @@ drawLivesHUD=function(){if(!kcHudOff())crew11();};
 eur30Pos=function(){const t=ev&&ev.type;if(t==='teksite')return{x:UI11.xl+18,y:20};if(typeof rsAct==='function'&&rsAct())return{x:UI11.xl+18,y:UI11.py+66};if(t==='brawl')return{x:24,y:112};return{x:UI11.xl+122,y:UI11.py-1};};
 {const _e=eur30HUD;eur30HUD=function(){const p=uiPanel;uiPanel=function(x,y,w,h,a){ctx.save();rrPath(ctx,x,y+3,136,h-6,(h-6)/2);ctx.fillStyle='rgba(8,3,18,.62)';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle=a==='#fff2a0'?'#ffe88a':'rgba(255,210,60,.45)';ctx.stroke();ctx.restore();};try{return _e.apply(this,arguments);}finally{uiPanel=p;}};}
 // ---------- Strecke bis zum Endgegner: schmale Linie unter den Punkten ----------
-drawProgress=function(){if(kcHudOff())return;if(boss&&boss.on&&!boss.dead)return;const c=ctx,w=300,x0=640-w/2,y=UI11.cy+9,p=clamp(P.x/LV_LEN,0,1);c.save();rrPath(c,x0-2,y-3.5,w+4,7,3.5);c.fillStyle='rgba(6,2,14,.72)';c.fill();rrPath(c,x0,y-2,Math.max(4,w*p),4,2);c.fillStyle='#ff2f7a';c.fill();
+drawProgress=function(){if(kcHudOff()||KC.on)return;if(boss&&boss.on&&!boss.dead)return;const c=ctx,w=300,x0=640-w/2,y=UI11.cy+9,p=clamp(P.x/LV_LEN,0,1);c.save();rrPath(c,x0-2,y-3.5,w+4,7,3.5);c.fillStyle='rgba(6,2,14,.72)';c.fill();rrPath(c,x0,y-2,Math.max(4,w*p),4,2);c.fillStyle='#ff2f7a';c.fill();
   for(const le of lvEvents){const x=x0+w*le.x/LV_LEN;c.beginPath();c.arc(x,y,2.6,0,TAU);c.fillStyle=le.done?'#6a5a8a':'#ff6af0';c.fill();}
   for(const r of rigs){const x=x0+w*r.x/LV_LEN;c.beginPath();c.arc(x,y,5.4,0,TAU);c.fillStyle=r.cap?'#00d0ea':'#160a28';c.fill();c.lineWidth=2;c.strokeStyle=r.cap?'#d8fbff':'#ffe600';c.stroke();}
   {const x=x0+w;c.beginPath();c.arc(x,y,7,0,TAU);c.fillStyle='#e0152f';c.fill();c.lineWidth=1.5;c.strokeStyle='#ffd0d6';c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y-1,3.1,0,TAU);c.fill();c.fillRect(x-1.9,y+1,3.8,2.7);c.fillStyle='#e0152f';c.beginPath();c.arc(x-1.2,y-.9,.8,0,TAU);c.arc(x+1.2,y-.9,.8,0,TAU);c.fill();}
@@ -132,7 +132,7 @@ function titel11(f){const t=f.t,k=ss37(clamp(t/10,0,1)),a=Math.max(0,Math.min(1,
 {const _d=drawFatal;drawFatal=function(){const f=fatal;fatal=null;try{_d.apply(this,arguments);}finally{fatal=f;}if(f&&!f.x32)titel11(f);};}
 // Kill-Ansagen und Beute warten, bis der große Titel und die Kill-Kamera durch sind
 {const _k=kb26Y;kb26Y=function(){const y=_k.apply(this,arguments);return y+(fatal?Math.round(112*Math.min(1,(fatal.dur-fatal.t)/12)):0);};}
-{const _l=ls27Frame;ls27Frame=function(){if(!(fatal||KC.on))return _l.apply(this,arguments);for(const o of LS27.act)if(LS27.clk-o.t0<o.hold)o.hold=Math.max(LS27_RISE,LS27.clk-o.t0);const q=LS27.q,sh=LS27.shown;LS27.q=[];try{return _l.apply(this,arguments);}finally{LS27.q=q.concat(LS27.q);if(q.length&&LS27.shown>sh)LS27.shown=sh;}};}
+{const _l=ls27Frame;ls27Frame=function(){if(!(fatal||KC.on||(LEAD22.on&&!LEAD22.on.out)))return _l.apply(this,arguments);for(const o of LS27.act)if(LS27.clk-o.t0<o.hold)o.hold=Math.max(LS27_RISE,LS27.clk-o.t0);const q=LS27.q,sh=LS27.shown;LS27.q=[];try{return _l.apply(this,arguments);}finally{LS27.q=q.concat(LS27.q);if(q.length&&LS27.shown>sh)LS27.shown=sh;}};}
 // Schildchen „KILLCAM“ mittig unter den Punkten
 kcBadge=function(){const rt=kcRT(),a=Math.min(1,rt/10)*(KC.ph==='out'?Math.max(0,1-kcPt()/14):1);if(a<=.01)return;const s=tr('KILLCAM')+(KC.sub?' · '+tr(KC.sub):'');ctx.save();ctx.globalAlpha=a*.92;ctx.font='9px '+FONT;const w=Math.ceil(ctx.measureText(s).width)+34,x=640-w/2,y=UI11.cy+4;rrPath(ctx,x,y,w,19,9.5);ctx.fillStyle='rgba(8,3,18,.72)';ctx.fill();if(Math.floor(rt/22)%2===0){ctx.fillStyle='#ff1744';ctx.beginPath();ctx.arc(x+13,y+9.5,3.6,0,TAU);ctx.fill();}txt(s,x+23,y+10,9,'#ffffff','left');ctx.restore();};
 // ================= Blut: kleine dunkle Tropfen in Flugrichtung statt großer roter Zapfen =================
@@ -140,3 +140,21 @@ kcBadge=function(){const rt=kcRT(),a=Math.min(1,rt/10)*(KC.ph==='out'?Math.max(0
 
 // Lichtring am Boden des Helden: im Siegmoment aus
 {const _h=hl26Hero;hl26Hero=function(){if(UI11.sieg)return;return _h.apply(this,arguments);};}
+
+// ================= Tek-Gelände: Aufgaben schmal am rechten Rand, Hinweise als Schildchen =================
+function hin37(t,a){const s=tr(t);ctx.save();ctx.globalAlpha*=a;let z=11;ctx.font=z+'px '+FONT;while(z>8&&ctx.measureText(s).width>560){z--;ctx.font=z+'px '+FONT;}const w=Math.ceil(ctx.measureText(s).width)+44,x=640-w/2,y=112;
+  rrPath(ctx,x,y,w,32,16);ctx.fillStyle='rgba(8,3,18,.78)';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='rgba(255,242,0,.55)';ctx.stroke();txt(s,640,y+17,z,'#fff200');ctx.restore();}
+const AUF37={R:null,f:0};
+// Namensschilder der Stände laufen nicht über die Tafel und den Startknopf
+{const _t=txt;txt=function(s,x,y){const R=AUF37.R;if(R&&AUF37.f===T&&x>R[0]&&y<R[1]&&y>80&&ev&&ev.type==='teksite')return;return _t.apply(this,arguments);};}
+function aufg37(e,busy){AUF37.R=null;if(busy)return;const w=300,x=UI11.xr-w-14,n=e.qs.length,qh=28,y=92,h=38+n*qh,c=ctx;let ok=0;for(const q of e.qs)if(q.st==='done')ok++;
+  c.save();rrPath(c,x,y,w,h,13);c.fillStyle='rgba(8,3,18,.56)';c.fill();c.lineWidth=1.2;c.strokeStyle='rgba(0,229,255,.34)';c.stroke();c.restore();
+  txt('AUFGABEN',x+18,y+19,9,'#00e5ff','left');txt(ok+'/'+n,x+w-18,y+19,9,ok===n?'#28e07a':'#c8b8e8','right');
+  e.qs.forEach((q,i)=>{const d=q.d,Y=y+46+i*qh,st=q.st,m=d.type==='fetch'?(d.item.n||1):d.type==='flyer'?d.n:0,X=x+26;let s=tr(d.t);if(st==='active'&&m>1)s+=' ('+q.got+'/'+m+')';
+    c.save();c.beginPath();c.arc(X,Y,6.5,0,TAU);if(st==='done'){c.fillStyle='#28e07a';c.fill();c.strokeStyle='#06210f';c.lineWidth=2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(X-3,Y+.2);c.lineTo(X-.8,Y+2.6);c.lineTo(X+3.2,Y-2.4);c.stroke();}
+    else if(st==='active'){c.fillStyle='rgba(255,242,0,.18)';c.fill();c.strokeStyle='#fff200';c.lineWidth=1.6;c.stroke();c.beginPath();c.arc(X,Y,2.7+Math.sin(T*.12)*.6,0,TAU);c.fillStyle='#fff200';c.fill();}
+    else{c.strokeStyle='rgba(200,184,232,.55)';c.lineWidth=1.4;c.stroke();}c.restore();fit22(s,x+42,Y+1,w-58,9,st==='done'?'#8fe8b4':st==='active'?'#fff200':'#d6caf0','left');});
+  let yy=y+h+10;const pk=Object.keys(TS_PERK).filter(k=>tsPerk(k));if(pk.length){const s=tr('BONI DER TOUR:')+' '+pk.map(k=>tr(TS_PERK[k])+(tsPerk(k)>1?' ×'+tsPerk(k):'')).join(' · ');c.save();c.globalAlpha=.9;txt(s.length>90?s.slice(0,88)+'…':s,x+w,yy+4,7,'#ffd27a','right');c.restore();yy+=18;}
+  const b={x:x+w-218,y:yy,w:218,h:60,f:()=>{if(e.phase==='roam'){e.why='skip';e.phase='out';e.pT=0;SFX.alarm();}}};e.btns.push(b);uiPanel(b.x,b.y,b.w,b.h,'#ff2fd8');txt('▶ TEK STARTEN',b.x+b.w/2,b.y+23,11,'#ffffff');txt(isTouch?'TIPPEN':'ENTER / START',b.x+b.w/2,b.y+43,8,'#c8b8e8');AUF37.R=[x-34,b.y+b.h+14];AUF37.f=T;}
+// Held unter dem Vordach eines Campers: der Wagen wird durchsichtig, damit man ihn sieht
+function dach37(p,hx,hz){return hz>p.z+34&&hz<p.z+114&&hx>p.x-132&&hx<p.x+6;}
