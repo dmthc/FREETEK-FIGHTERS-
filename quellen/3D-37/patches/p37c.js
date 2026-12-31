@@ -186,7 +186,7 @@ function fallen37(){const n=B37.falt;if(!n.length)return;const tt=T+(hitstop>0?0
 {const _pl=fig3Place;fig3Place=function(o,x,y,z,face,sc,rot){_pl.apply(this,arguments);const K=o&&o.k37,r=o&&o.grp.rotation;if(!r)return;if(!K||!K.on||!K.bul||K.f!==G3.frame){if(r.order!=='XYZ')r.order='XYZ';return;}const C=K37.ctx,e=C&&C.e;if(!e||K.ent!==e)return;if(e.gr37)o.grp.scale.setScalar(e.gr37);
   if(K.rd){r.order='XYZ';o.grp.position.set(K.rd.ox,K.rd.oy,K.rd.oz);r.set(0,K.rd.yaw,0);return;}
   if(e.rs){r.order='XYZ';return;}r.order='ZYX';o.grp.position.z=z37(e);if(K.eig)o.grp.position.set(e.x,GROUND-e.y,z37(e));r.set(0,K.yaw,K.eig?0:(rot||0));};}
-{const _ge=g3Enemy;g3Enemy=function(e){if(!e||!K37.an||!B37.typ[e.type])return _ge.apply(this,arguments);const c0=K37.ctx;K37.ctx={k:'bulle',e,f:bulle37};const d0=e.dT;let r,sink=0;
+{const _ge=g3Enemy;g3Enemy=function(e){if(!e||!K37.an||!B37.typ[e.type])return _ge.apply(this,arguments);const c0=K37.ctx;K37.ctx={k:'bulle',e,f:e.type==='reiter'&&typeof reiter20==='function'?reiter20:bulle37};const d0=e.dT;let r,sink=0;
   // Leichen blinken nicht mehr weg, sondern versinken
   if(e.dead&&e.dT>199){sink=e.dT-199;e.dT=199;}
   try{r=_ge.apply(this,arguments);}finally{K37.ctx=c0;e.dT=d0;}
