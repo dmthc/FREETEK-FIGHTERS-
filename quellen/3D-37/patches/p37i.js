@@ -261,7 +261,7 @@ function dieStd8(b){if(b.dT%6===0&&b.dT<90){boomFx(b.x+rnd(-90,80),b.y-rnd(10,11
 function tuer8(e,x,h){e.x=x;e.z8={v:-30,t:0,L:30,h};e.z37=-30;e.st='walk';e.cool=Math.max(e.cool||0,20);}
 {const _ue=updEnemy;updEnemy=function(e){if(!V8.an||!G3.on)return _ue.apply(this,arguments);
   if(e.seil8&&!e.dead){e.animT++;if(e.flash>0)e.flash--;if(e.hurt>0)e.hurt--;e.st='walk';const g=groundAt(e.x),b=boss;e.seil8++;e.face=P.x>e.x?1:-1;e.y+=g-e.y<30?2.1:3.3;if(b&&b.k==='sky'&&!b.dead)e.x+=(b.x+Math.sin(e.seil8*.07)*5-e.x)*.25;if(e.y>=g-1){e.y=g;e.seil8=0;e.z8={v:-27,t:0,L:22,h:0};e.z37=-27;staub8(e.x,-22,4);}return;}
-  const z=e.z8;if(z){z.t++;const u=z.t/z.L,o=((e.id||0)%5-2)*6;e.z37=z.v+(o-z.v)*ss37(u);if(u>=1||e.dead){delete e.z37;e.z8=null;}
+  const z=e.z8;if(z){z.t++;const u=z.t/z.L,o=spur37(e);e.z37=z.v+(o-z.v)*ss37(u);if(u>=1||e.dead){delete e.z37;e.z8=null;}
     if(z.h&&z.t<15&&!e.dead){const q=z.t/14;e.y=GROUND-z.h*(1-q*q);e.animT++;e.x+=(P.x>e.x?1:-1)*.7;e.face=P.x>e.x?1:-1;if(e.flash>0)e.flash--;if(z.t===14){e.y=GROUND;staub8(e.x,-10,2,{a:.2});}return;}}
   const n=bullets.length,r=_ue.apply(this,arguments);
   // Polizeihubschrauber: Schüsse kommen aus der Kanone

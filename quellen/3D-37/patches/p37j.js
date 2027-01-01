@@ -117,7 +117,7 @@ function fx9Bild(){g3FxInit();pu9Init();sp9Init();be9Init();hu9Init();const V=G3
     else if(b.k==='spore'){ptPush(PA,b.x,b.y,z,b.c||'#5aff4a',13,.5);ptPush(PA,b.x,b.y,z,'#e8ffe0',4.5,.95);}
     else{sp9(b.x,y,z,vx,vy,0,16,1.3,b.c||'#ffe27a',.8);ptPush(PA,b.x,b.y,z,b.c||'#ffe27a',8,.5);}}
   // Gas: dichte Schwaden am Boden, Dosen als Modell
-  if(typeof gasPuffs!=='undefined'){for(const p of gasPuffs){if(p.x<x0||p.x>x1)continue;const a=gasA(p);if(a<=0)continue;const zz=p.z9===undefined?(p.z9=rnd(-20,16)):p.z9,u=p.t/p.L;pu9(p.x,GROUND-p.y+3,zz,p.r*1.06,p.o==='p'?'#8fae62':u<.35?'#b9bdac':'#9fa592',a*.30,0,.30+u*.42,(p.ph*.159+u*.05)%1);}
+  if(typeof gasPuffs!=='undefined'){PU9.gk=(PU9.gk===undefined?1:PU9.gk)+((KC.on?.08:1)-(PU9.gk===undefined?1:PU9.gk))*(KC.on?.34:.10);/* in der Kill-Kamera dünner, sonst verdeckt das Gas den Treffer */for(const p of gasPuffs){if(p.x<x0||p.x>x1)continue;const a=gasA(p);if(a<=0)continue;const zz=p.z9===undefined?(p.z9=rnd(-20,16)):p.z9,u=p.t/p.L;pu9(p.x,GROUND-p.y+3,zz,p.r*1.06,p.o==='p'?'#8fae62':u<.35?'#b9bdac':'#9fa592',a*.30*PU9.gk,0,.30+u*.42,(p.ph*.159+u*.05)%1);}
     for(const n of gasNades){if(n.held===2||n.x<x0||n.x>x1)continue;const s=n.dead>50?Math.max(.01,1-(n.dead-50)/20):1,m=ge9('dose',n.x,Math.max(2,GROUND-n.y),n.st==='fly'?4:6,0,n.st==='fly'?0:.5,-n.rot,s*1.05);if(n.st==='smoke'&&n.em>0&&df>0&&Math.random()<.8)rauch8(n.x+4,4,8,{r:2,r1:rnd(8,12),L:ri(18,30),a:.5,vx:rnd(.2,1.3),vy:rnd(.5,1.5),br:.95,c:'#d4d8c6'});}}
   hu9(shells,x0,x1);ri9();br9(df);
   // Mündungsfeuer des Helden an der echten Laufmündung

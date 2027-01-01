@@ -9,12 +9,13 @@ function taf37(L,t,o){let i=0;while(i<L.length-2&&t>L[i+1][0])i++;const a=L[i],b
 const _t37=new Float32Array(16);
 // Handziel in Brust-Koordinaten: z = {w, T:[x,y,z], D:[Finger], N:[Handfläche], p:[Ellbogen], g}
 function brust37(o,hd,z){const b=o.bones,H=b[1].position,q=b[1].quaternion;if(z.fig){hd.T.set(z.T[0],z.T[1],z.T[2]);hd.D.set(z.D[0],z.D[1],z.D[2]).normalize();hd.N.set(z.N[0],z.N[1],z.N[2]).normalize();const p=z.p||[-.4,-1,0];hd.pole.set(p[0],p[1],p[2]);hd.w=hd.wT=z.w;hd.g=z.g===undefined?.8:z.g;hd.th=z.th===undefined?.5:z.th;return;}hd.T.set(z.T[0],z.T[1],z.T[2]).applyQuaternion(q).add(H);hd.D.set(z.D[0],z.D[1],z.D[2]).normalize().applyQuaternion(q);hd.N.set(z.N[0],z.N[1],z.N[2]).normalize().applyQuaternion(q);const p=z.p||[-.4,-1,0];hd.pole.set(p[0],p[1],p[2]).applyQuaternion(q);hd.w=hd.wT=z.w;hd.g=z.g===undefined?.8:z.g;hd.th=z.th===undefined?.5:z.th;}
+const _ub37=T3?{T:new T3.Vector3(),D:new T3.Vector3(),N:new T3.Vector3(),p:new T3.Vector3()}:null;
 function armB37(o,K,hd,s,D){const b=o.bones,z=s>0?K.zR:K.zL;
   if(K.sch&&s>0){// Schild: steht aufrecht vor dem Körper, linke Hand am Griff
     const H=b[1].position,f=_k.a.set(1,0,0).applyQuaternion(b[1].quaternion);f.y=0;f.multiplyScalar(.35);f.x+=.65;f.normalize();const st=K.sch;K.sO=K.sO||new T3.Vector3();K.sQ=K.sQ||new T3.Quaternion();_k.b.set(-f.z,0,f.x);
     K.sO.copy(H).addScaledVector(f,15.5+st.v).addScaledVector(_k.b,-4.5+st.s);K.sO.y=H.y-2.5+st.h;const ti=.10+st.k;_k.c.copy(f).multiplyScalar(-Math.sin(ti));_k.c.y=Math.cos(ti);_k.A.crossVectors(_k.c,_k.b).normalize();_k.m.makeBasis(_k.A,_k.c,_k.b);K.sQ.setFromRotationMatrix(_k.m);}
   if(K.sch&&s<0){_k.A.set(1,0,0).applyQuaternion(K.sQ);_k.U.set(0,1,0).applyQuaternion(K.sQ);_k.Z.set(0,0,1).applyQuaternion(K.sQ);hd.D.copy(_k.Z).addScaledVector(_k.U,.22).normalize();hd.N.copy(_k.A);hd.T.copy(K.sO).addScaledVector(_k.A,-3.2).addScaledVector(_k.U,1).addScaledVector(hd.D,-3.4);hd.w=hd.wT=1;hd.g=.92;hd.th=.7;hd.pole.copy(_k.Y).multiplyScalar(-.8).addScaledVector(_k.Z,-.6);return;}
-  if(z&&z.w>0){brust37(o,hd,z);return;}
+  if(z&&z.w>0){if(z.ub&&K.W&&K.W.c==='p'&&K.az>0){/* weich aus dem Pistolengriff heraus */arme37(o,K,hd,s,D);const u=z.w,w0=hd.w,g0=hd.g;_ub37.T.copy(hd.T);_ub37.D.copy(hd.D);_ub37.N.copy(hd.N);_ub37.p.copy(hd.pole);brust37(o,hd,z);if(w0>.01){hd.T.lerpVectors(_ub37.T,hd.T,u);hd.D.lerpVectors(_ub37.D,hd.D,u).normalize();hd.N.lerpVectors(_ub37.N,hd.N,u).normalize();hd.pole.lerpVectors(_ub37.p,hd.pole,u);hd.g=g0+(hd.g-g0)*u;hd.w=hd.wT=w0+(1-w0)*u;}return;}brust37(o,hd,z);return;}
   if(K.W&&(K.W.c==='l'||K.W.c==='p'&&K.az>0)){arme37(o,K,hd,s,D);return;}
   hd.w=0;hd.g=z&&z.g!==undefined?z.g:K.W&&s>0?.85:K.gX===undefined?.35:K.gX;hd.th=.4;}
 // Schild liegt in der linken Hand, Ausrichtung nach dem Körper
@@ -78,7 +79,7 @@ function bulle37(o,K,C,pp,gnd,aim,opt){const e=C.e,D=r35Dim(o),lg=D.leg,rs=!!e.r
   else if(src==='brenn'){lauf37(K,S,Math.max(3.2,u*1.3),dt,false,F);const w=K.uhr*17;for(const[i,s,p]of[[31,1,0],[43,-1,2.1]]){const a=.55+.35*Math.sin(w*.7+p),A=[.25*Math.sin(w+p),a,.55*s,.35*Math.cos(w*1.1+p),.80,.25*Math.sin(w*1.3+p)];for(let q=0;q<6;q++)F[i+q]+=(A[q]-F[i+q])*.9;}rumpf37(F,-.12,.25*Math.sin(w*.35),0,.9);m35Norm(F);K.gH=.1;}
   else if(src==='luft'){m35Cat(m35Load().sprB,.42,F);const w=K.uhr*13+K.p0;F[15]=F[0]+.32+.12*Math.sin(w);F[16]=.42+.10*Math.cos(w);F[18]=F[0]-.10-.12*Math.sin(w*.9);F[19]=.22+.1*Math.sin(w*.8);F[17]=F[2]+.14;F[20]=F[2]-.14;for(const[i,s,p]of[[31,1,0],[43,-1,1.7]]){const A=[-.20+.25*Math.sin(w+p),.35+.3*Math.cos(w*.8+p),.80*s,.10,.65,.45*s];for(let q=0;q<6;q++)F[i+q]+=(A[q]-F[i+q])*.85;}rumpf37(F,-.22,.1*Math.sin(w*.6),0,1.2);m35Norm(F);K.gH=.15;}
   else if(src==='liegt'){const r=e.down-sub,c=m35Load().aufR;m35Cat(c,r>28?.02:.02+ss37((28-r)/34)*3.9,F);m35Norm(F);if(r>28){F[17]+=.05;F[20]-=.05;}K.eig=1;}
-  if(K.zK&&src!=='hieb')K.zK=0;if(e.hak37)e.hak37(F,K,src);
+  if(K.zK&&src!=='hieb')K.zK=0;if(e.hak37)e.hak37(F,K,src);else if(src==='steh'&&!hurt&&!exe){const w=wart38(e,F,K,D,dt,rs);if(w[0])zR=w[0];if(w[1])zL=w[1];}else if(K.sr>0)K.sr=Math.max(0,K.sr-dt*3);
   if(st0&&st0!==src)ueb37(K,F,src==='alt'?.10:src==='luft'?.09:src==='liegt'?.13:src==='hieb'||src==='wurf'?.10:st0==='liegt'||st0==='kuller'||src==='kuller'?.34:src==='steh'?.26:.18);if(!st0)K.off=null;K.src=src;ausk37(K,F,dt);m35Norm(F);K.D.set(F);
   // ---- Treffer: Stoß in Richtung des Rückstoßes, taumeln
   if(hurt&&!(K.hA>=e.hurt)){const kx=e.kb||0,kz=rs?(e.kbz||0):0,l=Math.hypot(kx,kz),kf=l>.05?(kx*cs-kz*sn)/l:-1,m=Math.min(1.9,.75+l*.13+(e.hurt>14?.35:0))*(big?.5:1)*(sch?.45:1),r=Math.random()-.5;K.hv.v+=(kf<0?-1:1)*8.5*m;K.hr.v+=r*10*m;K.hd.v+=(Math.random()<.5?-1:1)*8*m;K.sq.v+=1.1*m;K.hs={x:0,v:0};if(sch)K.schS={x:0,v:-120*m};}
@@ -95,17 +96,19 @@ function bulle37(o,K,C,pp,gnd,aim,opt){const e=C.e,D=r35Dim(o),lg=D.leg,rs=!!e.r
   if(st==='recoil'&&K.stA==='aim'){K.rk.v+=120;K.ra.v+=5.5;K.hv.v-=.8;}K.stA=st;fed37(K.rk,0,24,.72,dt);fed37(K.ra,0,20,.75,dt);K.az=kl37((K.az||0)+(hold&&!hurt?df*.12:-df*.12),0,1);
   if(K.az>0&&K.W){const w=ss37(K.az),az=Math.atan2(K.ziel.z,K.ziel.x);rumpf37(F,.04*w,kl37(-(az+.10),-.8,.8)*w*(1-se*.4),0,.2);}
   // ---- Schild und Arme
-  K.sch=sch?(K.schO||(K.schO={v:0,s:0,h:0,k:0})):null;if(sch){const s=K.schS?K.schS.x:0,h=src==='hieb'?1:0,b=K.schO;b.v=kl37(s,-7,3)+(bew?Math.sin(K.ph*TAU*2)*.5:0);b.k+=((src==='benom'?-.35:0)+Math.abs(kl37(s,-7,7))*.03-b.k)*Math.min(1,df*.3);b.s+=((h?-5:0)-b.s)*Math.min(1,df*.2);b.h+=((src==='benom'||src==='hust'?-9:0)-b.h)*Math.min(1,df*.12);}
+  K.sch=sch?(K.schO||(K.schO={v:0,s:0,h:0,k:0})):null;if(sch){const s=K.schS?K.schS.x:0,h=src==='hieb'?1:0,b=K.schO;b.v=kl37(s,-7,3)+(bew?Math.sin(K.ph*TAU*2)*.5:0);b.k+=((src==='benom'?-.35:0)+Math.abs(kl37(s,-7,7))*.03-b.k)*Math.min(1,df*.3);b.s+=((h?-5:0)-b.s)*Math.min(1,df*.2);b.h+=((src==='benom'||src==='hust'?-9:src==='steh'?(K.sr||0)*7:0)-b.h)*Math.min(1,df*.12);}
   if(!zR&&typ==='shield'&&src!=='alt'&&src!=='kuller'&&src!=='liegt'&&src!=='luft'&&src!=='brenn'){zR=_zR37;zR.w=bew?.75:1;zR.T=[bew?5:7,D.sy-9,D.sz+5];zR.D=[.55,.72,.05];zR.N=[0,.1,-1];zR.p=[-.5,-.8,.6];zR.g=.95;}
   if(!zR&&typ==='gren'&&(src==='lauf'||src==='steh')){zR=_zR37;zR.w=bew?.5:.9;zR.T=[9.5,D.sy-13,D.sz-1];zR.D=[.85,.10,-.35];zR.N=[0,.1,-1];zR.p=[-.4,-1,.5];zR.g=.85;}
   if(!rs&&typeof terr!=='undefined'&&terr&&!luft)for(const f of[15,18]){const fx=e.x+(F[f]*yc+F[f+2]*ys)*lg,d=(e.y-groundAt(fx))/lg;F[f+1]+=kl37(d,-.22,.22);}
   // ---- Blick zum Helden
   const X=K.Xb||(K.Xb={hands:{R:K.hR,L:K.hL},look:[0,0],lw:0,res:(h,s,D)=>armB37(o,K,h,s,D)});const la=Math.atan2(K.blk.z,K.blk.x);X.look[0]=kl37(la,-1.1,1.1);X.look[1]=kl37(Math.asin(kl37(K.blk.y,-1,1))*.8,-.5,.6);X.lw=(src==='lauf'||src==='steh'||src==='hieb'||src==='wurf'?.8:src==='droh'?.45:0)*(1-kl37(Math.abs(K.hv.x)*2,0,.85));
-  if(e.bl37!==undefined)X.lw=e.bl37;if(e.zR37)zR=e.zR37;if(e.zL37)zL=e.zL37;K.zR=zR;K.zL=zL;X.g=K.gH!==undefined?K.gH:big?.72:.38;K.gH=undefined;const frei=src==='alt';X.hands.R=frei?null:K.hR;X.hands.L=frei?null:K.hL;K.hR.w=K.hL.w=.01;K.hR.T.set(0,0,0);
+  if(e.bl37!==undefined)X.lw=e.bl37;else if(K.sr>.02)X.lw*=1-.8*K.sr*(K.sv===2?1:.15);if(e.zR37)zR=e.zR37;if(e.zL37)zL=e.zL37;K.zR=zR;K.zL=zL;X.g=K.gH!==undefined?K.gH:big?.72:.38;K.gH=undefined;const frei=src==='alt';X.hands.R=frei?null:K.hR;X.hands.L=frei?null:K.hL;K.hR.w=K.hL.w=.01;K.hR.T.set(0,0,0);
   K.gX=X.g;X.gR=X.gL=undefined;if(frei)griff37(o,X);const h2=o.bones[2].scale.x;pose37(o,F,X);o.bones[2].scale.setScalar(h2);schwung37(o,K,dt,K.yaw);
   K.ja=K.ja||new Float32Array(45);K.jb=K.jb||new Float32Array(45);if(T!==K.jT){const q=K.ja;K.ja=K.jb;K.jb=q;K.jN=T-(K.jT===undefined?T-1:K.jT);K.jT=T;}gel37(o,K.jb);K.gx=e.x;K.gy=rs?GROUND-e.y:GROUND-e.y;K.gz=rs?(e.rz||0):z37(e);K.gw=K.yaw;K.jg=K.jg||[0,0,0,0];
   K.f=G3.frame;K.on=true;}
-function z37(e){return e.z37!==undefined?e.z37:((e.id||0)%5-2)*6;}
+const SPN37=[-6,6,-12,12,0],SPF37=[-6,14,-15,24,4];
+function spur37(e){const i=Math.floor(e.id||0)%5;if(e.dead)return e.zt37===undefined?SPN37[i]:e.zt37;const k=ss37((Math.abs(e.x-P.x)-46)/120);return e.zt37=SPN37[i]+(SPF37[i]-SPN37[i])*k;}
+function z37(e){return e.z37!==undefined?(e.zt37=e.z37):spur37(e);}
 // ---------- Tod: Gelenkpuppe (15 Punkte, feste Knochenlängen, Gelenkgrenzen, Boden) ----------
 // 0 Hüfte · 1 Hals · 2 Kopf · 3–5 rechter Arm · 6–8 linker Arm · 9–11 rechtes Bein · 12–14 linkes Bein
 const RR37=[5.4,5.4,5.8,4.6,2.6,2.2,4.6,2.6,2.2,5.2,3.4,3.0,5.2,3.4,3.0];
