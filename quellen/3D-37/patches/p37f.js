@@ -2,7 +2,7 @@
 // Auf breiten Schirmen (Handy quer) füllt die Spielwelt die ganze Breite, oben und unten wird wie im Kino etwas beschnitten.
 // Die Anzeige (Punkte, Balken, Texte) bleibt im sicheren mittleren Bereich in Originalgröße; Schrift an Figuren wandert mit der Welt mit.
 const V37={k:1,map:false,hud:false,U:null,dx:0,eye:.52,px:null,vx:0,roll:0};
-function voll37(){const t=ev&&ev.type;return state==='PLAY'&&G3.on&&G3.ok&&(!ev||t==='rigsturm'||t==='teksite'||t==='card'||t==='down');}
+function voll37(){const t=ev&&ev.type;return state==='PLAY'&&G3.on&&G3.ok&&(!ev||t==='rigsturm'||t==='teksite'||t==='card'||t==='down'||t==='tekin');}
 {const P0=CanvasRenderingContext2D.prototype,di=P0.drawImage,fr=P0.fillRect,cr=P0.clearRect;
   ctx.drawImage=function(img,a,b,c,d,e,f,g,h){const n=arguments.length;if(V37.hud){const x=n>5?e:a,w=n>5?g:n>3?c:img.width;if(img===wb||(x<=0&&x+w>=1280)){const M=this.getTransform();this.setTransform(V37.U.multiply(M));if(n>5)di.call(this,img,a,b,c,d,e,f,g,h);else if(n>3)di.call(this,img,a,b,c,d);else di.call(this,img,a,b);this.setTransform(M);return;}}
     if(n>5)di.call(this,img,a,b,c,d,e,f,g,h);else if(n>3)di.call(this,img,a,b,c,d);else di.call(this,img,a,b);};

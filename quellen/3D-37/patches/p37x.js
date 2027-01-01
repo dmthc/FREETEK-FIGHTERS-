@@ -3,10 +3,10 @@
 const MS38={r:null,f:-9};
 // Was steht gerade in der Mitte? (Mitteilung aus dem HTML, Kill-Ansage) → Rechtecke in Zeichen-Koordinaten
 function mitte38(){if(MS38.f===G3.frame&&MS38.r)return MS38.r;const L=[];try{if(kb26MsgOn()){const c=cv.getBoundingClientRect(),q=KB26.m.getBoundingClientRect();if(c.width>0&&q.width>0){const k=1280/c.width,h=720/c.height,z=document.createRange();z.selectNodeContents(KB26.m);const w=z.getBoundingClientRect();L.push([(w.left-c.left)*k,(q.top-c.top)*h,(w.right-c.left)*k,(q.bottom-c.top)*h]);}}
-    if(KS.show){const s=tr(KS.show.txt||''),b=Math.min(32,Math.floor(720/(s.length+1)))*s.length*.36+12,y=kb26Y();L.push([640-b,y-28,640+b,y+62]);}}catch(e){}MS38.r=L;MS38.f=G3.frame;return L;}
+    if(KS.show){const s=tr(KS.show.txt||''),b=Math.min(32,Math.floor(720/(s.length+1)))*s.length*.36+12,y=kb26Y();L.push([640-b,y-28,640+b,y+62]);}if(ev&&ev.ph==='win'&&rsAct()){const y=DMC.res?232:250;L.push([404,y-34,876,y+34]);}}catch(e){}MS38.r=L;MS38.f=G3.frame;return L;}
 // Stil-Buchstabe und Treffer-Zähler am rechten Rand (HTML + Zeichnung) als Rechteck
 function stil38(){if(MS38.sf===G3.frame)return MS38.s;let r=null;try{const e=document.getElementById('style26'),H=M24;if(e&&e.classList.contains('on')){const c=cv.getBoundingClientRect(),q=e.getBoundingClientRect();if(c.width>0&&q.width>0){const k=1280/c.width,h=720/c.height;r=[(q.left-c.left)*k,(q.top-c.top)*h,(q.right-c.left)*k,(q.bottom-c.top)*h];}}if(H.hits>1&&H.hitT>0)r=r?[Math.min(r[0],UI11.xr-178),r[1],r[2],Math.max(r[3],368)]:[UI11.xr-178,300,UI11.xr,368];}catch(e){}MS38.s=r;MS38.sf=G3.frame;return r;}
-ls27Text=function(o,x,y,al){if(al<=.01)return;const nm=tr(o.nm),sub=o.sub?tr(o.sub):'';let sz=Math.max(16,Math.min(30,Math.floor(840/(nm.length+1)))),ssz=Math.max(11,Math.min(17,Math.floor(700/(sub.length+1))));
+ls27Text=function(o,x,y,al){if(al<=.01)return;const nm=tr(o.nm),sub=o.sub?tr(o.sub):'';let sz=Math.max(16,Math.min(30,Math.floor(840/(nm.length+1)))),ssz=Math.max(11,Math.min(17,Math.floor(700/(sub.length+1))));{const q=1-.32*kampf42();sz*=q;ssz*=Math.max(.76,q);}
   const br=(t,z)=>{ctx.font=z+'px '+FONT;return ctx.measureText(t).width;};let wd=Math.max(br(nm,sz),sub?br(sub,ssz):0),li=UI11.xl+16,re=UI11.xr-16,h=sz+(sub?ssz+12:0)+(o.lab?22:0),y1=y-50,y0=y1-h-12;
   {const q=stil38();if(q&&q[3]>y0&&q[1]<y1+70)re=Math.min(re,q[0]-14);}
   for(const q of mitte38()){if(q[3]<y0||q[1]>y1+70)continue;if(x<=(q[0]+q[2])/2)re=Math.min(re,q[0]-18);else li=Math.max(li,q[2]+18);}

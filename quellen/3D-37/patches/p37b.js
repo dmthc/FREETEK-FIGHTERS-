@@ -127,7 +127,7 @@ function held37(o,K,C,pp){const D=r35Dim(o),S=ST37[hero]||ST37.dimitri,lg=D.leg,
   const feuer=P.aimLock>0||P.muzzle>0||(keys.fire&&!site);if(feuer&&!P.mv)K.fz=46;else if(K.fz>0)K.fz-=df;let nah=false;if(!site)for(const e of enemies)if(!e.dead&&Math.abs(e.x-P.x)<420){nah=true;break;}if(boss&&boss.on&&!boss.dead)nah=true;
   K.be=(K.be===undefined?0:K.be)+((nah||K.fz>0?1:0)-(K.be||0))*Math.min(1,df*.10);
   // ---- Welche Bewegung?
-  const sg=typeof UI11!=='undefined'&&!rs&&!site&&UI11.sieg?UI11.sieg:null,hf=K37.hf,alt=!sg&&!!(P.grab||P.nade||P.grabT>0||(P.dance&&site)||(hf&&(hf.melee!==undefined||hf.grabI!==undefined||hf.nade||hf.orkan)));
+  const sg=rs?(ev.ph==='win'&&RS.jub>0?{t:RS.jub}:null):typeof UI11!=='undefined'&&!site&&UI11.sieg?UI11.sieg:null,hf=K37.hf,alt=!sg&&!!(P.grab||P.nade||P.grabT>0||(P.dance&&site)||(hf&&(hf.melee!==undefined||hf.grabI!==undefined||hf.nade||hf.orkan)));
   if(P.dashT>0&&!K.dA){K.dA=1;K.dt=0;K.dn=1;K.dl=!P.onG;let a=0;if(rs)a=wk37(Math.atan2(-RS.dz,RS.dx)-psi);K.dy=a;}if(!(P.dashT>0))K.dA=0;
   let src;if(alt)src='alt';else if(K.dn&&(P.onG||K.dl)&&!hurt)src='dash';else if(!P.onG)src='luft';else if(sg&&sg.t>20)src='sieg';else if(u>.42)src='lauf';else src='steh';
   if(K.dn&&src!=='dash'){K.dn=0;}
