@@ -1,6 +1,0 @@
-const { chromium } = require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await(await b.newContext({viewport:{width:480,height:222}})).newPage();await p.goto('file://'+process.cwd()+'/new32.html');await p.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU'&&!(C32N.rest>0),null,{timeout:60000});
-await p.evaluate(()=>{hero='andi';startTour(false);});await p.waitForTimeout(300);
-console.log(await p.evaluate(()=>{window.requestAnimationFrame=()=>0;g3Render=()=>{};ev=null;startDlg('schule');for(let i=0;i<9;i++){step();render();}const C=m35Load(),o=[];for(const k in C)o.push(k+' v '+(C[k].v||0).toFixed(3)+' d '+C[k].d.toFixed(2));s35Init();const D={};for(const h of['jess','andi','dimitri','marvin']){D[h]=r35Dim(s35A(h).fig()).leg;}
- // Fußbahn der Geh-Aufnahmen: Weg des Fußes am Boden je Zyklus
- const F=new Float32Array(59);for(const k of['wlk','wlkB','wlkC','snk','jog','run'])if(C[k]){const c=C[k],L=[];for(let i=0;i<20;i++){m35Cat(c,i/20*c.d,F);L.push(F[15].toFixed(2)+'/'+F[16].toFixed(2));}o.push(k+' rechts vorn/hoch: '+L.join(' '));}
- return o.join('\n')+'\n'+JSON.stringify(D);}));await b.close();})();

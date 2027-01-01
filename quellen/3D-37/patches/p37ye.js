@@ -40,3 +40,8 @@ ART12.tekin={
  const _d=drawTekIntroScene;drawTekIntroScene=function(){if(an12())try{bild12();G3.drew=true;return;}catch(err){fehler12(err);}return _d.apply(this,arguments);};}
 // Sieg im Rig-Sturm: Tasten und Steuerknüppel blenden aus, damit die Wertungstafel frei bleibt
 {const st=document.createElement('style');st.textContent='#pad{transition:opacity .28s}#pad.weg43{opacity:0;pointer-events:none}';document.head.appendChild(st);let an=null;const _sp=syncPad;syncPad=function(){_sp.apply(this,arguments);const w=!!(ev&&ev.type==='rigsturm'&&ev.ph==='win'&&state==='PLAY');if(w!==an){an=w;$('pad').classList.toggle('weg43',w);}};}
+// Minispiel-Ansage: im Endkampf gar nicht (erst recht kein Minispiel mitten hinein), und solange sie läuft, pausiert der Steuerungs-Hinweis an derselben Stelle
+const end43=()=>!!(boss&&(boss.on||boss.dead));
+{const _v=voll38;voll38=function(){return end43()||_v.apply(this,arguments);};const _s=step;step=function(){const L=LEAD22.on;if(L&&!L.out&&!LEAD22.raw&&state==='PLAY'&&!ev&&end43())L.w=Math.min(L.w||0,700);return _s.apply(this,arguments);};
+ const _h=hn26Draw;hn26Draw=function(){const L=LEAD22.on;if(L&&!L.out&&!ev&&(L.v38||0)>.08&&!voll38()){hn26Btn(null);return;}return _h.apply(this,arguments);};
+ const _l=lead22Draw;lead22Draw=function(){if(LEAD22.on&&!LEAD22.on.out&&!ev&&end43())return;return _l.apply(this,arguments);};}

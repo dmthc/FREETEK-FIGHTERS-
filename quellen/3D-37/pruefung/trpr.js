@@ -1,0 +1,3 @@
+const { chromium } = require('playwright');const fs=require('fs');
+(async()=>{const L=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();await p.addInitScript(()=>{window.OHNE_VORBAU=1;localStorage.setItem('tdf3d_q','test');});await p.goto('file://'+process.cwd()+'/new32.html');await p.waitForFunction(()=>typeof state!=='undefined'&&state==='MENU',null,{timeout:60000});
+ const r=await p.evaluate(L=>L.map(s=>[s,...(['en','pl','fr','cs','nl','it'].map(l=>{setLang(l);const t=tr(s);return t===s?'–':t;}))]),L);for(const q of r)console.log(q.join(' | '));await b.close();})();

@@ -62,3 +62,12 @@
  *                         Tondaten: ton/ger.json (Geräusche) und ton/st_<Sprache>.json (Stimmen), im Artefakt eigene Dateien, in der Ein-Datei-Fassung
  *                         Textblöcke ton-NAME (nur ger und st_de). Stimmen künstlich erzeugt (Supertonic 3, Supertone, OpenRAIL-M), sie ahmen keine
  *                         echte Person nach. Geräusche: Kenney, OpenGameArt, Freesound (alle CC0).
+ * Stand 3D-37 (p37a–z, p37td, p37ya–ye, Änderungen an älteren Teilen über build32.py): das Spiel selbst und alle Figuren neu in Bewegung.
+ *                         p37a: Bewegungsdaten (M37D, Mocap CMU wie p35a). p37b: Helden (held37: Laufen, Sprung, Dash, Nahkampf, Jubel). p37c: Bullen (bulle37,
+ *                         Umfallen mit Körperphysik). p37d: Raver, Gäste, Menge (npc37, tanz37, MG37). p37e/g: Spielwelt und Tek-Gelände. p37f: volle
+ *                         Handybreite (V37, voll37) und Kamera. p37h/i: Endgegner und Fahrzeuge (Modelle, Ablauf, bt8/bewe8). p37j: Feuer, Rauch, Funken, Geschosse.
+ *                         p37k: Anzeige (UI11, Karten start11/sieg11, mittige Texte). p37l/o: Minispiele in der echten Welt (M12, ART12[art] = start, tick, kam,
+ *                         held, bild). p37m: feine Helden im ganzen Spiel. p37n: Blut im Stoff. p37p: Schutzschild. p37q–s: Griff-Kampf und Finisher (F18).
+ *                         p37t/td: Tiere. p37u/x/y/yc: Feinschliff, Fundsachen, Absperrung. p37v: Startbild und Garderobe. p37w: Kampfton (TK38, ton/kmp.json, ton/rf1…6.json).
+ *                         p37ya: Geos Affenfaust mit Seilphysik. p37yb: Vollbild beim ersten Tippen. p37yd/ydd: verstecktes Extra. p37ye: Ankunft auf dem Tek (ART12.tekin).
+ *                         p37z: Hilfe K37_NEWS und Übersetzungen. Kampfrufe künstlich erzeugt wie die Stimmen, sie ahmen keine echte Person nach.

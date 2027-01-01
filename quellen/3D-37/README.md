@@ -1,6 +1,6 @@
-# Quellen zu Stand 3D-36
+# Quellen zu Stand 3D-37
 
-Hier liegen die Bausteine, aus denen Stand 3D-36 entsteht. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
+Hier liegen die Bausteine, aus denen Stand 3D-37 entsteht. Zum Spielen braucht man sie nicht: Das fertige Spiel ist eine einzelne
 HTML-Datei (siehe Ordner `backup/`).
 
 - `patches/` – die neuen Spielteile (`p32a.js` bis `p32z.js` für 3D-32, `p33.js` für die Sonnenbrillen, `p34.js` für die Porträts im Startbild). `build32.py` hängt sie an Stand 3D-31 (`new31.html`) an, fügt die Figuren-Daten
@@ -37,3 +37,15 @@ Nie ändern: `SV32_D` und `sv32Pack` in `p32e.js`. Sonst lassen sich alte Spiels
 - Stimmen: mit dem Sprachmodell Supertonic 3 von Supertone am Rechner erzeugt (Code MIT, Modell OpenRAIL-M). Die Stimmen sind frei
   zusammengestellt und ahmen keine echte Person nach.
 - Geräusche: CC0, von Kenney, OpenGameArt und Freesound (Freesound-Teil über das Paket `game-sound-effects`, Code MIT)
+
+## Spiel und Figuren neu in Bewegung (Stand 3D-37)
+
+- `patches/p37a.js` bis `p37d.js`: Bewegungsdaten und Bewegungen der Helden, Bullen, Raver und Gäste (gleiche Grundlage wie oben: mocap.cs.cmu.edu)
+- `patches/p37e.js` bis `p37g.js`: Spielwelt, volle Handybreite und Kamera, Tek-Gelände
+- `patches/p37h.js` bis `p37j.js`: Endgegner und Fahrzeuge als 3D-Modelle, Feuer, Rauch, Funken, Geschosse
+- `patches/p37k.js`, `p37x.js`, `p37yc.js`: Anzeige, Karten, Feinschliff
+- `patches/p37l.js`, `p37o.js`, `p37q.js` bis `p37s.js`: Minispiele und Griff-Kampf in der echten 3D-Welt; `p37ye.js`: Ankunft auf dem Tek
+- `patches/p37t.js`, `p37td.js` und `tiere/`: Hunde und Pferde, selbst modelliert
+- `patches/p37v.js`: Startbild und Garderobe; `p37w.js`: Ton im Kampf (`ton/kmp.json`, `ton/rf1.json` bis `rf6.json`); `p37yb.js`: Vollbild beim ersten Tippen
+- `patches/p37z.js`: Hilfe-Text und Übersetzungen
+- Rufe und Schreie im Kampf: künstlich erzeugt wie die Stimmen, sie ahmen keine echte Person nach. Geräusche: CC0 wie oben
