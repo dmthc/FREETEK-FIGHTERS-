@@ -1,0 +1,1 @@
+(()=>{const r=rigs[0];P.x=r.x-40;cam=P.x-300;enemies=[];startRigStorm(r);for(let i=0;i<70;i++)bild(false);ev.spawned=ev.need;enemies=[];const b0=bot;window.bot=()=>{if(ev&&ev.type==="rigsturm"&&ev.ph==="roof"){for(const k of["a","d","s","w"])hold(k,false);hold("j",ev.t>70&&n12.n%90<70);}else if(ev&&ev.type==="rigsturm"){hold("j",false);}else b0();};})()

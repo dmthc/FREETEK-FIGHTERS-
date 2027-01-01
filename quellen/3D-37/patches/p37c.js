@@ -206,7 +206,8 @@ function fallen37(){const n=B37.falt;if(!n.length)return;const tt=T+(hitstop>0?0
 // ---------- Helden: Treffer als kurzes Aufleuchten, Unverwundbarkeit als weicher Schimmer statt Blinken ----------
 {const _gp=g3Player;g3Player=function(){const i0=P.inv,bl=i0>0&&P.hurtT<=0;if(bl)P.inv=Math.floor(i0/6)*6+3;let r;try{r=_gp.apply(this,arguments);}finally{P.inv=i0;}
   const o=g3E.map.get(P);if(!o||!o.mat)return r;const u=o.mat.userData.u;if(P.flash>0)fig3Flash(o,Math.min(.40,.11*P.flash),[1,.42,.34]);
-  if(bl){const k=.5+.5*Math.sin(T*.30),w=Math.min(1,i0/20);if(!(P.gasT>0||P.tripT>0))fig3Tint(o,(.10+.16*k)*w,[1.15,1.25,1.6]);if(u.uRimB)u.uRimB.value*=1+(.25+.75*k)*w;}
+  // unverwundbar: nur eine schmale helle Kante pulsiert, Haut und Kleidung behalten ihre Farben (vorher wurde die ganze Figur weiß)
+  if(u.uWa){const k=.5+.5*Math.sin(T*.30);if(bl)u.uWa.value=-(.28+.62*k)*Math.min(1,i0/20);else if(u.uWa.value<0)u.uWa.value=0;}
   return r;};}
 // Farbsäume nur noch angedeutet (Bass-Drop, Zeitlupe); bei Lachgas und Trip bleiben sie sichtbar
 {const _ps=g3PostState;g3PostState=function(){_ps.apply(this,arguments);const f=G3.fx;f.chrom=Math.min(f.chrom,P.gasT>0||P.tripT>0?.45:.10);if(DROP.on)f.sat=Math.min(f.sat,1.24);};}

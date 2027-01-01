@@ -14,7 +14,9 @@ function welt12(f){const M=M12,W=M.welt;if(M.drin||!W)return f();M.drin=1;const 
   try{return f();}finally{WV12.forEach((v,i)=>{W.L[i]=v[0]();v[1](s[i]);});HK12_.forEach((k,i)=>{W.P[i]=P[k];P[k]=h[i];});RS.hz=hz;M.drin=0;}}
 function los12(){const M=M12,e=ev;if(!e||!ART12[e.type]||M.err[e.type]||!G3.on||!G3.ok)return;const px=P.x;let r=null;for(const q of rigs)if(!r||Math.abs(q.x-px)<Math.abs(r.x-px))r=q;if(ART12[e.type].rig){r=ART12[e.type].rig();if(!r)return;}let X=px;if(r)try{const I=rigSet(r).info;X=r.x+(I.w/2-I.ax);}catch(q){X=r.x;}
   Object.assign(M,{e,art:e.type,rig:r,X,hz:120,yaw:-Math.PI/2,t:0,jub:0,stol:0,ki:0,kr:0,fA:'',wA:0,foc:0});M.paar.clear();M.welt=frisch12(X);fpP=[];try{welt12(()=>ART12[e.type].start(e));}catch(err){fehler12(err);}}
-function weg12(){const M=M12;if(XCAM.ev&&XCAM.ev===M.e){XCAM.on=false;XCAM.ev=null;XCAM.cull=null;XCAM.tents=1;XCAM.roll=0;KCF.k=0;}if(M.e&&ART12[M.art]&&ART12[M.art].ende)try{ART12[M.art].ende();}catch(q){}M.e=null;M.welt=null;M.paar.clear();if(M.grp)M.grp.visible=false;for(const r of M.leute)r.o.grp.visible=false;}
+// Läuft das Minispiel mitten in einem anderen Ereignis mit eigener Kamera (Griff-Kampf im Rig-Sturm), bekommt dieses sie danach unverändert zurück
+function kamMerk12(e){const C=XCAM;if(C.ev===e)return;M12.vor=C.on&&C.ev?{ev:C.ev,k:C.k,fov:C.fov,near:C.near,roll:C.roll,ff:C.ff,tents:C.tents,cull:C.cull,eye:C.eye.clone(),at:C.at.clone()}:null;}
+function weg12(){const M=M12;if(XCAM.ev&&XCAM.ev===M.e){const v=M.vor,C=XCAM;if(v&&v.ev===ev){C.on=true;C.ev=v.ev;C.k=v.k;C.fov=v.fov;C.near=v.near;C.roll=v.roll;C.ff=v.ff;C.tents=v.tents;C.cull=v.cull;C.eye.copy(v.eye);C.at.copy(v.at);}else{C.on=false;C.ev=null;C.cull=null;C.tents=1;C.roll=0;KCF.k=0;}}M.vor=null;if(M.e&&ART12[M.art]&&ART12[M.art].ende)try{ART12[M.art].ende();}catch(q){}M.e=null;M.welt=null;M.paar.clear();if(M.grp)M.grp.visible=false;for(const r of M.leute)r.o.grp.visible=false;}
 // ein Bulle in dieser Welt (gleiche Art wie im Rig-Sturm: steht frei im Raum, stirbt als Gelenkpuppe)
 let id12=9e5;
 function cop12(typ,x,z,yaw,o){const D=ENEMY[typ]||ENEMY.cop,q=Object.assign({type:typ,id:++id12,x,y:GROUND,w:D.w,h:D.h,hp:D.hp,maxHp:D.hp,face:1,st:'walk',stT:0,animT:ri(0,40),flash:0,hurt:0,kb:0,kbz:0,dead:false,dT:0,range:100,spd:1,shield:typ==='shield'?2:0,cool:99,rs:1,rz:z,ry:0,yaw},o||{});if(typ==='cop'&&q.fem===undefined&&Math.random()<.32)q.fem=1;enemies.push(q);return q;}
@@ -34,7 +36,7 @@ function held12(){const A=ART12[ev.type],M=M12;if(!A.held)return;const o=g3Fig(P
 {const _h=hl26Hero;hl26Hero=function(){if(M12.zeich)return;return _h.apply(this,arguments);};}
 // ---------- Bild ----------
 const NAH12=T3?{e:new T3.Vector3(),a:new T3.Vector3()}:null;
-function bild12(){const M=M12,e=ev,A=ART12[e.type];welt12(()=>{const C=XCAM;C.on=true;C.ev=e;C.k=1;C.ff=1;C.tents=0;C.near=6;C.roll=0;C.fov=40;C.cull=A.seite?null:{lx:M.X-398,x0:M.X-950,w:1900};M.foc=0;A.kam(C,e);const r=M.rig,c=r&&r.cap,s=r&&r.siege,ka=r&&!A.dunkel;if(ka){r.cap=true;r.siege=false;}M.zeich=1;M.pan=null;try{drawSide3D();}finally{M.zeich=0;if(ka){r.cap=c;r.siege=s;}}});if(M.pan)throw M.pan;}
+function bild12(){const M=M12,e=ev,A=ART12[e.type];kamMerk12(e);welt12(()=>{const C=XCAM;C.on=true;C.ev=e;C.k=1;C.ff=1;C.tents=0;C.near=6;C.roll=0;C.fov=40;C.cull=A.seite?null:{lx:M.X-398,x0:M.X-950,w:1900};M.foc=0;A.kam(C,e);const r=M.rig,c=r&&r.cap,s=r&&r.siege,ka=r&&!A.dunkel;if(ka){r.cap=true;r.siege=false;}M.zeich=1;M.pan=null;try{drawSide3D();}finally{M.zeich=0;if(ka){r.cap=c;r.siege=s;}}});if(M.pan)throw M.pan;}
 // Mensch und Rig bleiben scharf, der Wald dahinter wird weich
 {const _ds=ppDofState;ppDofState=function(scene,cam_){const M=M12;if(M.zeich&&M.foc>0&&PP.useDof&&scene===G3.scene){const D=PP.dof;D.focus=M.foc;D.f0=M.foc+60;D.f1=M.foc+M.f1;D.k=1;return;}return _ds.apply(this,arguments);};}
 {const _v=voll37;voll37=function(){return _v()||an12();};}

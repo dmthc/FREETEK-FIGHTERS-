@@ -27,11 +27,11 @@ let _me21=null;function metall21(){if(_me21)return _me21;const m=new T3.MeshLamb
     c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=ge(r,gold);c.fill();c.lineWidth=Math.max(1,r*.10);c.strokeStyle='rgba(70,44,6,.9)';c.stroke();c.beginPath();c.arc(x,y,r*.80,0,TAU);c.lineWidth=Math.max(.8,r*.07);c.strokeStyle='rgba(80,52,8,.42)';c.stroke();
     if(v===100||v===200){c.beginPath();c.arc(x,y,r*.66,0,TAU);c.fillStyle=ge(r*.66,!gold);c.fill();c.strokeStyle='rgba(80,52,8,.35)';c.stroke();}
     c.font='bold '+Math.round(r*1.15)+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,250,225,.75)';c.fillText('€',x+r*.05,y+r*.12);c.fillStyle='#4e340a';c.fillText('€',x,y+r*.06);c.restore();}catch(e){fehl21(e,'Symbol');return _i.apply(this,arguments);}};}
-// (uWa = Warnung beim Anlauf: schmale rote Kante, die Figur behält ihre Farben)
+// (uWa = Warnung beim Anlauf: schmale rote Kante, die Figur behält ihre Farben; negativ = schmale helle Kante, solange der Held unverwundbar ist)
 // ---------- Nachbilder: nur noch glühende Kanten hinter der Figur (vorher volle, helle Kopie über der Figur) ----------
 {const _c=c32Mat;c32Mat=function(){const m=_c.apply(this,arguments),ob=m.onBeforeCompile,ck=m.customProgramCacheKey,G=m.userData.u.uGh={value:0},W=m.userData.u.uWa={value:0};
   m.onBeforeCompile=function(sh,R){ob.call(this,sh,R);const z='outgoingLight=mix(outgoingLight,uTint.rgb*max(dot(outgoingLight,vec3(.3,.55,.15)),.25)*1.6,uTint.a);';sh.uniforms.uGh=G;sh.uniforms.uWa=W;if(sh.fragmentShader.indexOf(z)<0||sh.fragmentShader.indexOf('NdV')<0)return;
-    sh.fragmentShader='uniform float uGh;uniform float uWa;\n'+sh.fragmentShader.replace(z,z+'\n  if(uGh>.5)outgoingLight=uTint.rgb*(.035+1.25*pow(clamp(1.0-NdV,0.0,1.0),2.1));\n  if(uWa>.0)outgoingLight=outgoingLight*mix(vec3(1.0),vec3(1.08,.84,.84),uWa)+vec3(1.55,.05,.09)*uWa*pow(clamp(1.0-NdV,0.0,1.0),3.4);');};
+    sh.fragmentShader='uniform float uGh;uniform float uWa;\n'+sh.fragmentShader.replace(z,z+'\n  if(uGh>.5)outgoingLight=uTint.rgb*(.035+1.25*pow(clamp(1.0-NdV,0.0,1.0),2.1));\n  if(uWa>.0)outgoingLight=outgoingLight*mix(vec3(1.0),vec3(1.08,.84,.84),uWa)+vec3(1.55,.05,.09)*uWa*pow(clamp(1.0-NdV,0.0,1.0),3.4);\n  if(uWa<.0)outgoingLight+=vec3(.52,.84,1.20)*(-uWa)*pow(clamp(1.0-NdV,0.0,1.0),3.8);');};
   m.customProgramCacheKey=()=>ck.call(m)+'|gh21';return m;};}
 {const _g=g3Ghosts;g3Ghosts=function(){_g.apply(this,arguments);try{const o=g3E.map.get(P);for(const g of GHOST.list){const u=g.o.mat&&g.o.mat.userData.u;if(!u||!u.uGh)continue;u.uGh.value=1;if(!(g.life>0)||!o){g.l21=0;continue;}
     if(g.life>(g.l21||0))g.o.grp.position.z-=9;g.l21=g.life;

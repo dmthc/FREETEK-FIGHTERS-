@@ -1,0 +1,4 @@
+#!/bin/bash
+# Nahaufnahmen der Fundsachen: fund39.sh <out.png> [held] [land]
+A='enemies=[];pickups.length=0;const X=P.x;pickups.push({k:"shroom",x:X+78,y:GROUND,vy:0},{k:"loot",x:X+120,y:GROUND,vy:0,it:{t:"w",w:"MINIGUN",r:3},openT:0},{k:"loot",x:X+165,y:GROUND,vy:0,it:{t:"w",w:"UZI",r:1},openT:0},{k:"gas",x:X+40,y:GROUND-52},{k:"loot",x:X+215,y:GROUND,vy:0,it:{t:"p",p:"weste"},openT:0});__go(6);pickups[2].openT=20;'
+timeout 100 node nah37.js "$1" "$A" '[{"e":[120,70,330],"a":[120,22,20],"f":34,"n":"alle"},{"e":[78,34,110],"a":[78,12,20],"f":30,"n":"pilz"},{"e":[120,46,130],"a":[120,12,30],"f":30,"n":"kiste zu"},{"e":[165,46,130],"a":[165,16,30],"f":30,"n":"kiste auf"},{"e":[40,60,140],"a":[40,70,18],"f":34,"n":"ballon"},{"e":[10,60,190],"a":[0,44,6],"f":34,"n":"held"}]' ${2:-andi} ${3:-1} 2>&1 | tail -4
